@@ -269,7 +269,7 @@ it('defaults to All and exposes mutually exclusive pressed category filters', as
     filters.getByRole('button', { name: 'All', pressed: true })
   ).toBeVisible();
   expect(filters.getAllByRole('button', { pressed: false })).toHaveLength(2);
-  expect(screen.getByText('Showing 2 of 2 titles')).toBeVisible();
+  expect(screen.getByText('Showing 2 of 2 titles')).toBeInTheDocument();
 });
 
 it('activates category filters with Tab, Enter and Space while keeping Acting and Crew independent', async () => {

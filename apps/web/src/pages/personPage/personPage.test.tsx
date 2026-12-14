@@ -123,7 +123,7 @@ test('direct person navigation loads the complete contract through the API witho
   expect(screen.getByRole('main')).toHaveFocus();
   expect(screen.getAllByRole('main')).toHaveLength(1);
   expect(screen.queryByRole('button', { name: /library/i })).toBeNull();
-  expect(screen.queryByText(/TMDB|IMDb/)).toBeNull();
+  expect(within(screen.getByRole('main')).queryByText(/TMDB|IMDb/)).toBeNull();
   expect(screen.getByRole('main')).toContainElement(
     screen.getByRole('heading', { name: person.name })
   );

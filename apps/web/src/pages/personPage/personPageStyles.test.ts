@@ -71,9 +71,12 @@ test('matches the movie title typography and preserves the hero portrait radius'
   expect(
     declarationsForSelector(stylesheet, '.person-profile__metadata dt')
   ).toMatchObject({
-    color: '#f65261',
+    color: 'rgba(255, 255, 255, 0.72)',
     'text-transform': 'uppercase',
   });
+  expect(declarationsForSelector(stylesheet, '.person-profile h2').color).toBe(
+    '#ffffff'
+  );
   expect(
     declarationsForSelector(stylesheet, '.person-profile__biography')
   ).toMatchObject({

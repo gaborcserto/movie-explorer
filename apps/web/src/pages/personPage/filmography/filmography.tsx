@@ -65,7 +65,7 @@ function FilmographyResults({
       <p
         ref={countRef}
         tabIndex={-1}
-        className="filmography__count"
+        className="filmography__count visually-hidden"
         role="status"
       >
         {i18n.t('messages.shownCount', {

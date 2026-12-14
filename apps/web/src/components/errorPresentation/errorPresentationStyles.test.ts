@@ -105,8 +105,7 @@ test('keeps the layout flowing, bounds its width, and stacks actions on mobile',
   expect(targets).toContain('44px');
 });
 
-test('uses an AA white-on-coral primary action contrast exception', () => {
-  // Existing product palette exception; this does not assert WCAG AA compliance.
+test('uses an AA white-on-red primary action', () => {
   const sheet = styles('../../App.scss');
   const primary: Record<string, string> = {};
 
@@ -117,7 +116,7 @@ test('uses an AA white-on-coral primary action contrast exception', () => {
   });
 
   expect(primary).toMatchObject({
-    'background-color': '#f65261',
+    'background-color': '#d32f3f',
     color: '#ffffff',
   });
 

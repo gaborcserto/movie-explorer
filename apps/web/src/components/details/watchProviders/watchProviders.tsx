@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next';
-import { useCallback, useRef, useState } from 'react';
+import { useCallback, useId, useRef, useState } from 'react';
 import type {
   WatchProvider,
   WatchProviderCategory,
@@ -46,6 +46,7 @@ function ProviderLogo({
 }) {
   useTranslation();
 
+  const tooltipId = useId();
   const [broken, setBroken] = useState(false);
   const logoUrl = localLogos[provider.id] ?? provider.logoUrl;
   const accessibleLabel = `${provider.name} — ${categoryLabel}`;
@@ -53,17 +54,34 @@ function ProviderLogo({
     logoUrl && !broken ? (
       <img
         src={logoUrl}
-        alt={accessibleLabel}
+        alt=""
         loading="lazy"
         onError={() => setBroken(true)}
       />
     ) : (
-      <span role="img" aria-label={accessibleLabel}>
-        {provider.name}
-      </span>
+      provider.name
     );
 
-  return <li>{logo}</li>;
+  return (
+    <li>
+      <span
+        className="watch-providers__logo"
+        role="img"
+        aria-label={provider.name}
+        aria-describedby={tooltipId}
+        title={accessibleLabel}
+      >
+        {logo}
+        <span
+          className="watch-providers__tooltip"
+          id={tooltipId}
+          role="tooltip"
+        >
+          {categoryLabel}
+        </span>
+      </span>
+    </li>
+  );
 }
 
 export default function WatchProviders({

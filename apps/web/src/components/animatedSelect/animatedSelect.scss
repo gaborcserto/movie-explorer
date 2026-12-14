@@ -98,7 +98,7 @@
     }
 
     &::-webkit-scrollbar-thumb:hover {
-      background: $red-1;
+      background: $red-action;
     }
 
     &[data-placement='top'] {
@@ -131,7 +131,7 @@
     }
 
     &[aria-selected='true'] {
-      background: $red-1;
+      background: $red-action;
       color: $white;
       font-weight: 600;
     }

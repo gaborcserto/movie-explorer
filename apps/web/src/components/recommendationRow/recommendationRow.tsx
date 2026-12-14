@@ -190,7 +190,7 @@ function RecommendationRowContent({
           <p className="discover-row__message">{collection.name}</p>
         )}
         <div className={home ? 'recommendation-row__status' : undefined}>
-          <p className="list__loaded" role="status">
+          <p className="list__loaded visually-hidden" role="status">
             {pending && !data
               ? i18n.t('messages.loadingTitleEllipsis', {
                   title: title.toLowerCase(),
@@ -260,7 +260,7 @@ function RecommendationRowContent({
                   key={`${item.mediaType}:${item.id}`}
                   className="discover-row__card"
                 >
-                  <SearchResultCard item={item} showMediaType />
+                  <SearchResultCard item={item} />
                 </div>
               ))
             )}

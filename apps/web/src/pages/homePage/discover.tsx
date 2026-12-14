@@ -377,6 +377,7 @@ export default function DiscoverPage() {
                     id="streaming-row"
                     tabId={`streaming-provider-${selectedProvider.id}-tab`}
                     data={streaming}
+                    showMediaType={streamingMediaType === 'all'}
                   />
                 )}
               </>

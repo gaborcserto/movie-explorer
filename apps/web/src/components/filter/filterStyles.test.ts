@@ -29,7 +29,7 @@ test('rounds the Sort By group and only the active button without a local minimu
   expect(buttons).not.toHaveProperty('min-height');
   expect(activeButton).toMatchObject({
     'border-radius': '8px',
-    background: '#f65261',
+    background: '#d32f3f',
     color: '#ffffff',
   });
 });

@@ -20,7 +20,7 @@
   }
 
   &__group h3 {
-    color: $red-1;
+    color: $white;
     font-size: 13px;
     font-weight: 600;
     margin-bottom: 8px;
@@ -42,16 +42,42 @@
     justify-content: center;
   }
 
-  &__group li > span {
+  &__group .watch-providers__logo {
     align-items: center;
     border-radius: 8px;
     color: $white;
+    cursor: help;
     display: inline-flex;
     font-size: 12px;
     justify-content: center;
     min-height: 42px;
     min-width: 42px;
     padding: 0 8px;
+    position: relative;
+
+    &:hover .watch-providers__tooltip {
+      opacity: 1;
+      visibility: visible;
+    }
+  }
+
+  &__tooltip {
+    background: $grey-2;
+    border: 1px solid $grey-1;
+    border-radius: 4px;
+    color: $white;
+    left: 50%;
+    max-width: min(240px, calc(100vw - 32px));
+    opacity: 0;
+    padding: 6px 8px;
+    pointer-events: none;
+    position: absolute;
+    top: calc(100% + 6px);
+    transform: translateX(-50%);
+    visibility: hidden;
+    white-space: normal;
+    width: max-content;
+    z-index: 10;
   }
 
   &__group img {
@@ -169,7 +195,7 @@
 
   &__data {
     align-items: center;
-    color: $red-1;
+    color: rgba($white, 0.82);
     display: flex;
     flex-wrap: wrap;
     font-style: normal;
@@ -192,7 +218,7 @@
   }
 
   &__section-title {
-    color: $red-1;
+    color: $white;
     font-size: 14px;
     font-weight: 500;
     letter-spacing: 0.04em;

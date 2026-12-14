@@ -245,7 +245,7 @@ test('retains movie expansion on section recovery and resets it for another movi
     </MemoryRouter>
   );
 
-  expect(screen.getByText('Showing 24 of 30 crew members')).toBeVisible();
+  expect(screen.getByText('Showing 24 of 30 crew members')).toBeInTheDocument();
 
   rerender(
     <MemoryRouter>
@@ -253,5 +253,5 @@ test('retains movie expansion on section recovery and resets it for another movi
     </MemoryRouter>
   );
 
-  expect(screen.getByText('Showing 12 of 30 crew members')).toBeVisible();
+  expect(screen.getByText('Showing 12 of 30 crew members')).toBeInTheDocument();
 });

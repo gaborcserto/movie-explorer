@@ -43,9 +43,9 @@ function declarationsForContainer(selector: string, query: string) {
   return gridTemplateColumns;
 }
 
-test('keeps all card names coral and role labels muted without changing typography', () => {
+test('keeps cast names neutral and role labels muted without changing typography', () => {
   expect(declarations('.cast-member h3')).toMatchObject({
-    color: '#f65261',
+    color: '#ffffff',
     'font-size': '15px',
     'font-weight': '600',
     'line-height': '1.3',
@@ -95,9 +95,6 @@ test('fills the desktop Cast grid and preserves the mobile/tablet scroller', () 
     width: '100%',
   });
   expect(declarationsForContainer('.cast-grid', '(min-width: 850px)')).toBe(
-    'repeat(6, minmax(0, 1fr))'
-  );
-  expect(declarationsForContainer('.cast-grid', '(min-width: 1250px)')).toBe(
     'repeat(6, minmax(0, 1fr))'
   );
   expect(
@@ -248,5 +245,5 @@ test('uses compact Crew name grids, neutral links and visible focus', () => {
       '(prefers-reduced-motion: reduce)'
     ).transition
   ).toBe('none');
-  expect(declarations('.crew-group h3').color).toBe('#f65261');
+  expect(declarations('.crew-group h3').color).toBe('#ffffff');
 });

@@ -11,7 +11,7 @@ const provider = {
   watchUrl: 'https://www.themoviedb.org/movie/1/watch',
 };
 
-test('renders available categories as non-interactive provider images', () => {
+test('exposes accessible provider labels and tooltips', () => {
   render(
     <WatchProviders
       providers={[
@@ -26,11 +26,18 @@ test('renders available categories as non-interactive provider images', () => {
   expect(screen.getByRole('heading', { name: 'Streaming' })).toBeVisible();
   expect(screen.getByRole('heading', { name: 'Rent' })).toBeVisible();
   expect(screen.getByRole('heading', { name: 'Buy' })).toBeVisible();
+  const providerLogos = screen.getAllByRole('img', { name: 'Netflix' });
+  const streamingLogo = providerLogos[0];
+  expect(streamingLogo).toBeVisible();
+  expect(providerLogos).toHaveLength(3);
+  expect(streamingLogo.getAttribute('title')).toMatch(/Netflix.*Streaming/);
+  expect(streamingLogo).toHaveAttribute('aria-describedby');
+  expect(streamingLogo).not.toHaveAttribute('tabindex');
   expect(
-    screen.getByRole('img', { name: 'Netflix — Streaming' })
-  ).toBeVisible();
-  expect(screen.getByRole('img', { name: 'Netflix — Rent' })).toBeVisible();
-  expect(screen.getByRole('img', { name: 'Netflix — Buy' })).toBeVisible();
+    document.getElementById(
+      streamingLogo.getAttribute('aria-describedby') ?? ''
+    )
+  ).toHaveTextContent('Streaming');
   expect(screen.queryByRole('link')).toBeNull();
   expect(screen.queryByRole('button')).toBeNull();
   expect(document.querySelectorAll('.watch-providers a')).toHaveLength(0);
@@ -101,21 +108,20 @@ test('renders nothing when supported categories have no providers', () => {
 
 test('falls back to the provider name when its logo fails', () => {
   render(<WatchProviders providers={[provider]} />);
-  const image = screen.getByRole('img', { name: 'Netflix — Streaming' });
+  const logo = screen.getByRole('img', { name: 'Netflix' });
+  const image = logo.querySelector('img');
 
-  expect(image).not.toBeNull();
+  expect(image).toBeInTheDocument();
 
   if (image) {
     fireEvent.error(image);
   }
 
-  expect(
-    screen.getByRole('img', { name: 'Netflix — Streaming' })
-  ).toHaveTextContent('Netflix');
+  expect(logo).toHaveTextContent('Netflix');
 });
 
 test('uses a local logo for a known provider ID and TMDB logos for others', () => {
-  render(
+  const { container } = render(
     <WatchProviders
       providers={[
         { ...provider, id: 8 },
@@ -123,7 +129,9 @@ test('uses a local logo for a known provider ID and TMDB logos for others', () =
       ]}
     />
   );
-  const images = screen.getAllByRole('img');
+  const images = container.querySelectorAll('.watch-providers__logo img');
+
+  expect(images).toHaveLength(2);
 
   expect(images[0]).toHaveAttribute(
     'src',
@@ -133,8 +141,10 @@ test('uses a local logo for a known provider ID and TMDB logos for others', () =
     'src',
     'https://image.tmdb.org/netflix.png'
   );
-  expect(images[0]).toHaveAttribute('alt', 'Netflix — Streaming');
-  expect(images[1]).toHaveAttribute('alt', 'Other service — Streaming');
+  expect(images[0]).toHaveAttribute('alt', '');
+  expect(images[1]).toHaveAttribute('alt', '');
+  expect(screen.getByRole('img', { name: 'Netflix' })).toBeVisible();
+  expect(screen.getByRole('img', { name: 'Other service' })).toBeVisible();
 });
 
 test('uses Prime Video branding for distinct Amazon providers without merging categories', () => {
@@ -148,14 +158,9 @@ test('uses Prime Video branding for distinct Amazon providers without merging ca
     />
   );
 
-  [
-    'Amazon Prime Video — Streaming',
-    'Amazon Video — Rent',
-    'Amazon Video — Buy',
-  ].forEach((label) => {
-    expect(screen.getByRole('img', { name: label })).toBeVisible();
-  });
-  const primeLogos = screen.getAllByRole('img');
+  expect(screen.getByRole('img', { name: 'Amazon Prime Video' })).toBeVisible();
+  expect(screen.getAllByRole('img', { name: 'Amazon Video' })).toHaveLength(2);
+  const primeLogos = document.querySelectorAll('.watch-providers__logo img');
 
   expect(primeLogos).toHaveLength(3);
 

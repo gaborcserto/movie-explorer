@@ -94,9 +94,6 @@ export default function FeaturedHero({
         })}
       </div>
       <div className="discover-featured__content" key={itemKey ?? 'fallback'}>
-        <p className="discover-featured__eyebrow">
-          {i18n.t('ui.movie_explorer_presents')}
-        </p>
         {item ? (
           <>
             <p className="discover-featured__type">

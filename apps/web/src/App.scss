@@ -141,14 +141,14 @@
   }
 
   &--primary {
-    @include btn-variant($red-1, $white, $red-1);
+    @include btn-variant($red-action, $white, $red-action);
 
     &.focus,
     &:hover,
     &:focus,
     &:active {
-      background: $red-1;
-      border-color: $red-1;
+      background: $red-action;
+      border-color: $red-action;
       color: $white;
     }
   }
@@ -294,4 +294,15 @@
   position: absolute;
   white-space: nowrap;
   width: 1px;
+}
+
+.visually-hidden:focus,
+.visually-hidden:focus-within {
+  clip: auto;
+  clip-path: none;
+  height: auto;
+  overflow: visible;
+  position: static;
+  white-space: normal;
+  width: auto;
 }

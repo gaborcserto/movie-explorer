@@ -446,6 +446,7 @@ test('matches the Episodes heading to Media subsection typography and divider', 
   );
   const mediaHeading = declarationsForSelector(mediaStyles, '.media-block h3');
 
+  expect(mediaHeading.color).toBe('#ffffff');
   expect(episodesHeading).toMatchObject({
     color: mediaHeading.color,
     'font-size': mediaHeading['font-size'],

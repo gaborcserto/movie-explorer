@@ -1,5 +1,7 @@
 import type { MoviePhoto, MovieVideo } from '@movie-explorer/contracts';
 
+import './lightbox.scss';
+
 import PhotoLightbox from './photoLightbox';
 import VideoLightbox from './videoLightbox';
 

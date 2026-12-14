@@ -28,7 +28,7 @@ function contrast(foreground: string, background: string) {
   return (Math.max(...values) + 0.05) / (Math.min(...values) + 0.05);
 }
 
-describe('canonical coral contrast', () => {
+describe('brand and action color contrast', () => {
   it('preserves the approved original coral', () => {
     expect(token('red-1')).toBe('#f65261');
     expect(tokens).not.toMatch(/coral-text|coral-fill/);
@@ -46,8 +46,16 @@ describe('canonical coral contrast', () => {
     );
   });
 
-  it('records the white-on-coral design exception', () => {
-    expect(contrast(token('white'), token('red-1'))).toBeCloseTo(3.33, 2);
+  it('meets normal-text AA for white primary action labels', () => {
+    expect(
+      contrast(token('white'), token('red-action'))
+    ).toBeGreaterThanOrEqual(4.5);
+  });
+
+  it('keeps rating color readable on neutral dark surfaces', () => {
+    expect(contrast(token('red-soft'), token('grey-2'))).toBeGreaterThanOrEqual(
+      4.5
+    );
   });
 
   it.each(['black', 'grey-3', 'grey-2'])(

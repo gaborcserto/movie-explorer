@@ -91,7 +91,7 @@ export default function CastPreview({
 
   return (
     <>
-      <div className="media-preview__summary">
+      <div className="media-preview__summary visually-hidden">
         <span ref={countRef} role="status" tabIndex={-1} className="cast-count">
           {i18n.t(
             memberLabel === 'cast'

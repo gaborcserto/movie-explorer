@@ -27,7 +27,7 @@
     padding: 5px 10px;
     border: 1px solid $red-1;
     border-radius: 4px;
-    background: $red-1;
+    background: $red-action;
     color: $white;
     font: inherit;
     font-size: 13px;
@@ -92,13 +92,13 @@
     }
 
     p {
-      color: #cccccc;
+      color: $grey-light;
       font-size: 14px;
     }
 
     a {
       margin-left: auto;
-      color: #ff8c95;
+      color: $red-soft;
       text-underline-offset: 4px;
 
       &:focus-visible {

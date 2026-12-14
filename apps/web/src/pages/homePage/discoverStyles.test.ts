@@ -16,10 +16,10 @@ const listStylesheet = postcss.parse(
     fileURLToPath(new URL('../../components/list/list.scss', import.meta.url))
   ).css
 );
-const mediaStylesheet = postcss.parse(
+const lightboxStylesheet = postcss.parse(
   compile(
     fileURLToPath(
-      new URL('../../components/details/media/media.scss', import.meta.url)
+      new URL('../../components/lightbox/lightbox.scss', import.meta.url)
     )
   ).css
 );
@@ -392,7 +392,7 @@ test('keeps Featured controls above the CTA and shares lightbox control styling'
     transform: 'translateX(-50%)',
   });
   expect(
-    declarationsForSelector(mediaStylesheet, '.lightbox-control')
+    declarationsForSelector(lightboxStylesheet, '.lightbox-control')
   ).toMatchObject({
     background: 'rgba(20, 20, 22, 0.68)',
     'border-radius': '50%',

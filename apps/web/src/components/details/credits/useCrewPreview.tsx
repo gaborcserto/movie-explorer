@@ -28,7 +28,12 @@ export default function useCrewPreview<T>(
   return {
     visible,
     summary: (
-      <p ref={countRef} role="status" tabIndex={-1} className="cast-count">
+      <p
+        ref={countRef}
+        role="status"
+        tabIndex={-1}
+        className="cast-count visually-hidden"
+      >
         {i18n.t('messages.shownCount', {
           shown: visible.length,
           count: people.length,

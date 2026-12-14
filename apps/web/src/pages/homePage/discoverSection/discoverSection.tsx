@@ -13,6 +13,7 @@ interface DiscoverRowProps {
   id: string;
   tabId: string;
   data: DiscoverSectionData;
+  showMediaType?: boolean;
 }
 
 export default function DiscoverRow({
@@ -20,6 +21,7 @@ export default function DiscoverRow({
   id,
   tabId,
   data: { state, retry, loadMore },
+  showMediaType = false,
 }: DiscoverRowProps) {
   useTranslation();
 
@@ -42,7 +44,10 @@ export default function DiscoverRow({
       }
       tabIndex={0}
     >
-      <div className="list__summary discover-row__summary" aria-live="polite">
+      <div
+        className="list__summary discover-row__summary visually-hidden"
+        aria-live="polite"
+      >
         {state.status === 'success' && state.results.length > 0 && (
           <p className="list__loaded">
             {i18n.t('messages.loadedCount', {
@@ -91,7 +96,7 @@ export default function DiscoverRow({
                 key={`${item.mediaType}:${item.id}`}
                 className="discover-row__card"
               >
-                <SearchResultCard item={item} showMediaType />
+                <SearchResultCard item={item} showMediaType={showMediaType} />
               </div>
             ))}
             {state.loadingMore && <CardSkeletons count={5} />}

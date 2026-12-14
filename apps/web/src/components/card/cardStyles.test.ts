@@ -39,7 +39,7 @@ test('clips poster cards with consistent 10px corners', () => {
   expect(declarations.get('.card__image__img')).toBe('10px');
 });
 
-test('styles release years as compact coral badges', () => {
+test('styles release years as compact neutral badges', () => {
   const declarations: Record<string, string> = {};
 
   stylesheet.walkRules('.card__date', (rule) => {
@@ -49,7 +49,7 @@ test('styles release years as compact coral badges', () => {
   });
 
   expect(declarations).toMatchObject({
-    background: '#f65261',
+    background: '#424242',
     border: '0',
     'border-radius': '4px',
     color: '#ffffff',

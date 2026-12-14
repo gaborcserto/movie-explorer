@@ -265,6 +265,7 @@ it('keeps usable partial results if recovery fails', async () => {
   expect(
     await screen.findByRole('link', { name: 'Title 2' })
   ).toBeInTheDocument();
+  expect(screen.queryByText('Movie')).not.toBeInTheDocument();
 
   await userEvent.click(screen.getByRole('button', { name: 'Try again' }));
 

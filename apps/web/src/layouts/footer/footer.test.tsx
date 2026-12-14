@@ -22,4 +22,13 @@ test('shows JustWatch and OMDb attribution in the site footer', () => {
     'href',
     'https://creativecommons.org/licenses/by-nc/4.0/'
   );
+  expect(screen.getByRole('link', { name: 'TMDB' })).toHaveAttribute(
+    'href',
+    'https://www.themoviedb.org'
+  );
+  expect(
+    screen.getByText(
+      'This product uses the TMDB API but is not endorsed or certified by TMDB.'
+    )
+  ).toBeInTheDocument();
 });
