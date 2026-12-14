@@ -4,8 +4,10 @@ Use before delivery; check selection belongs to
 [verify-change](../skills/verify-change/SKILL.md).
 
 1. Review the complete diff and all selected skills, including untracked files.
-   Complete [code-review](code-review.md). For audits, record exact scoped file
-   counts, exclusions, exceptions and unresolved outcomes; sampling is insufficient.
+   Complete [code-review](code-review.md). Correct confirmed defects the task
+   introduced or materially worsened; record unrelated debt separately. For
+   audits, record exact scoped file counts, exclusions, exceptions and
+   unresolved outcomes; sampling is insufficient.
 2. Complete structural-move checks from verify-change when relevant. Run focused
    checks while iterating and `npm run check:changed` after meaningful changes.
    Require full verification for cross-workspace, dependency, CI or shared

@@ -77,10 +77,14 @@ useEffect(() => {
 
   loadMovieSuggestions(query, controller.signal)
     .then((suggestions) => {
-      if (!controller.signal.aborted) setSuggestions(suggestions);
+      if (!controller.signal.aborted) {
+        setSuggestions(suggestions);
+      }
     })
     .catch((error: unknown) => {
-      if (!controller.signal.aborted) setError(error);
+      if (!controller.signal.aborted) {
+        setError(error);
+      }
     });
 
   return () => controller.abort();
@@ -106,6 +110,14 @@ When loading or updating results, expose the state in a useful way (for
 example, a labelled status message) and avoid moving focus unexpectedly.
 Dialogs and suggestion lists need deliberate focus behavior and keyboard
 testing, not ARIA attributes added by guesswork.
+
+Verify in proportion to the change. Component tests can assert roles, names,
+states and focus movement. Interaction or presentation changes also need a
+manual pass: keyboard-only traversal, focus order and visibility, Escape and
+focus return, 200% text zoom and narrow (320 CSS px) reflow, and reduced
+motion. Screen-reader and forced-colors checks belong to dedicated
+accessibility audits. Use WCAG 2.2 success criteria as the reference when
+naming an issue, and report unchecked states instead of claiming conformance.
 
 ## Sources and attribution
 

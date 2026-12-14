@@ -30,8 +30,20 @@ reviewing TypeScript/React readability changes.
 - Avoid unnecessary effects, duplicate state, and abstractions. Keep hook
   dependencies accurate, clean up subscriptions and timers, prevent stale
   closures, and cancel or ignore obsolete asynchronous work where needed.
-- Follow current React 19 and TypeScript conventions, semantic HTML, native
-  controls, keyboard interaction, and visible focus behavior.
+- Follow current React 19 and TypeScript conventions. Derive values during
+  render instead of mirroring props or URL state with effects; use effects only
+  to synchronize with external systems.
+- Keep components focused: when a component mixes data loading, URL state,
+  layout and several interactive regions, apply the code-readability review
+  signals and extract along a real responsibility boundary, not to hit a size.
+- Review accessibility for every UI change: semantic elements and native
+  controls before ARIA, one logical `h1` and ordered headings, accessible names
+  for icon-only controls, decorative images hidden and meaningful `alt` text,
+  labels and errors associated with inputs, loading and result changes
+  announced once without stealing focus, visible focus, and no information by
+  color alone. Dialogs and the lightbox move focus in, trap it while modal,
+  close on Escape and return focus to the invoker. Respect
+  `prefers-reduced-motion`.
 - Add or update focused observable tests when behavior changes. Ask
   `verify-change` to select checks using the repository commands in
   `AGENTS.md`.
@@ -51,4 +63,7 @@ Inputs: UI behavior, route state, ownership review, existing components and
 interaction tests.
 
 Complete when ownership, keyboard interaction, URL state and async cleanup
-are reviewed and verify-change outcomes cover affected consumers.
+are reviewed and verify-change outcomes cover affected consumers. Report which
+accessibility states were checked automatically (role, name and focus
+assertions) and which need manual keyboard, zoom or screen-reader checks;
+automated results do not establish WCAG conformance.

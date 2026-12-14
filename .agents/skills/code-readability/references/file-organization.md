@@ -1,106 +1,89 @@
 # File and component organization
 
-Organize files around clear responsibilities and ownership. A directory should
-represent one UI responsibility or a small group of closely related
-responsibilities, not simply collect whatever is currently nearby.
+Organize files around responsibilities and ownership. A directory should
+represent one UI or API responsibility, or a small group of closely related
+ones, not whatever happens to be nearby. These are Movie Explorer conventions
+for its React/Vite frontend and NestJS API, not framework requirements.
 
-## Component directories
+## Component and hook directories
 
-### Reusable React components
-
-The following directory rules are Movie Explorer policy, not framework
-requirements. Adapt them to the target repository before reuse elsewhere.
-
-In React, Vite, and Next.js projects, put each new reusable component in its
-own dedicated directory and provide an `index.ts` as its public entry point.
-This applies to Server and Client Components. The entry point should export the
-component and any consumer-facing prop or domain types; keep implementation
-details private. Consumers should import from the component directory rather
-than reach into its implementation file. Colocate component-owned styles,
-tests, hooks, and small utilities where that improves cohesion.
+Put each new reusable component in its own camelCase directory with an
+`index.ts` public entry point that exports the component and consumer-facing
+types. Colocate its styles, tests, private hooks and small helpers:
 
 ```text
 components/
-  animated-select/
+  animatedSelect/
     index.ts
-    animated-select.tsx
-    animated-select.scss
-    animated-select.test.tsx
+    animatedSelect.tsx
+    animatedSelect.scss
+    animatedSelect.test.tsx
 ```
 
-Follow the repository's established file naming. Avoid adding barrels above
-the component directory or creating cycles between entry points. For existing
-components, add an entry point or migrate imports only when the change is safe
-and does not broaden the task into unrelated reorganization.
+Prefer a dedicated directory for independently meaningful components,
+including page-specific ones; trivial private JSX helpers may stay with their
+parent. Keep a component-specific hook beside its component or in the owning
+feature's `hooks/` directory (for example `components/lightbox/hooks/`). Put a
+hook under `src/hooks/<useName>/` with an `index.ts` only when independent
+features already consume it; anticipated reuse is not enough. Avoid one-file
+wrapper directories that only repeat a name, and deep nesting.
 
-For React and other component-based frontend projects, colocate a component's
-implementation, focused tests, styles, small private helpers, and a barrel
-export when that matches local conventions. Keep stylesheets with their owning
-feature when selectors are independently owned. Preserve shared stylesheet
-order and cascade when a feature shares a stylesheet with its parent.
-
-Review folders for multiple independent components, unrelated utilities, unclear
-public/private boundaries, distant tests, unclear hook ownership, duplicate
-implementations and excessive cross-folder imports. Do not set file-count limits
-or split cohesive responsibilities merely to reduce counts. Trivial private JSX
-helpers may stay with their parent. Prefer dedicated directories for independently
-meaningful components, including page-specific ones.
-
-Keep component-specific hooks in that component or feature's `hooks/`
-directory. Move a hook to shared code only when multiple independent consumers
-already justify shared ownership; anticipated reuse is not enough.
-
-## Feature subdirectories and public entry points
-
-Use subdirectories when several files belong to a cohesive responsibility such
-as credits, media, metadata, or recovery. Keep the feature root focused on page
+Use feature subdirectories when several files form a cohesive responsibility
+(such as `details/credits` or `details/media`). Keep the feature root focused on
 composition and orchestration, and review it when unrelated responsibilities
-accumulate. Keep implementation, tests, and
-styles together when they share ownership; a numeric threshold alone does not
-justify moving tightly coupled files.
+accumulate.
 
-Give a component directory an `index.ts` when consumers benefit from a stable,
-clear import path. Export the intended public components and types from that
-entry point, while leaving private helpers, hooks, and implementation modules
-available only through their owning feature. Update consumers to use the
-entry point and check the resulting dependency graph for circular imports.
-Avoid barrels that add indirection without clarifying ownership or imports.
+Extract a support module by responsibility, not by file type: substantial or
+shared types, meaningful constants and mappings, cohesive pure transformations
+that are independently testable, or stateful behavior that clarifies a
+component. Trivial literals and small private types stay inline.
 
-Keep component-specific hooks in a `hooks/` directory when they form a real
-group or are part of the feature's local implementation. Avoid a one-file
-directory when the hook can remain beside its only component without making
-the feature harder to scan. Avoid deep nesting and wrapper directories that
-only repeat a component name.
+A unified wrapper over distinct components can simplify a consumer API when it
+has a small discriminated prop union and delegates to existing
+implementations. Skip it when consumers still need the separate components or
+the adapter adds more branching than it removes.
 
-A unified wrapper over distinct components can simplify a consumer API when
-it has a small, discriminated prop union and delegates rendering to the
-existing implementations. Keep implementation-specific state and behavior in
-those components. Skip the wrapper when consumers still need the separate
-components or the adapter adds more branching and indirection than it removes.
+## Imports and public entry points
+
+- Use relative imports inside a component or feature directory.
+- Across features, import the owning directory's `index.ts` rather than its
+  implementation files or private hooks.
+- An implementation must not import through its own entry point or an
+  ancestor that re-exports it; that creates cycles.
+- Add an `index.ts` when it defines a real consumed interface, not to shorten
+  paths. Avoid wildcard re-exports, barrels above component directories and
+  re-export chains.
 
 ## Shared and feature ownership
 
-Keep tightly coupled components beside their owning feature. A component is a
-candidate for a shared location when it has an independent responsibility or
-existing consumers in separate features. Check imports, styles, tests, and
-runtime dependencies before moving it. A name that sounds generic does not
-establish shared ownership.
+Keep tightly coupled components with their owning feature. A component becomes
+a shared candidate when it has an independent responsibility or consumers in
+separate features; a generic-sounding name does not establish shared ownership.
+Check imports, styles, tests and runtime dependencies before moving it.
 
-Extract a component when it creates a useful responsibility boundary or is
-already reused, and keep its implementation, tests, and styles together where
-possible. Do not extract a fragment only to shorten a file, speculate about
-future reuse, or create a generic framework from one feature's behavior.
+Keep stylesheets with their owning feature when selectors are independently
+owned. Preserve shared stylesheet order and cascade when a feature shares a
+stylesheet with its parent.
 
-For backend TypeScript projects, apply cohesion to modules and services:
-co-locate related implementation and tests according to the framework's
-module boundaries, and keep shared code shared only when ownership and use are
-genuine. Frontend directory-count guidance does not dictate backend structure.
+For the API, follow NestJS module boundaries: keep a feature's controller,
+service, DTOs and tests together, provider-specific code under
+`src/integrations/<provider>`, and shared code shared only when ownership and use
+are genuine. Frontend directory guidance does not dictate backend structure.
+
+## Review signals for folders
+
+Review folders that hold several independent components, unrelated utilities,
+unclear public/private boundaries, distant tests, unclear hook ownership,
+duplicate implementations or many cross-folder imports. Do not set file-count
+limits or split cohesive responsibilities merely to reduce counts.
 
 ## Safe reorganization
 
 Separate directory moves from behavioral refactoring. Inspect all imports,
-exports, tests, styles, and side-effect ordering before moving files. Update
-consumers without changing public APIs, implementation logic, CSS selectors,
-or execution order. Verify focused tests and inspect rename-aware diffs after
-each cohesive move. If ownership is unclear or a move implies behavioral
-redesign, document the recommendation for a separate task instead.
+exports, tests, styles and side-effect ordering before moving files. Update
+consumers without changing public APIs, logic, CSS selectors or execution
+order. Run focused tests and inspect rename-aware diffs after each cohesive
+move; [verify-change](../../verify-change/SKILL.md) lists the structural-move
+checks. Apply these rules to new and modified code; small feature tasks do not
+require unrelated migrations. If ownership is unclear or a move implies
+behavioral redesign, recommend it as a separate task.

@@ -15,7 +15,8 @@ not a general development handbook.
   boundary.
 - `apps/api/src/integrations/tmdb` is the TMDB integration. It owns TMDB
   configuration, external response types, HTTP calls, and mapping to the
-  application's movie models.
+  application's movie models. `apps/api/src/integrations/omdb` is the optional
+  OMDb adapter for IMDb ratings and follows the same provider boundary.
 - `packages/contracts` is the intentionally shared public TypeScript contract
   package. Both apps consume its movie query and response types. Keep it free
   of app-specific implementation details.
@@ -73,10 +74,12 @@ TypeScript and web style files; the staged commands use Oxfmt. The API also expo
 - Inspect the existing implementation, tests, configuration, and neighboring
   patterns before changing architecture. Preserve existing behavior unless a
   change is explicitly required.
-- When writing or modifying `.ts` or `.tsx` files, follow the reusable
-  conventions in [.agents/skills/code-readability/SKILL.md](.agents/skills/code-readability/SKILL.md) from implementation
-  through final review. For React, NestJS, or other focused work, use it
-  alongside the relevant implementation skill.
+- When writing or modifying `.ts` or `.tsx` files, follow the readability and
+  maintainability conventions in [.agents/skills/code-readability/SKILL.md](.agents/skills/code-readability/SKILL.md) from implementation
+  through final review, including its size and complexity review signals for
+  oversized files, functions, components, services, and providers. For React,
+  NestJS, or other focused work, use it alongside the relevant implementation
+  skill.
 - Prefer simple, explicit, readable, and maintainable solutions. Apply DRY, KISS, YAGNI, SOLID, and separation of concerns pragmatically: avoid hypothetical requirements, unnecessary layers, and abstractions added only to satisfy a principle. Extract or reuse code when it removes meaningful duplication, clarifies responsibility, or improves testability and maintenance; repeated lines do not automatically need a shared utility, and local solutions are preferable when sharing would create coupling.
 - Keep changes small, focused, readable, and reviewable. Prefer descriptive names and focused functions/components over clever code. Favor straightforward implementations with few moving parts; optimize when requirements or measurable evidence justify it.
 - Prefer existing local patterns when they are still appropriate. Introduce
@@ -105,12 +108,13 @@ TypeScript and web style files; the staged commands use Oxfmt. The API also expo
   local React state for local UI state and avoid storing the same state in
   multiple places without a clear reason.
 - Prefer semantic HTML, native controls, keyboard accessibility, and visible
-  focus behavior. Add ARIA only when native semantics are insufficient.
+  focus behavior. Add ARIA only when native semantics are insufficient. Apply
+  the accessibility checklist in react-development to every UI change.
 - Keep components focused and do not rename files or components mechanically.
 
 ### Backend and API conventions
 
-- Keep the responsibility flow clear: controller â†’ service â†’ provider or
+- Keep the responsibility flow clear: controller -> service -> provider or
   integration. Keep controllers thin, use NestJS dependency injection and
   module boundaries, and keep application logic in services where appropriate.
 - Validate request DTOs. Separate query, request, response, and integration
@@ -176,9 +180,10 @@ framework, or existing stack already provides a reasonable solution. Keep the
 application working between modernization phases whenever practical.
 
 Use the safe examples in `apps/api/.env.example` and `apps/web/.env.example`.
-The API reads `TMDB_ACCESS_TOKEN` and optional `TMDB_*` settings; the frontend
-uses `VITE_API_BASE_URL`. Never hardcode or expose TMDB credentials, commit
-`.env` files, log secrets, or place production values in examples.
+The API reads `TMDB_ACCESS_TOKEN`, optional `TMDB_*` settings, and the optional
+`OMDB_API_KEY`/`OMDB_API_URL`; the frontend uses `VITE_API_BASE_URL`. Never
+hardcode or expose provider credentials, commit `.env` files, log secrets, or
+place production values in examples.
 
 ## Documentation and agent behavior
 
@@ -214,8 +219,11 @@ substitute. Combine skills across boundaries and apply them throughout the task.
 
 Baseline: TypeScript/TSX requires code-readability; React requires
 react-development; measured React performance requires react-performance;
-NestJS requires nestjs-development; TMDB work requires tmdb-integration;
-public contracts require api-contract-change; verification requires verify-change.
+NestJS requires nestjs-development; TMDB or OMDb work requires tmdb-integration;
+public contracts require api-contract-change; changes to request validation,
+credentials, outgoing requests, CORS/headers, error exposure, dependencies, or
+deployment configuration require security-review; test design or review
+requires test-quality; verification requires verify-change.
 For React work, perform the component ownership and folder review in
 react-development before implementation. Use repository-local skill links below.
 Before completion, review the full diff against
@@ -240,13 +248,16 @@ verification selection.
 
 | Work | Skill |
 | --- | --- |
-| Review or improve code readability | [.agents/skills/code-readability/SKILL.md](.agents/skills/code-readability/SKILL.md) |
+| Write, review, or improve TypeScript readability and maintainability | [.agents/skills/code-readability/SKILL.md](.agents/skills/code-readability/SKILL.md) |
+| Design or review tests, flakes, and test removal | [.agents/skills/test-quality/SKILL.md](.agents/skills/test-quality/SKILL.md) |
+| Implement or review security-sensitive changes | [.agents/skills/security-review/SKILL.md](.agents/skills/security-review/SKILL.md) |
 | Select checks and verify a change | [.agents/skills/verify-change/SKILL.md](.agents/skills/verify-change/SKILL.md) |
 | Change shared contracts or public API shapes | [.agents/skills/api-contract-change/SKILL.md](.agents/skills/api-contract-change/SKILL.md) |
-| Change TMDB requests, mapping, configuration, or failures | [.agents/skills/tmdb-integration/SKILL.md](.agents/skills/tmdb-integration/SKILL.md) |
+| Change TMDB or OMDb requests, mapping, configuration, or failures | [.agents/skills/tmdb-integration/SKILL.md](.agents/skills/tmdb-integration/SKILL.md) |
 | Implement React UI behavior and components | [.agents/skills/react-development/SKILL.md](.agents/skills/react-development/SKILL.md) |
 | Diagnose or improve measured React performance | [.agents/skills/react-performance/SKILL.md](.agents/skills/react-performance/SKILL.md) |
 | Implement general NestJS API behavior | [.agents/skills/nestjs-development/SKILL.md](.agents/skills/nestjs-development/SKILL.md) |
+| Measure or change CI execution | [.agents/skills/ci-performance/SKILL.md](.agents/skills/ci-performance/SKILL.md) |
 
 ## Instruction ownership and completion
 
@@ -263,8 +274,5 @@ Execute related authorized steps autonomously; preserve unrelated working-tree
 changes. Report scope, checks actually run, cache use, unresolved failures and
 remaining risks. Never claim selected checks cover skipped workspaces.
 
-Read [test-quality](.agents/skills/test-quality/SKILL.md) when designing or
-reviewing tests, investigating flakes, or proposing consolidation/removal.
-Read [ci-performance](.agents/skills/ci-performance/SKILL.md) when measuring or
-changing CI execution. Verification selection remains owned by verify-change.
-See [agent engineering](docs/agent-engineering.md) for ownership and validation.
+Verification selection remains owned by verify-change. See
+[agent engineering](docs/agent-engineering.md) for ownership and validation.
