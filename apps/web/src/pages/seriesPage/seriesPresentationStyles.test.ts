@@ -223,12 +223,15 @@ test('matches Filmography row hover, focus, separators, and responsive episodes'
     declarationsForSelector(seriesStyles, '.series-episode-link:focus-visible')
   ).toMatchObject({ outline: '2px solid #f65261', 'outline-offset': '4px' });
   expect(
-    declarationsForSelector(seriesStyles, '.series-episode-link:hover h3').color
+    declarationsForSelector(
+      seriesStyles,
+      '.series-episode-link:hover .series-episode-title'
+    ).color
   ).toBe('#f65261');
   expect(
     declarationsForSelector(
       seriesStyles,
-      '.series-episode-link:focus-visible h3'
+      '.series-episode-link:focus-visible .series-episode-title'
     ).color
   ).toBe('#f65261');
   expect(

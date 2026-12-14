@@ -19,25 +19,30 @@ import type {
   LibraryMediaType,
 } from '../libraryItems';
 import { selectLibraryMembership, useLibraryStore } from '../libraryStore';
+import TooltipButton from '../../../components/tooltip';
 import './personalLibraryActions.scss';
 
 interface ActionDefinition {
   collection: LibraryCollection;
   inactiveIcon: IconType;
   activeIcon: IconType;
-  addLabel: string;
-  removeLabel: string;
+  tooltipAlign: 'start' | 'center' | 'end';
+  addTooltip: string;
+  removeTooltip: string;
 }
 
+// Accessible names stay fixed; aria-pressed communicates the toggle state, and
+// the tooltip describes the action the next activation will perform.
 const actions: ActionDefinition[] = [
   {
     collection: 'watched',
     inactiveIcon: FaRegCircleCheck,
     activeIcon: FaCircleCheck,
-    get addLabel() {
+    tooltipAlign: 'start',
+    get addTooltip() {
       return i18n.t('ui.mark_as_watched');
     },
-    get removeLabel() {
+    get removeTooltip() {
       return i18n.t('ui.mark_as_not_watched');
     },
   },
@@ -45,10 +50,11 @@ const actions: ActionDefinition[] = [
     collection: 'favorites',
     inactiveIcon: FaRegHeart,
     activeIcon: FaHeart,
-    get addLabel() {
+    tooltipAlign: 'center',
+    get addTooltip() {
       return i18n.t('ui.add_to_favorites');
     },
-    get removeLabel() {
+    get removeTooltip() {
       return i18n.t('ui.remove_from_favorites');
     },
   },
@@ -56,10 +62,11 @@ const actions: ActionDefinition[] = [
     collection: 'watchlist',
     inactiveIcon: FaRegBookmark,
     activeIcon: FaBookmark,
-    get addLabel() {
+    tooltipAlign: 'end',
+    get addTooltip() {
       return i18n.t('ui.add_to_watchlist');
     },
-    get removeLabel() {
+    get removeTooltip() {
       return i18n.t('ui.remove_from_watchlist');
     },
   },
@@ -150,24 +157,36 @@ export default function PersonalLibraryActions({
 
   return (
     <div
+      role="group"
       className={`personal-library-actions personal-library-actions--${presentation}`}
       aria-label={i18n.t('messages.libraryActions', { title })}
     >
       {actions.map(
         (
-          { collection, inactiveIcon, activeIcon, addLabel, removeLabel },
+          {
+            collection,
+            inactiveIcon,
+            activeIcon,
+            tooltipAlign,
+            addTooltip,
+            removeTooltip,
+          },
           index
         ) => {
           const isActive = memberships[index];
           const Icon = isActive ? activeIcon : inactiveIcon;
 
           return (
-            <button
+            <TooltipButton
               key={collection}
-              type="button"
               className="personal-library-actions__button"
-              aria-label={`${isActive ? removeLabel : addLabel} ${title}`}
+              aria-label={i18n.t('messages.libraryToggle', {
+                label: actionLabels[collection],
+                title,
+              })}
               aria-pressed={isActive}
+              tooltip={isActive ? removeTooltip : addTooltip}
+              tooltipAlign={tooltipAlign}
               onClick={(event) => handleToggle(event, collection, isActive)}
             >
               <Icon aria-hidden="true" focusable="false" />
@@ -176,7 +195,7 @@ export default function PersonalLibraryActions({
                   {actionLabels[collection]}
                 </span>
               )}
-            </button>
+            </TooltipButton>
           );
         }
       )}

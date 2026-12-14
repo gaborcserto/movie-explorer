@@ -44,10 +44,22 @@
     }
   }
 
+  // Hover color and transition come from the shared .text-link class; the
+  // logo is icon-only, so the attribution underline is suppressed here.
   &__tmdb {
     align-items: center;
     color: $white;
     display: inline-flex;
+
+    .footer__attribution &:hover,
+    .footer__attribution &:focus-visible {
+      text-decoration: none;
+    }
+
+    &:focus-visible {
+      outline: 2px solid $red-1;
+      outline-offset: 3px;
+    }
 
     svg {
       height: 24px;

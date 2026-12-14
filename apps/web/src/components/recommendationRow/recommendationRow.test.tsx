@@ -205,10 +205,12 @@ it.each(['movies', 'series'] as const)(
     expect(
       within(section).getAllByRole('link', { name: /Title/ })
     ).toHaveLength(resource === 'movies' ? 3 : 1);
-    expect(within(section).getByAltText('Title 2')).toHaveAttribute(
-      'loading',
-      'lazy'
-    );
+    expect(
+      within(section)
+        .getByRole('link', { name: 'Title 2' })
+        .closest('article')
+        ?.querySelector('img')
+    ).toHaveAttribute('loading', 'lazy');
     expect(getRelatedTitles).toHaveBeenCalledTimes(1);
     expect(getRelatedTitles).toHaveBeenCalledWith(
       resource,

@@ -259,16 +259,39 @@ export class TmdbDiscoveryProvider {
       }),
     ]);
 
-    const providersById = new Map<number, StreamingProviderInfo>();
+    const providersById = new Map<number, CatalogProvider>();
 
     [
-      ...providerCatalogResults(movies),
-      ...providerCatalogResults(series),
-    ].forEach((provider) => providersById.set(provider.id, provider));
+      ...providerCatalogResults(movies, this.config.imageBaseUrl, region),
+      ...providerCatalogResults(series, this.config.imageBaseUrl, region),
+    ].forEach((provider) => {
+      const previous = providersById.get(provider.id);
 
-    return [...providersById.values()].sort((first, second) =>
-      first.name.localeCompare(second.name),
-    );
+      if (!previous || provider.priority < previous.priority) {
+        providersById.set(provider.id, {
+          ...provider,
+          logoUrl: provider.logoUrl ?? previous?.logoUrl,
+        });
+      } else if (!previous.logoUrl && provider.logoUrl) {
+        providersById.set(provider.id, {
+          ...previous,
+          logoUrl: provider.logoUrl,
+        });
+      }
+    });
+
+    return [...providersById.values()]
+      .sort(
+        (first, second) =>
+          first.priority - second.priority ||
+          first.name.localeCompare(second.name) ||
+          first.id - second.id,
+      )
+      .map(({ id, name, logoUrl }) => ({
+        id,
+        name,
+        ...(logoUrl && { logoUrl }),
+      }));
   }
 
   private async load(
@@ -410,7 +433,13 @@ function validateProviderCatalog(value: unknown): void {
   }
 }
 
-function providerCatalogResults(value: unknown): StreamingProviderInfo[] {
+type CatalogProvider = StreamingProviderInfo & { priority: number };
+
+function providerCatalogResults(
+  value: unknown,
+  imageBaseUrl: string,
+  region: string,
+): CatalogProvider[] {
   const results = (value as { results: unknown[] }).results;
 
   return results.flatMap((entry) => {
@@ -430,7 +459,35 @@ function providerCatalogResults(value: unknown): StreamingProviderInfo[] {
       return [];
     }
 
-    return [{ id: provider.provider_id, name: provider.provider_name.trim() }];
+    const logoUrl =
+      typeof provider.logo_path === 'string' &&
+      provider.logo_path.startsWith('/')
+        ? `${imageBaseUrl.replace(/\/t\/p\/[^/]+\/?$/, '/t/p/w92')}${provider.logo_path}`
+        : undefined;
+    const priorities = provider.display_priorities;
+    const regionalPriority =
+      priorities && typeof priorities === 'object' && !Array.isArray(priorities)
+        ? (priorities as Record<string, unknown>)[region]
+        : undefined;
+    const priority =
+      typeof regionalPriority === 'number' &&
+      Number.isFinite(regionalPriority) &&
+      regionalPriority >= 0
+        ? regionalPriority
+        : typeof provider.display_priority === 'number' &&
+            Number.isFinite(provider.display_priority) &&
+            provider.display_priority >= 0
+          ? provider.display_priority
+          : Number.MAX_SAFE_INTEGER;
+
+    return [
+      {
+        id: provider.provider_id,
+        name: provider.provider_name.trim(),
+        priority,
+        ...(logoUrl && { logoUrl }),
+      },
+    ];
   });
 }
 

@@ -3,11 +3,9 @@ import type {
   DiscoverySection,
   SearchResponse,
   SearchResult,
-  StreamingProviderInfo,
 } from '@movie-explorer/contracts';
 
 import usePreferencesStore from '../../features/preferences/preferencesStore';
-import { getStreamingProviders } from '../../util/apiUtils';
 import {
   feedKey,
   fetchFeedResults,
@@ -20,11 +18,6 @@ import type {
   DiscoveryMediaType,
   StreamingProviderSelection,
 } from './discoverFeed';
-
-type ProviderCatalogState =
-  | { status: 'loading' }
-  | { status: 'error' }
-  | { status: 'success'; providers: StreamingProviderInfo[] };
 
 export type SectionState =
   | { status: 'loading' }
@@ -216,43 +209,3 @@ export function useDiscoverSection(
 }
 
 export type DiscoverSectionData = ReturnType<typeof useDiscoverSection>;
-
-export function useStreamingProviderCatalog() {
-  const guestPreferences = usePreferencesStore((state) => state.preferences);
-
-  const [state, setState] = useState<ProviderCatalogState>({
-    status: 'loading',
-  });
-  const [attempt, setAttempt] = useState(0);
-  const [identity, setIdentity] = useState(guestPreferences);
-
-  if (identity !== guestPreferences) {
-    setIdentity(guestPreferences);
-    setState({ status: 'loading' });
-  }
-
-  useEffect(() => {
-    const controller = new AbortController();
-
-    getStreamingProviders(guestPreferences.region, controller.signal)
-      .then((providers) => {
-        if (!controller.signal.aborted) {
-          setState({ status: 'success', providers });
-        }
-      })
-      .catch(() => {
-        if (!controller.signal.aborted) {
-          setState({ status: 'error' });
-        }
-      });
-
-    return () => controller.abort();
-  }, [attempt, guestPreferences]);
-
-  const retry = useCallback(() => {
-    setState({ status: 'loading' });
-    setAttempt((current) => current + 1);
-  }, []);
-
-  return { state, retry };
-}

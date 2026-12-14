@@ -20,6 +20,7 @@ interface Props {
   allowMissingPosters?: boolean;
   excludedMovieIds?: number[];
   onCollectionLoaded?: (data: MovieCollectionResponse) => void;
+  onHomeSourceChange?: (source: string | undefined) => void;
 }
 
 function RecommendationRowContent({
@@ -29,6 +30,7 @@ function RecommendationRowContent({
   allowMissingPosters,
   excludedMovieIds,
   onCollectionLoaded,
+  onHomeSourceChange,
 }: Props) {
   useTranslation();
 
@@ -64,6 +66,10 @@ function RecommendationRowContent({
       onCollectionLoaded?.(data);
     }
   }, [data, onCollectionLoaded]);
+
+  useEffect(() => {
+    onHomeSourceChange?.(data && 'source' in data ? data.source : undefined);
+  }, [data, onHomeSourceChange]);
 
   const measure = () => {
     const viewport = viewportRef.current;
@@ -176,9 +182,9 @@ function RecommendationRowContent({
       tabIndex={-1}
     >
       {home ? (
-        <h4 id={headingId} className="visually-hidden">
+        <h3 id={headingId} className="visually-hidden">
           {title}
-        </h4>
+        </h3>
       ) : (
         <div className="details-section__heading">
           <h2 id={headingId}>{title}</h2>
@@ -202,12 +208,6 @@ function RecommendationRowContent({
           </p>
           {home && controls}
         </div>
-        {home && data && 'source' in data && data.source !== 'popular' && (
-          <p className="discover-row__message">
-            {i18n.t('ui.based_on_your_favorites')}
-            {data.source === 'mixed' ? i18n.t('ui.with_popular_titles') : ''}.
-          </p>
-        )}
         {partial && (
           <p className="discover-row__message">
             {isCollection
@@ -260,7 +260,7 @@ function RecommendationRowContent({
                   key={`${item.mediaType}:${item.id}`}
                   className="discover-row__card"
                 >
-                  <SearchResultCard item={item} />
+                  <SearchResultCard item={item} headingLevel={home ? 4 : 3} />
                 </div>
               ))
             )}

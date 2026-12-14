@@ -12,20 +12,31 @@ import MovieImage from '../../../components/utility/customImage';
 import { seriesPath } from '../../../util/seriesRoutes';
 import SeriesRating from '../seriesRating';
 
+const episodeTitleTags = {
+  3: 'h3',
+  4: 'h4',
+  5: 'h5',
+} as const;
+
 export default function EpisodeList({
   seriesId,
   seasonNumber,
   episodes,
   season,
   series,
+  headingLevel = 3,
 }: {
   seriesId: number;
   seasonNumber: number;
   episodes: EpisodeSummary[];
+  // Matches the section that owns the list so the outline never skips a level.
+  headingLevel?: keyof typeof episodeTitleTags;
   season?: SeasonDetails;
   series?: SeriesDetails;
 }) {
   useTranslation();
+
+  const TitleTag = episodeTitleTags[headingLevel];
 
   return (
     <ol className="series-episodes">
@@ -35,7 +46,6 @@ export default function EpisodeList({
             className="series-episode-link"
             to={seriesPath(seriesId, seasonNumber, episode.episodeNumber)}
             state={{ season, series }}
-            aria-label={`${episode.episodeNumber}. ${episode.title}`}
           >
             <MovieImage
               src={episode.stillUrl ?? undefined}
@@ -43,9 +53,9 @@ export default function EpisodeList({
               className="series-episode-still"
             />
             <div className="series-episode-content">
-              <h3>
+              <TitleTag className="series-episode-title">
                 {episode.episodeNumber}. {episode.title}
-              </h3>
+              </TitleTag>
               {episode.rating !== null &&
                 Number.isFinite(episode.rating) &&
                 episode.rating > 0 &&

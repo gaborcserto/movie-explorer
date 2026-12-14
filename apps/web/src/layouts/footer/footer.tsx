@@ -42,7 +42,7 @@ function Footer() {
             CC BY-NC 4.0
           </a>
           <a
-            className="footer__tmdb"
+            className="footer__tmdb text-link"
             href="https://www.themoviedb.org"
             target="_blank"
             rel="noreferrer"

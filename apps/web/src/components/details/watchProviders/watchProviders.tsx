@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next';
-import { useCallback, useId, useRef, useState } from 'react';
+import { useCallback, useId, useRef } from 'react';
 import type {
   WatchProvider,
   WatchProviderCategory,
@@ -8,25 +8,7 @@ import type {
 import { i18n } from '../../../i18n';
 import { Skeleton, SkeletonRegion } from '../../skeleton';
 import type useWatchProvidersResource from './useWatchProvidersResource';
-import appleLogo from '../../../assets/img/providers/apple.webp';
-import disneyLogo from '../../../assets/img/providers/disney.webp';
-import netflixLogo from '../../../assets/img/providers/netflix.webp';
-import primeLogo from '../../../assets/img/providers/prime.webp';
-import rakutenLogo from '../../../assets/img/providers/rakuten.webp';
-import skyShowtimeLogo from '../../../assets/img/providers/skyshowtime.webp';
-
-const localLogos: Record<number, string> = {
-  8: netflixLogo,
-  9: primeLogo,
-  10: primeLogo,
-  119: primeLogo,
-  613: primeLogo,
-  2100: primeLogo,
-  35: rakutenLogo,
-  337: disneyLogo,
-  350: appleLogo,
-  1773: skyShowtimeLogo,
-};
+import ProviderImage from '../../providerImage';
 
 const categories: [
   WatchProviderCategory,
@@ -47,20 +29,7 @@ function ProviderLogo({
   useTranslation();
 
   const tooltipId = useId();
-  const [broken, setBroken] = useState(false);
-  const logoUrl = localLogos[provider.id] ?? provider.logoUrl;
   const accessibleLabel = `${provider.name} — ${categoryLabel}`;
-  const logo =
-    logoUrl && !broken ? (
-      <img
-        src={logoUrl}
-        alt=""
-        loading="lazy"
-        onError={() => setBroken(true)}
-      />
-    ) : (
-      provider.name
-    );
 
   return (
     <li>
@@ -71,7 +40,7 @@ function ProviderLogo({
         aria-describedby={tooltipId}
         title={accessibleLabel}
       >
-        {logo}
+        <ProviderImage provider={provider} />
         <span
           className="watch-providers__tooltip"
           id={tooltipId}

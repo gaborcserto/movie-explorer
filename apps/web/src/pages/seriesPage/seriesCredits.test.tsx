@@ -110,7 +110,7 @@ describe('Series credits', () => {
       document.querySelector('.series-credits > .tab-panel-stable')
     ).toBeInTheDocument();
     expect(screen.getByRole('tabpanel', { name: 'Cast' })).toBeVisible();
-    expect(cast.getByRole('link', { name: 'Actor 1' })).toBeVisible();
+    expect(cast.getByRole('link', { name: /^Actor 1(?!\d)/ })).toBeVisible();
 
     const castScroll = cast.getByRole('region', { name: 'cast members' });
     const castObserver = castObservers.find(({ observed }) =>
@@ -151,25 +151,25 @@ describe('Series credits', () => {
     expect(cast.getByRole('status')).toHaveTextContent(
       'Showing 14 of 40 cast members'
     );
-    expect(cast.getByRole('link', { name: 'Actor 14' })).toBeVisible();
-    expect(cast.queryByRole('link', { name: 'Actor 15' })).toBeNull();
-    expect(screen.queryByRole('link', { name: 'Writer Producer' })).toBeNull();
+    expect(cast.getByRole('link', { name: /^Actor 14/ })).toBeVisible();
+    expect(cast.queryByRole('link', { name: /^Actor 15/ })).toBeNull();
+    expect(screen.queryByRole('link', { name: /^Writer Producer/ })).toBeNull();
 
     fireEvent.click(screen.getByRole('button', { name: 'Show more cast' }));
 
     expect(cast.getByRole('status')).toHaveTextContent(
       'Showing 22 of 40 cast members'
     );
-    expect(cast.getByRole('link', { name: 'Actor 22' })).toBeVisible();
-    expect(cast.queryByRole('link', { name: 'Actor 23' })).toBeNull();
+    expect(cast.getByRole('link', { name: /^Actor 22/ })).toBeVisible();
+    expect(cast.queryByRole('link', { name: /^Actor 23/ })).toBeNull();
 
     fireEvent.click(screen.getByRole('button', { name: 'Show more cast' }));
 
     expect(cast.getByRole('status')).toHaveTextContent(
       'Showing 30 of 40 cast members'
     );
-    expect(cast.getByRole('link', { name: 'Actor 30' })).toBeVisible();
-    expect(cast.queryByRole('link', { name: 'Actor 31' })).toBeNull();
+    expect(cast.getByRole('link', { name: /^Actor 30/ })).toBeVisible();
+    expect(cast.queryByRole('link', { name: /^Actor 31/ })).toBeNull();
 
     castTab.focus();
     await user.keyboard('{ArrowRight}');
@@ -181,15 +181,15 @@ describe('Series credits', () => {
     const crew = within(crewPanel);
 
     expect(crewPanel).toBeVisible();
-    expect(crew.queryByRole('link', { name: 'Writer Producer' })).toBeNull();
-    expect(crew.queryByRole('link', { name: 'Crew 15' })).toBeNull();
+    expect(crew.queryByRole('link', { name: /^Writer Producer/ })).toBeNull();
+    expect(crew.queryByRole('link', { name: /^Crew 15/ })).toBeNull();
 
     fireEvent.click(screen.getByRole('button', { name: 'Show more crew' }));
 
-    expect(crew.getByRole('link', { name: 'Crew 15' })).toBeVisible();
-    expect(crew.getAllByRole('link', { name: 'Writer Producer' })).toHaveLength(
-      2
-    );
+    expect(crew.getByRole('link', { name: /^Crew 15/ })).toBeVisible();
+    expect(
+      crew.getAllByRole('link', { name: /^Writer Producer/ })
+    ).toHaveLength(2);
     expect(screen.getByText('Writer — 8 episodes')).toBeVisible();
     expect(screen.getByText('Producer — 8 episodes')).toBeVisible();
 
@@ -197,7 +197,7 @@ describe('Series credits', () => {
     await user.keyboard('{Home}');
 
     expect(castTab).toHaveFocus();
-    expect(cast.getByRole('link', { name: 'Actor 30' })).toBeVisible();
+    expect(cast.getByRole('link', { name: /^Actor 30/ })).toBeVisible();
     expect(
       screen.getByRole('button', { name: 'Show less cast' })
     ).toBeVisible();
@@ -207,14 +207,14 @@ describe('Series credits', () => {
     expect(
       within(screen.getByRole('tabpanel', { name: 'Cast' })).getByRole('status')
     ).toHaveTextContent('Showing 14 of 40 cast members');
-    expect(cast.getByRole('link', { name: 'Actor 14' })).toBeVisible();
-    expect(cast.queryByRole('link', { name: 'Actor 15' })).toBeNull();
+    expect(cast.getByRole('link', { name: /^Actor 14/ })).toBeVisible();
+    expect(cast.queryByRole('link', { name: /^Actor 15/ })).toBeNull();
     expect(screen.queryByRole('button', { name: 'Show less cast' })).toBeNull();
 
     castTab.focus();
     await user.keyboard('{ArrowRight}');
 
-    expect(crew.getByRole('link', { name: 'Crew 15' })).toBeVisible();
+    expect(crew.getByRole('link', { name: /^Crew 15/ })).toBeVisible();
     expect(fetchMock).toHaveBeenCalledTimes(2);
   });
 
@@ -291,7 +291,7 @@ describe('Series credits', () => {
     expect(
       await screen.findByText('Showing 19 of 19 cast members')
     ).toBeVisible();
-    expect(screen.getByRole('link', { name: 'Actor 19' })).toBeVisible();
+    expect(screen.getByRole('link', { name: /^Actor 19/ })).toBeVisible();
     expect(screen.queryByRole('button', { name: 'Show more cast' })).toBeNull();
     expect(
       screen.getByRole('button', { name: 'Show less cast' })
@@ -333,12 +333,12 @@ describe('Series credits', () => {
     });
 
     expect(
-      screen.queryByRole('link', { name: 'Crew 21' })
+      screen.queryByRole('link', { name: /^Crew 21/ })
     ).not.toBeInTheDocument();
 
     await userEvent.click(reveal);
 
-    expect(screen.getByRole('link', { name: 'Crew 21' })).toHaveAttribute(
+    expect(screen.getByRole('link', { name: /^Crew 21/ })).toHaveAttribute(
       'href',
       '/person/120'
     );

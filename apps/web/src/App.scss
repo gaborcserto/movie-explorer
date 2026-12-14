@@ -238,10 +238,93 @@
     flex: 0 0 auto;
     gap: 0.5rem;
     margin-left: auto;
+
+    &:has(.detail-search) {
+      flex: 1 1 540px;
+      max-width: 540px;
+      min-width: 0;
+    }
+  }
+
+  &__menu {
+    align-items: center;
+    background: transparent;
+    border: 0;
+    color: $red-1;
+    cursor: pointer;
+    display: inline-flex;
+    font-size: 22px;
+    justify-content: center;
+    min-height: 44px;
+    min-width: 44px;
+    padding: 0;
+    transition: opacity 200ms ease;
+
+    &:hover,
+    &:active {
+      opacity: 0.75;
+    }
+
+    &:focus-visible {
+      outline: 2px solid $red-1;
+      outline-offset: -2px;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      transition: none;
+    }
+  }
+
+  &__menu-icon {
+    display: grid;
+    height: 18px;
+    position: relative;
+    width: 22px;
+
+    span {
+      background: currentcolor;
+      height: 2px;
+      left: 0;
+      position: absolute;
+      top: 8px;
+      transition:
+        transform 210ms ease,
+        opacity 210ms ease;
+      width: 100%;
+
+      &:first-child {
+        top: 1px;
+      }
+
+      &:last-child {
+        top: 15px;
+      }
+    }
+  }
+
+  &__menu[aria-expanded='true'] &__menu-icon span {
+    &:first-child {
+      transform: translateY(7px) rotate(45deg);
+    }
+
+    &:nth-child(2) {
+      opacity: 0;
+      transform: scaleX(0.3);
+    }
+
+    &:last-child {
+      transform: translateY(-7px) rotate(-45deg);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    &__menu-icon span {
+      transition: none;
+    }
   }
 
   .detail-search {
-    flex: 0 1 440px;
+    flex: 1 1 440px;
   }
 
   @media (width > 480px) and (width < 1200px) {

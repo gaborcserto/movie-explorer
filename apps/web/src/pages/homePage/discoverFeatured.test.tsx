@@ -32,6 +32,7 @@ describe('Discover featured carousel', () => {
     );
 
     await screen.findByRole('heading', {
+      level: 2,
       name: 'Trending Feature',
     });
     const featured = screen.getByRole('region', {
@@ -46,7 +47,7 @@ describe('Discover featured carousel', () => {
     expect(within(featured).getByText('A featured story.')).toBeInTheDocument();
     expect(within(featured).getByText('2025')).toBeInTheDocument();
     expect(
-      within(featured).getByLabelText('TMDB rating: 8.2 out of 10')
+      within(featured).getByText('TMDB rating: 8.2 out of 10')
     ).toBeInTheDocument();
     expect(
       featured.querySelector('.discover-featured__image--active')
@@ -57,11 +58,11 @@ describe('Discover featured carousel', () => {
     );
 
     expect(
-      await screen.findByRole('heading', { name: 'Featured Series' })
+      await screen.findByRole('heading', { level: 2, name: 'Featured Series' })
     ).toBeInTheDocument();
     expect(within(featured).getByText('2024')).toBeInTheDocument();
     expect(
-      within(featured).getByLabelText('TMDB rating: 7.4 out of 10')
+      within(featured).getByText('TMDB rating: 7.4 out of 10')
     ).toBeInTheDocument();
     expect(
       featured.querySelector('.discover-featured__image--active')
@@ -76,7 +77,10 @@ describe('Discover featured carousel', () => {
     );
 
     expect(
-      within(featured).getByRole('heading', { name: 'Trending Feature' })
+      within(featured).getByRole('heading', {
+        level: 2,
+        name: 'Trending Feature',
+      })
     ).toBeInTheDocument();
     expect(
       featured.querySelector('.discover-featured__image--active')
@@ -92,7 +96,7 @@ describe('Discover featured carousel', () => {
     await user.keyboard('{Enter}');
 
     expect(
-      await screen.findByRole('heading', { name: 'Featured Series' })
+      await screen.findByRole('heading', { level: 2, name: 'Featured Series' })
     ).toBeInTheDocument();
     expect(screen.getByTestId('current-path')).toHaveTextContent('/');
   });
@@ -108,7 +112,7 @@ describe('Discover featured carousel', () => {
       </MemoryRouter>
     );
 
-    await screen.findByRole('heading', { name: 'Trending Feature' });
+    await screen.findByRole('heading', { level: 2, name: 'Trending Feature' });
     const featured = screen.getByRole('region', {
       name: 'Featured trending title',
     });
@@ -121,20 +125,20 @@ describe('Discover featured carousel', () => {
     await user.keyboard('{ArrowLeft}');
 
     expect(
-      await screen.findByRole('heading', { name: 'Featured Series' })
+      await screen.findByRole('heading', { level: 2, name: 'Featured Series' })
     ).toBeInTheDocument();
 
     await user.keyboard('{ArrowRight}');
 
     expect(
-      await screen.findByRole('heading', { name: 'Trending Feature' })
+      await screen.findByRole('heading', { level: 2, name: 'Trending Feature' })
     ).toBeInTheDocument();
 
     screen.getByRole('link', { name: 'Explore title' }).focus();
     await user.keyboard('{ArrowRight}');
 
     expect(
-      screen.getByRole('heading', { name: 'Trending Feature' })
+      screen.getByRole('heading', { level: 2, name: 'Trending Feature' })
     ).toBeInTheDocument();
 
     screen
@@ -143,7 +147,7 @@ describe('Discover featured carousel', () => {
     await user.keyboard('{ArrowRight}');
 
     expect(
-      screen.getByRole('heading', { name: 'Trending Feature' })
+      screen.getByRole('heading', { level: 2, name: 'Trending Feature' })
     ).toBeInTheDocument();
 
     const nextButton = screen.getByRole('button', {
@@ -153,7 +157,7 @@ describe('Discover featured carousel', () => {
     await user.keyboard('{ArrowRight}');
 
     expect(
-      await screen.findByRole('heading', { name: 'Featured Series' })
+      await screen.findByRole('heading', { level: 2, name: 'Featured Series' })
     ).toBeInTheDocument();
   });
 
@@ -182,7 +186,7 @@ describe('Discover featured carousel', () => {
   it('keeps rapid featured navigation synchronized with its backdrop and indicator', async () => {
     renderDiscover();
 
-    await screen.findByRole('heading', { name: 'Trending Feature' });
+    await screen.findByRole('heading', { level: 2, name: 'Trending Feature' });
     const nextButton = screen.getByRole('button', {
       name: 'Next featured title',
     });
@@ -192,7 +196,7 @@ describe('Discover featured carousel', () => {
     fireEvent.click(nextButton);
 
     expect(
-      await screen.findByRole('heading', { name: 'Featured Series' })
+      await screen.findByRole('heading', { level: 2, name: 'Featured Series' })
     ).toBeInTheDocument();
     expect(
       document.querySelector('.discover-featured__image--active')
@@ -205,6 +209,7 @@ describe('Discover featured carousel', () => {
   it('keeps the featured title readable when its backdrop image fails', async () => {
     const { container } = renderDiscover();
     const backdrop = await screen.findByRole('heading', {
+      level: 2,
       name: 'Trending Feature',
     });
     const backdropImage = container.querySelector('.discover-featured__image');

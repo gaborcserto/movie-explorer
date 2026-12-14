@@ -1,0 +1,14 @@
+// Shared drawer rhythm for the Filters & Sort panel and the Navigation drawer.
+$drawer-inset: 24px;
+$drawer-inset-compact: 18px;
+
+// Matches the drawer header: 12px padding, 44px control, and a 1px divider.
+$drawer-header-height: 69px;
+
+@mixin drawer-inset($property: padding) {
+  #{$property}-inline: $drawer-inset;
+
+  @media (width < 420px) {
+    #{$property}-inline: $drawer-inset-compact;
+  }
+}

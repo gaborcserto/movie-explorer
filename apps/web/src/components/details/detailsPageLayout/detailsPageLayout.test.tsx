@@ -44,7 +44,7 @@ test('preserves the Movie hero, title, rating, overview and lower-content struct
   );
 
   const actions = screen.getByRole('button', {
-    name: 'Add to Favorites Movie reference',
+    name: 'Favorites: Movie reference',
   });
 
   expect(actions.closest('.personal-library-actions')).toHaveClass(

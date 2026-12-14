@@ -107,6 +107,8 @@ const renderApp = (initialEntry = '/search') => {
 };
 
 describe('<App />', () => {
+  afterEach(() => vi.restoreAllMocks());
+
   beforeEach(() => {
     getWatchProviders.mockResolvedValue({ providers: [] });
     vi.clearAllMocks();
@@ -185,6 +187,7 @@ describe('<App />', () => {
   });
 
   test('switches between Home and browsing while preserving browser history', async () => {
+    const scrollTo = vi.spyOn(window, 'scrollTo').mockImplementation(() => {});
     const user = userEvent.setup();
     renderApp('/');
 
@@ -209,6 +212,7 @@ describe('<App />', () => {
     await user.click(screen.getByRole('button', { name: 'Back' }));
 
     expect(await screen.findByText('Sample Movie')).toBeInTheDocument();
+    expect(scrollTo).toHaveBeenCalled();
   });
 
   test('renders the search route and loaded movie results', async () => {

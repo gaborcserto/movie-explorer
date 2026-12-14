@@ -30,6 +30,8 @@ export default function DiscoverRow({
     state.status === 'success' &&
     (state.visibleCount < state.results.length ||
       state.page < state.totalPages);
+  // The panel itself is a tab stop only when it has no focusable cards to reach.
+  const hasCards = state.status === 'success' && state.results.length > 0;
 
   return (
     <section
@@ -42,7 +44,7 @@ export default function DiscoverRow({
         state.status === 'loading' ||
         (state.status === 'success' && state.loadingMore)
       }
-      tabIndex={0}
+      tabIndex={hasCards ? undefined : 0}
     >
       <div
         className="list__summary discover-row__summary visually-hidden"

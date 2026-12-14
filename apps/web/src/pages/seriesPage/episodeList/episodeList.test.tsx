@@ -41,7 +41,7 @@ test('keeps episode metadata compact and hides unavailable metadata and ratings'
   );
 
   const ratedEpisode = screen.getByRole('link', {
-    name: '1. A long beginning',
+    name: /^1\. A long beginning/,
   });
   const metadata = ratedEpisode.querySelector('.series-episode-metadata');
 
@@ -59,7 +59,7 @@ test('keeps episode metadata compact and hides unavailable metadata and ratings'
   ).toBeVisible();
 
   const unratedEpisode = screen.getByRole('link', {
-    name: '2. Unrated episode',
+    name: /^2\. Unrated episode/,
   });
 
   expect(

@@ -6,9 +6,8 @@ Movie Explorer is a full-stack application for discovering and exploring movies,
 
 ## Screenshots
 
-| Discover | Movie Details |
-| --- | --- |
-| ![Discover page](docs/screenshots/home.png) | ![Movie details page](docs/screenshots/details.png) |
+- [Discover page](docs/screenshots/home.png): trending titles, streaming providers, and recommendations on the home screen.
+- [Movie details page](docs/screenshots/details.png): a movie page with overview, cast and crew, media, and similar movies.
 
 ## Features
 

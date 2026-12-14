@@ -57,8 +57,10 @@
 }
 
 .filter-panel {
-  padding: 0 24px;
+  padding-block: 0;
   color: $white;
+
+  @include drawer-inset;
 
   button,
   input {
@@ -502,13 +504,6 @@
     &[aria-pressed='true'] {
       color: $red-1;
     }
-  }
-}
-
-@media (width < 420px) {
-  .filter-panel {
-    padding-right: 18px;
-    padding-left: 18px;
   }
 }
 

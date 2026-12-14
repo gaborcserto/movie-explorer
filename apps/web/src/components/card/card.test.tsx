@@ -13,6 +13,19 @@ const mockMovie: MovieSummary = {
   genres: ['Documentary', 'Comedy'],
 };
 
+function posterImage(title: string) {
+  const image = screen
+    .getByRole('link', { name: title })
+    .closest('article')
+    ?.querySelector('img');
+
+  if (!image) {
+    throw new Error(`No poster image for ${title}`);
+  }
+
+  return image;
+}
+
 describe('<Card />', () => {
   it('preserves search context and genre navigation by default', () => {
     render(
@@ -74,22 +87,16 @@ describe('<Card />', () => {
     expect(screen.getByText('Documentary')).toBeVisible();
     expect(screen.getByText('Comedy')).toBeVisible();
     expect(screen.queryByRole('button')).toBeNull();
-    expect(screen.getByAltText(mockMovie.title)).toHaveAttribute(
+    expect(posterImage(mockMovie.title)).toHaveAttribute(
       'srcset',
       '/small.jpg 1x, /large.jpg 2x'
     );
-    expect(screen.getByAltText(mockMovie.title)).toHaveAttribute(
-      'loading',
-      'lazy'
-    );
-    expect(screen.getByAltText(mockMovie.title)).toHaveAttribute(
+    expect(posterImage(mockMovie.title)).toHaveAttribute('loading', 'lazy');
+    expect(posterImage(mockMovie.title)).toHaveAttribute(
       'sizes',
       'auto, 300px'
     );
-    expect(screen.getByAltText(mockMovie.title)).toHaveAttribute(
-      'decoding',
-      'async'
-    );
+    expect(posterImage(mockMovie.title)).toHaveAttribute('decoding', 'async');
   });
 
   it('keeps the critical poster eager with a bounded display source', () => {
@@ -99,7 +106,7 @@ describe('<Card />', () => {
       </MemoryRouter>
     );
 
-    const image = screen.getByAltText(mockMovie.title);
+    const image = posterImage(mockMovie.title);
 
     expect(image).toHaveAttribute('loading', 'eager');
     expect(image).toHaveAttribute('sizes', '300px');
@@ -133,9 +140,12 @@ test.each([0, -1, 10.1, Number.NaN, Number.POSITIVE_INFINITY, null, undefined])(
 test('renders a star and one-decimal accessible TMDB rating', () => {
   render(<CardRating rating={7.5} />);
 
-  expect(screen.getByLabelText('TMDB rating: 7.5 out of 10')).toBeVisible();
+  expect(screen.getByText('TMDB rating: 7.5 out of 10')).toBeVisible();
   expect(screen.getByText('7.5')).toBeVisible();
   expect(
-    screen.getByLabelText('TMDB rating: 7.5 out of 10').querySelector('svg')
+    screen
+      .getByText('TMDB rating: 7.5 out of 10')
+      .closest('p')
+      ?.querySelector('svg')
   ).toHaveAttribute('aria-hidden', 'true');
 });

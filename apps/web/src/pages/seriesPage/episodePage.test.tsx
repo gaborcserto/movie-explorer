@@ -28,7 +28,7 @@ describe('Episode page', () => {
       await screen.findByRole('tab', { name: 'Specials, Season 0' })
     );
     await user.click(
-      await screen.findByRole('link', { name: 'View season details' })
+      await screen.findByRole('link', { name: /^View season details/ })
     );
 
     expect(
@@ -40,12 +40,12 @@ describe('Episode page', () => {
     expect(screen.getByRole('heading', { name: 'Overview' })).toBeVisible();
     expect(screen.getByText('No season overview available.')).toBeVisible();
 
-    await user.click(screen.getByRole('link', { name: '3. Arrival' }));
+    await user.click(screen.getByRole('link', { name: /^3\. Arrival/ }));
 
     expect(
       await screen.findByRole('heading', { level: 1, name: 'Arrival' })
     ).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'The Journey' })).toHaveAttribute(
+    expect(screen.getByRole('link', { name: /^The Journey/ })).toHaveAttribute(
       'href',
       '/series/1'
     );
@@ -68,17 +68,17 @@ describe('Episode page', () => {
     expect(episodeDetails).toHaveTextContent('1/2/2026 · 24 min');
 
     expect(
-      within(breadcrumb).getByRole('link', { name: 'Specials' })
+      within(breadcrumb).getByRole('link', { name: /^Specials/ })
     ).toHaveAttribute('href', '/series/1/seasons/0');
     expect(within(breadcrumb).getByText('Episode 3')).toHaveAttribute(
       'aria-current',
       'page'
     );
     expect(
-      screen.getByRole('link', { name: 'Previous: 1. Beginning' })
+      screen.getByRole('link', { name: /^Previous: 1\. Beginning/ })
     ).toHaveAttribute('href', '/series/1/seasons/0/episodes/1');
     expect(
-      screen.getByRole('link', { name: 'Next: 8. Departure' })
+      screen.getByRole('link', { name: /^Next: 8\. Departure/ })
     ).toHaveAttribute('href', '/series/1/seasons/0/episodes/8');
     expect(
       screen.getByRole('navigation', { name: 'Episode navigation' })
@@ -91,7 +91,7 @@ describe('Episode page', () => {
         .getByRole('navigation', { name: 'Episode navigation' })
         .querySelectorAll('svg[aria-hidden="true"]')
     ).toHaveLength(2);
-    expect(screen.getByRole('link', { name: 'Guest Actor' })).toHaveAttribute(
+    expect(screen.getByRole('link', { name: /^Guest Actor/ })).toHaveAttribute(
       'href',
       '/person/12'
     );
@@ -101,7 +101,9 @@ describe('Episode page', () => {
     expect(screen.getByText(/Writer, Story/)).toBeInTheDocument();
     expect(fetchMock).toHaveBeenCalledTimes(4);
 
-    await user.click(screen.getByRole('link', { name: 'Next: 8. Departure' }));
+    await user.click(
+      screen.getByRole('link', { name: /^Next: 8\. Departure/ })
+    );
 
     expect(
       await screen.findByRole('heading', { level: 1, name: 'Departure' })
@@ -110,7 +112,7 @@ describe('Episode page', () => {
       screen.queryByRole('link', { name: /^Next:/ })
     ).not.toBeInTheDocument();
     expect(
-      screen.getByRole('link', { name: 'Previous: 3. Arrival' })
+      screen.getByRole('link', { name: /^Previous: 3\. Arrival/ })
     ).toBeInTheDocument();
     expect(fetchMock).toHaveBeenCalledTimes(5);
   });
@@ -122,7 +124,7 @@ describe('Episode page', () => {
       await screen.findByRole('heading', { name: 'Arrival', level: 1 })
     ).toBeInTheDocument();
     expect(
-      await screen.findByRole('link', { name: 'Next: 8. Departure' })
+      await screen.findByRole('link', { name: /^Next: 8\. Departure/ })
     ).toBeInTheDocument();
     expect(screen.getByLabelText('Episode details')).toHaveTextContent(
       '1/2/2026 · 24 min'
@@ -131,7 +133,7 @@ describe('Episode page', () => {
     expect(screen.queryByLabelText(/^TMDB rating:/)).not.toBeInTheDocument();
     expect(screen.queryByText('0.0')).not.toBeInTheDocument();
     expect(fetchMock).toHaveBeenCalledTimes(3);
-    expect(screen.getByRole('link', { name: 'The Journey' })).toHaveAttribute(
+    expect(screen.getByRole('link', { name: /^The Journey/ })).toHaveAttribute(
       'href',
       '/series/1'
     );
@@ -156,7 +158,7 @@ describe('Episode page', () => {
     fireEvent.click(retry);
 
     expect(
-      await screen.findByRole('link', { name: 'Next: 8. Departure' })
+      await screen.findByRole('link', { name: /^Next: 8\. Departure/ })
     ).toBeInTheDocument();
   });
 
@@ -169,7 +171,7 @@ describe('Episode page', () => {
     setup('/series/1/seasons/0');
 
     expect(
-      await screen.findByRole('link', { name: '3. Arrival' })
+      await screen.findByRole('link', { name: /^3\. Arrival/ })
     ).toBeInTheDocument();
     expect(
       await screen.findByRole('button', { name: 'Retry series context' })
@@ -257,13 +259,13 @@ describe('Episode page', () => {
     );
 
     expect(
-      await screen.findByRole('link', { name: 'Regular Actor' })
+      await screen.findByRole('link', { name: /^Regular Actor/ })
     ).toBeInTheDocument();
     expect(
-      screen.getByRole('link', { name: 'Guest Actor' })
+      screen.getByRole('link', { name: /^Guest Actor/ })
     ).toBeInTheDocument();
     expect(
-      screen.getByRole('link', { name: 'Episode Writer' })
+      screen.getByRole('link', { name: /^Episode Writer/ })
     ).toBeInTheDocument();
   });
 
@@ -276,7 +278,7 @@ describe('Episode page', () => {
         })
     );
     setup('/series/1/seasons/0/episodes/3');
-    fireEvent.click(screen.getByRole('link', { name: 'Other episode' }));
+    fireEvent.click(screen.getByRole('link', { name: /^Other episode/ }));
 
     expect(
       await screen.findByRole('heading', { name: 'Departure', level: 1 })

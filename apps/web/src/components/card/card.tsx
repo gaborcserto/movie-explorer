@@ -30,26 +30,23 @@ export function CardRating({
     return null;
   }
 
+  const score = new Intl.NumberFormat(i18n.language, {
+    minimumFractionDigits: 1,
+    maximumFractionDigits: 1,
+  }).format(rating);
+
   return (
-    <p
-      className={`${className} tmdb-rating`}
-      aria-label={i18n.t('messages.cardRating', {
-        score: new Intl.NumberFormat(i18n.language, {
-          maximumFractionDigits: 1,
-          minimumFractionDigits: 1,
-        }).format(rating),
-      })}
-    >
+    <p className={`${className} tmdb-rating`}>
       <FaStar aria-hidden="true" />
-      <span>
-        {new Intl.NumberFormat(i18n.language, {
-          minimumFractionDigits: 1,
-          maximumFractionDigits: 1,
-        }).format(rating)}
+      <span className="visually-hidden">
+        {i18n.t('messages.cardRating', { score })}
       </span>
+      <span aria-hidden="true">{score}</span>
     </p>
   );
 }
+
+export type CardHeadingLevel = 2 | 3 | 4;
 
 interface CardProps {
   movie: MovieSummary;
@@ -61,7 +58,15 @@ interface CardProps {
   libraryMedia?: { mediaType: LibraryMediaType; firstAirDate?: string | null };
   rating?: number | null;
   onLibraryMembershipRemoved?: () => void;
+  // Set by the section that renders the card so the title continues its outline.
+  headingLevel?: CardHeadingLevel;
 }
+
+const cardHeadingTags = {
+  2: 'h2',
+  3: 'h3',
+  4: 'h4',
+} as const;
 
 function Card({
   movie,
@@ -73,9 +78,11 @@ function Card({
   libraryMedia,
   rating = movie.rating,
   onLibraryMembershipRemoved,
+  headingLevel = 3,
 }: CardProps) {
   useTranslation();
 
+  const TitleTag = cardHeadingTags[headingLevel];
   const { id, title, releaseDate, posterUrl, posterSrcSet, genres } = movie;
   const [searchParams] = useSearchParams();
 
@@ -86,22 +93,24 @@ function Card({
 
   return (
     <article className="card">
-      <Link
-        to={destination ?? movieUrl}
-        className="card__link"
-        aria-label={title}
-      />
       <div className="card__image__wrapper">
+        {/* The adjacent title link already names the card. */}
         <MovieImage
           src={posterUrl}
           srcSet={getPosterDisplaySrcSet(posterUrl, posterSrcSet)}
           sizes={loading === 'lazy' ? 'auto, 300px' : '300px'}
           loading={loading}
-          alt={title}
+          alt=""
           className="card__image"
         />
       </div>
+      {/* Source order is the keyboard order: title link, Library actions, genres. */}
       <div className="card__footer">
+        <TitleTag className="card__title">
+          <Link to={destination ?? movieUrl} className="card__link">
+            {title}
+          </Link>
+        </TitleTag>
         {(libraryMedia || releaseYear) && (
           <div className="card__metadata-row">
             {libraryMedia && (
@@ -120,29 +129,30 @@ function Card({
           </div>
         )}
         <div className="card__footer__part">
-          <span className="card__title">{title}</span>
-          <p
-            className={`card__type${genreNavigation ? '' : ' card__type--static'}`}
-          >
-            {genreNavigation
-              ? genres.map((genre, index) => (
-                  <Fragment key={genreLabel(genre)}>
-                    {index > 0 && ', '}
-                    <span>
-                      <Link
-                        to={`?${new URLSearchParams({
-                          ...Object.fromEntries(searchParams),
-                          filter: genreFilterValue(genre),
-                        }).toString()}`}
-                        className="card__type__link"
-                      >
-                        {genreLabel(genre)}
-                      </Link>
-                    </span>
-                  </Fragment>
-                ))
-              : genres.map(genreLabel).join(', ')}
-          </p>
+          {genres.length > 0 && (
+            <p
+              className={`card__type${genreNavigation ? '' : ' card__type--static'}`}
+            >
+              {genreNavigation
+                ? genres.map((genre, index) => (
+                    <Fragment key={genreLabel(genre)}>
+                      {index > 0 && ', '}
+                      <span>
+                        <Link
+                          to={`?${new URLSearchParams({
+                            ...Object.fromEntries(searchParams),
+                            filter: genreFilterValue(genre),
+                          }).toString()}`}
+                          className="card__type__link"
+                        >
+                          {genreLabel(genre)}
+                        </Link>
+                      </span>
+                    </Fragment>
+                  ))
+                : genres.map(genreLabel).join(', ')}
+            </p>
+          )}
           {subtitle && <p className="card__subtitle">{subtitle}</p>}
         </div>
         <CardRating rating={rating} />

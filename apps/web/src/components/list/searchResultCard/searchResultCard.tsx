@@ -3,6 +3,7 @@ import type { SearchResult } from '@movie-explorer/contracts';
 
 import { i18n } from '../../../i18n';
 import Card from '../../card';
+import type { CardHeadingLevel } from '../../card';
 import { mediaPath } from '../../../util/seriesRoutes';
 
 const typeLabels = {
@@ -20,9 +21,11 @@ const typeLabels = {
 export default function SearchResultCard({
   item,
   showMediaType = false,
+  headingLevel,
 }: {
   item: SearchResult;
   showMediaType?: boolean;
+  headingLevel?: CardHeadingLevel;
 }) {
   useTranslation();
 
@@ -57,6 +60,7 @@ export default function SearchResultCard({
   return (
     <Card
       key={`${item.mediaType}:${item.id}`}
+      headingLevel={headingLevel}
       movie={{
         id: item.id,
         title: person ? item.name : item.title,

@@ -98,7 +98,9 @@ export async function getStreamingProviders(
           typeof provider.id === 'number' &&
           provider.id > 0 &&
           typeof provider.name === 'string' &&
-          provider.name.trim().length > 0
+          provider.name.trim().length > 0 &&
+          (provider.logoUrl === undefined ||
+            typeof provider.logoUrl === 'string')
       ),
     { signal }
   );

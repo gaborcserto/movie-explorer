@@ -127,6 +127,7 @@ export default function LibraryPage() {
               {items.map((item) => (
                 <Card
                   key={item.key}
+                  headingLevel={2}
                   movie={{
                     id: item.id,
                     title: item.title,

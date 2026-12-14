@@ -6,7 +6,8 @@
     "tv": "Series",
     "people": "Persons",
     "library": "Library",
-    "label": "Main navigation"
+    "label": "Main navigation",
+    "drawerLabel": "Site navigation"
   },
   "actions": {
     "loadMore": "Load more",
@@ -27,8 +28,6 @@
   },
   "ui": {
     "watchlist": "Watchlist",
-    "add_to_watchlist": "Add to Watchlist",
-    "remove_from_watchlist": "Remove from Watchlist",
     "your_watchlist_collection_is_empty": "Your Watchlist is empty.",
     "invalid_request": "Invalid request",
     "please_check_your_request_and_try_again": "Please check your request and try again.",
@@ -177,7 +176,6 @@
     "streaming_providers_could_not_load": "Streaming providers could not load.",
     "try_again": "Try again",
     "no_supported_streaming_providers_are_listed_for_hungary": "No supported streaming providers are listed for the selected region.",
-    "providers_not_listed_for_hungary_are_omitted": "Providers not listed for the selected region are omitted.",
     "featured_trending_title": "Featured trending title",
     "movie_explorer_presents": "Movie Explorer presents",
     "discover_a_story_worth_watching": "Discover a story worth watching.",
@@ -204,10 +202,6 @@
     "personal_library_changes_may_not_survive_a_reload": "Personal Library changes may not survive a reload.",
     "saved_personal_library_data_uses_an_unsupported_version_changes_may_not_survive_a_reload": "Saved Personal Library data uses an unsupported version. Changes may not survive a reload.",
     "personal_library_data_could_not_be_restored": "Personal Library data could not be restored.",
-    "mark_as_watched": "Mark as Watched",
-    "mark_as_not_watched": "Mark as Not Watched",
-    "add_to_favorites": "Add to Favorites",
-    "remove_from_favorites": "Remove from Favorites",
     "series_filters_and_sorting": "Series filters and sorting",
     "movie_filters_and_sorting": "Movie filters and sorting",
     "filters_sort": "Filters & Sort",
@@ -357,7 +351,16 @@
     "matching": "matching ",
     "or": " or ",
     "with_popular_titles": ", with Popular titles",
-    "this_site": "this site"
+    "this_site": "this site",
+    "mark_as_watched": "Mark as watched",
+    "mark_as_not_watched": "Mark as unwatched",
+    "add_to_favorites": "Add to favorites",
+    "remove_from_favorites": "Remove from favorites",
+    "add_to_watchlist": "Add to watchlist",
+    "remove_from_watchlist": "Remove from watchlist",
+    "hide_watched_titles": "Hide watched titles",
+    "show_watched_titles": "Show watched titles",
+    "select_streaming_services_in_my_services": "Choose streaming services under My Services in the menu to see them here."
   },
   "messages": {
     "episodeTotal": "Total: {{episodes}}",
@@ -371,6 +374,7 @@
     "still": "Still from {{title}}",
     "poster": "Poster for {{title}}",
     "libraryActions": "{{title}} library actions",
+    "libraryToggle": "{{label}}: {{title}}",
     "seriesNumber": "Series {{id}}",
     "minutes": "{{count, number}} min",
     "previousEpisode": "Previous: {{number}}. {{title}}",
@@ -526,7 +530,10 @@
     "language": "Language",
     "region": "Streaming region",
     "independent": "Language and streaming region are independent.",
-    "storageUnavailable": "Preferences apply now, but could not be saved in this browser."
+    "storageUnavailable": "Preferences apply now, but could not be saved in this browser.",
+    "menu": "Menu",
+    "title": "Settings",
+    "myServices": "My Services"
   },
   "mediaTypes": {
     "movie": "Movie",

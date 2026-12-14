@@ -12,10 +12,13 @@ import { i18n } from '../../i18n';
 import FeaturedHero from './featuredHero';
 import HomeRecommendations from './homeRecommendations';
 import DiscoverRow from './discoverSection';
+import { useDiscoverSection } from './useDiscoverSection';
+import { useStreamingProviderCatalog } from '../../features/streaming/useStreamingProviderCatalog';
 import {
-  useDiscoverSection,
-  useStreamingProviderCatalog,
-} from './useDiscoverSection';
+  orderStreamingProviders,
+  resolveSelectedServiceIds,
+} from '../../features/streaming/featuredStreamingProviders';
+import useBrowsingPreferences from '../../features/preferences/browsingPreferences';
 import './discover.scss';
 
 const categoryTabs = ['Trending', 'Popular', 'New', 'Upcoming'] as const;
@@ -40,18 +43,6 @@ const seriesSections: Record<CategoryTab, DiscoverySection> = {
   New: 'new-series',
   Upcoming: 'coming-soon',
 };
-
-const featuredProviders = [
-  { label: 'Netflix', names: ['netflix'] },
-  { label: 'SkyShowtime', names: ['skyshowtime'] },
-  { label: 'Disney+', names: ['disneyplus', 'disney'] },
-  { label: 'Max / HBO Max', names: ['max', 'hbomax'] },
-  {
-    label: 'Amazon Prime Video',
-    names: ['amazonprimevideo', 'primevideo'],
-  },
-  { label: 'Apple TV+', names: ['appletvplus', 'appletv'] },
-] as const;
 
 function selectTabFromKeyboard(
   event: KeyboardEvent<HTMLButtonElement>,
@@ -78,19 +69,6 @@ function selectTabFromKeyboard(
   event.currentTarget.parentElement
     ?.querySelectorAll<HTMLButtonElement>('[role="tab"]')
     [nextIndex]?.focus();
-}
-
-function matchStreamingProviders(providers: StreamingProviderInfo[]) {
-  return featuredProviders.flatMap(({ label, names }) => {
-    const provider = providers.find((candidate) =>
-      names.some(
-        (name) =>
-          name === candidate.name.toLowerCase().replace(/[^a-z0-9]/g, '')
-      )
-    );
-
-    return provider ? [{ ...provider, label }] : [];
-  });
 }
 
 function selectProviderFromKeyboard(
@@ -134,13 +112,21 @@ export default function DiscoverPage() {
   >('all');
   const providerTabsRef = useRef<HTMLDivElement>(null);
   const providerCatalog = useStreamingProviderCatalog();
-  const availableProviders = useMemo(
-    () =>
-      providerCatalog.state.status === 'success'
-        ? matchStreamingProviders(providerCatalog.state.providers)
-        : [],
-    [providerCatalog.state]
+  const savedServiceIds = useBrowsingPreferences(
+    (state) => state.servicesByRegion[guestPreferences.region]
   );
+  const availableProviders = useMemo(() => {
+    if (providerCatalog.state.status !== 'success') {
+      return [];
+    }
+
+    const { providers } = providerCatalog.state;
+    const selectedIds = resolveSelectedServiceIds(savedServiceIds, providers);
+
+    return orderStreamingProviders(providers).filter(({ id }) =>
+      selectedIds.includes(id)
+    );
+  }, [providerCatalog.state, savedServiceIds]);
 
   const selectedProvider =
     availableProviders.find(
@@ -356,31 +342,21 @@ export default function DiscoverPage() {
           {providerCatalog.state.status === 'success' &&
             availableProviders.length === 0 && (
               <p className="discover-row__message" role="status">
-                {i18n.t(
-                  'ui.no_supported_streaming_providers_are_listed_for_hungary'
-                )}
+                {i18n.t('ui.select_streaming_services_in_my_services')}
               </p>
             )}
           {providerCatalog.state.status === 'success' &&
-            availableProviders.length > 0 && (
-              <>
-                {availableProviders.length < featuredProviders.length && (
-                  <p className="discover-row__message">
-                    {i18n.t('ui.providers_not_listed_for_hungary_are_omitted')}
-                  </p>
-                )}
-                {selectedProvider && (
-                  <DiscoverRow
-                    title={i18n.t('messages.streamProvider', {
-                      provider: selectedProvider.label,
-                    })}
-                    id="streaming-row"
-                    tabId={`streaming-provider-${selectedProvider.id}-tab`}
-                    data={streaming}
-                    showMediaType={streamingMediaType === 'all'}
-                  />
-                )}
-              </>
+            availableProviders.length > 0 &&
+            selectedProvider && (
+              <DiscoverRow
+                title={i18n.t('messages.streamProvider', {
+                  provider: selectedProvider.label,
+                })}
+                id="streaming-row"
+                tabId={`streaming-provider-${selectedProvider.id}-tab`}
+                data={streaming}
+                showMediaType={streamingMediaType === 'all'}
+              />
             )}
         </section>
         <HomeRecommendations />

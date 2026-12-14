@@ -104,7 +104,7 @@ describe('Series media and section recovery', () => {
     await userEvent.click(await screen.findByRole('tab', { name: 'Posters' }));
 
     expect(
-      await screen.findByRole('link', { name: 'Series Actor' })
+      await screen.findByRole('link', { name: /^Series Actor/ })
     ).toHaveAttribute('href', '/person/11');
     expect(screen.getByText(/Guide.*4 episodes/)).toHaveTextContent(
       /Visitor.*2 episodes/
@@ -142,7 +142,7 @@ describe('Series media and section recovery', () => {
       screen.getByRole('button', { name: 'View The Journey poster 1' })
     ).toHaveFocus();
 
-    await userEvent.click(screen.getByRole('link', { name: 'Series Actor' }));
+    await userEvent.click(screen.getByRole('link', { name: /^Series Actor/ }));
 
     expect(
       await screen.findByRole('heading', { name: 'Person profile' })
@@ -278,7 +278,7 @@ describe('Series media and section recovery', () => {
     );
     await userEvent.click(screen.getByRole('button', { name: 'Retry images' }));
     const signal = fetchMock.mock.calls[1][1]?.signal;
-    await userEvent.click(screen.getByRole('link', { name: 'Other series' }));
+    await userEvent.click(screen.getByRole('link', { name: /^Other series/ }));
 
     expect(signal?.aborted).toBe(true);
 
@@ -374,12 +374,12 @@ describe('Season and Episode shared hero images', () => {
       screen.queryByRole('button', { name: 'Still from Arrival' })
     ).toBeNull();
     expect(
-      screen.getByRole('link', { name: 'Regular Actor' }).closest('article')
+      screen.getByRole('link', { name: /^Regular Actor/ }).closest('li')
     ).toHaveClass('cast-member');
     expect(
-      screen.getByRole('link', { name: 'Guest Actor' }).closest('article')
+      screen.getByRole('link', { name: /^Guest Actor/ }).closest('li')
     ).toHaveClass('cast-member');
-    expect(screen.getByRole('link', { name: 'Episode Writer' })).toBeVisible();
+    expect(screen.getByRole('link', { name: /^Episode Writer/ })).toBeVisible();
     expect(screen.getByRole('link', { name: /Next: 8/ })).toHaveAttribute(
       'href',
       '/series/1/seasons/0/episodes/8'

@@ -124,7 +124,7 @@ async function selectFilmographyOption(
 function titles() {
   return section()
     .queryAllByRole('link')
-    .map((link) => link.getAttribute('aria-label'));
+    .map((link) => link.querySelector('.filmography__title')?.textContent);
 }
 
 beforeEach(() => {
@@ -253,9 +253,9 @@ test('duplicate movies use later metadata while retaining trimmed roles from ear
 
   expect(titles()).toEqual(['Later title']);
 
-  const link = section().getByRole('link', { name: 'Later title' });
+  const link = section().getByRole('link', { name: /^Later title/ });
 
-  expect(link).toHaveAccessibleDescription('Hero');
+  expect(link).toHaveAccessibleName(/Hero/);
   expect(link.querySelector('time')).toBeNull();
   expect(link.querySelector('img')).toHaveAttribute('src', '/later.jpg');
   expect(section().getByRole('status')).toHaveTextContent(
@@ -611,10 +611,10 @@ test('movie navigation uses the existing route without person parameter leakage 
     both,
     '?personView=crew&personRole=job%3ADirector&personSort=oldest&keep=1'
   );
-  const link = section().getByRole('link', { name: 'Movie 01' });
+  const link = section().getByRole('link', { name: /^Movie 01/ });
 
   expect(link).toHaveAttribute('href', '/movie/1');
-  expect(section().queryByRole('link', { name: 'Drama' })).toBeNull();
+  expect(section().queryByRole('link', { name: /^Drama/ })).toBeNull();
   expect(link.querySelector('img')).toHaveAttribute(
     'srcset',
     '/small.jpg 1x, /large.jpg 2x'
@@ -639,9 +639,9 @@ test('renders semantic compact rows with described year and role and lazy decora
 
   expect(section().getAllByRole('listitem')).toHaveLength(1);
 
-  const link = section().getByRole('link', { name: 'Movie 01' });
+  const link = section().getByRole('link', { name: /^Movie 01/ });
 
-  expect(link).toHaveAccessibleDescription('2020 Hero');
+  expect(link).toHaveAccessibleName(/2020.*Hero/);
   expect(link.querySelector('time')).toHaveAttribute('datetime', '2020-01-01');
   expect(link.querySelector('img')).toHaveAttribute('alt', '');
   expect(link.querySelector('img')).toHaveAttribute('loading', 'lazy');
@@ -654,7 +654,7 @@ test('renders semantic compact rows with described year and role and lazy decora
     'aria-hidden',
     'true'
   );
-  expect(link).toHaveAccessibleName('Movie 01');
+  expect(link).toHaveAccessibleName(/^Movie 01/);
 });
 
 test('keyboard users can focus and activate a row through the existing movie route', async () => {
@@ -663,7 +663,7 @@ test('keyboard users can focus and activate a row through the existing movie rou
   section().getByRole('combobox', { name: 'Sort filmography' }).focus();
   await user.tab();
 
-  expect(section().getByRole('link', { name: 'Movie 01' })).toHaveFocus();
+  expect(section().getByRole('link', { name: /^Movie 01/ })).toHaveFocus();
 
   fetchMock.mockResolvedValue(response({ ...movie(1), cast: [] }));
   await user.keyboard('{Enter}');

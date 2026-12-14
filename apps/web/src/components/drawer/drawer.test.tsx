@@ -35,9 +35,12 @@ test('restores page interaction before the closing commit can paint', () => {
 
   expect(document.body.style.overflow).toBe('hidden');
 
+  const restoreFocus = vi.spyOn(trigger, 'focus');
+
   rerender(<Host open={false} />);
 
   expect(observeClosedPage).toHaveBeenCalledWith('scroll', trigger);
+  expect(restoreFocus).toHaveBeenCalledWith({ preventScroll: true });
 
   trigger.remove();
 });
@@ -125,4 +128,23 @@ test('dismisses through Escape and backdrop, traps focus, and restores page stat
   background.remove();
 
   expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+});
+
+test('makes a closing drawer inert so its controls cannot take focus during the exit', () => {
+  const onClose = vi.fn();
+  const { rerender } = render(
+    <Drawer open title="Example drawer" onClose={onClose}>
+      Content
+    </Drawer>
+  );
+
+  expect(document.querySelector('.drawer')).not.toHaveAttribute('inert');
+
+  rerender(
+    <Drawer open={false} title="Example drawer" onClose={onClose}>
+      Content
+    </Drawer>
+  );
+
+  expect(document.querySelector('.drawer')).toHaveAttribute('inert');
 });

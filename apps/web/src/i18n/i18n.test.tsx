@@ -1,6 +1,6 @@
 import { createInstance } from 'i18next';
 import { I18nextProvider } from 'react-i18next';
-import { render, screen } from '@testing-library/react';
+import { act, render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
 
 import { i18n } from './index';
@@ -9,7 +9,9 @@ import hu from '../locales/hu.json';
 import PrimaryNavigation from '../components/navigation';
 
 afterEach(async () => {
-  await i18n.changeLanguage('en-US');
+  await act(async () => {
+    await i18n.changeLanguage('en-US');
+  });
 });
 
 test('starts in English without browser language detection', () => {

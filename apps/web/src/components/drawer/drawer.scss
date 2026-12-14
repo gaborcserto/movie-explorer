@@ -70,6 +70,12 @@
       background: transparent;
       border: 0;
       border-radius: 5px;
+      transition: color 200ms ease;
+
+      &:hover,
+      &:active {
+        color: $red-1;
+      }
     }
   }
 
@@ -155,6 +161,10 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .drawer__header button {
+    transition: none;
+  }
+
   .drawer__panel,
   .drawer__backdrop {
     animation: none;

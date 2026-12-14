@@ -147,7 +147,8 @@
 .series-episodes {
   list-style: none;
 
-  h3 {
+  h3,
+  .series-episode-title {
     font-size: 18px;
     margin-bottom: 10px;
   }
@@ -197,12 +198,12 @@
   text-decoration: none !important;
   color: $white;
 
-  &:hover h3,
-  &:focus-visible h3 {
+  &:hover .series-episode-title,
+  &:focus-visible .series-episode-title {
     color: $red-1;
   }
 
-  h3 {
+  .series-episode-title {
     overflow-wrap: anywhere;
     color: $white;
     font-size: 16px;

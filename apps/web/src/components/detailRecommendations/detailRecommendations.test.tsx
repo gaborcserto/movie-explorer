@@ -191,7 +191,7 @@ it('adds recommendations after existing Streaming in the real homepage compositi
     'Recommendations',
   ]);
   expect(
-    Array.from(container.querySelectorAll('.recommendation-row h4')).map(
+    Array.from(container.querySelectorAll('.recommendation-row h3')).map(
       (node) => node.textContent
     )
   ).toEqual(['Popular Movies']);

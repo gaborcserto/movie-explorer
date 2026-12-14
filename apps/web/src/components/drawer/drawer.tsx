@@ -31,7 +31,7 @@ export default function Drawer({
   useDrawerDialog({ panel, onClose });
 
   return createPortal(
-    <div className={`drawer${open ? '' : ' is-closing'}`}>
+    <div className={`drawer${open ? '' : ' is-closing'}`} inert={!open}>
       <button
         type="button"
         tabIndex={-1}

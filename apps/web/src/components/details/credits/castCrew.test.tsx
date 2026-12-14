@@ -54,13 +54,13 @@ function setup(data = movie) {
 test('shows ten actors, appends ten per click then a partial batch without duplicates or replacing cards', async () => {
   const user = userEvent.setup();
   setup();
-  const first = cast().getByRole('link', { name: 'Actor 1' });
+  const first = cast().getByRole('link', { name: /^Actor 1(?!\d)/ });
 
   expect(cast().getAllByRole('listitem')).toHaveLength(10);
   expect(cast().queryByText('Story')).toBeNull();
   expect(cast().queryByText('Director Two')).toBeNull();
   expect(cast().getByText('Character 1')).toBeVisible();
-  expect(first).toHaveAccessibleDescription('Character 1');
+  expect(first).toHaveAccessibleName(/Character 1/);
 
   const more = cast().getByRole('button', { name: 'Show more cast' });
 
@@ -73,7 +73,7 @@ test('shows ten actors, appends ten per click then a partial batch without dupli
 
   expect(cast().getAllByRole('listitem')).toHaveLength(20);
   expect(more).toHaveFocus();
-  expect(cast().getByRole('link', { name: 'Actor 1' })).toBe(first);
+  expect(cast().getByRole('link', { name: /^Actor 1(?!\d)/ })).toBe(first);
 
   await user.keyboard('{Enter}');
 
@@ -111,11 +111,11 @@ test('exposes Cast as a labeled list and keeps its person links keyboard accessi
   expect(list).toHaveClass('cast-grid');
   expect(within(list).getAllByRole('listitem')).toHaveLength(10);
 
-  const first = within(list).getByRole('link', { name: 'Actor 1' });
+  const first = within(list).getByRole('link', { name: /^Actor 1(?!\d)/ });
   first.focus();
   await user.keyboard('{Tab}');
 
-  expect(within(list).getByRole('link', { name: 'Actor 2' })).toHaveFocus();
+  expect(within(list).getByRole('link', { name: /^Actor 2/ })).toHaveFocus();
 });
 
 test('uses measured Series Cast widths for complete preview rows and preserves expansion', async () => {
@@ -240,7 +240,7 @@ test('resets expansion for a new movie and retains it when optional credits reco
   );
 
   expect(cast().getAllByRole('listitem')).toHaveLength(10);
-  expect(cast().queryByRole('link', { name: 'Actor 1' })).toBeNull();
+  expect(cast().queryByRole('link', { name: /^Actor 1(?!\d)/ })).toBeNull();
   expect(cast().getByRole('status')).toHaveTextContent('Showing 10 of 25');
 });
 
@@ -279,17 +279,23 @@ test('preserves lazy optimized portraits, missing and failed image fallbacks and
       { id: 2, name: 'Missing' },
     ],
   });
-  const image = cast().getByRole('img', { name: 'Portrait' });
+  const link = cast().getByRole('link', { name: /^Portrait/ });
+  const image = link.querySelector('img');
 
+  expect(image).toHaveAttribute('alt', '');
   expect(image).toHaveAttribute('loading', 'lazy');
   expect(image).toHaveAttribute('srcset', '/small.jpg 1x, /large.jpg 2x');
-  expect(cast().getByRole('img', { name: 'Missing' }).tagName).toBe('DIV');
+  expect(
+    cast()
+      .getByText('Missing')
+      .closest('li')
+      ?.querySelector('.cast-member__image')?.tagName
+  ).toBe('DIV');
 
-  fireEvent.error(image);
+  fireEvent.error(image!);
 
-  expect(cast().getByRole('img', { name: 'Portrait' }).tagName).toBe('DIV');
-
-  const link = cast().getByRole('link', { name: 'Portrait' });
+  expect(link.querySelector('img')).toBeNull();
+  expect(link.querySelector('.cast-member__image')?.tagName).toBe('DIV');
 
   expect(link).toHaveAttribute('href', '/person/1');
   expect(within(link).getAllByRole('heading')).toHaveLength(1);
@@ -297,7 +303,7 @@ test('preserves lazy optimized portraits, missing and failed image fallbacks and
   link.focus();
   await user.tab();
 
-  expect(cast().getByRole('link', { name: 'Missing' })).toHaveFocus();
+  expect(cast().getByRole('link', { name: /^Missing/ })).toHaveFocus();
 });
 
 test('keeps Directors, Writers, and Producers grouped in the Crew section', () => {
@@ -315,7 +321,7 @@ test('keeps Directors, Writers, and Producers grouped in the Crew section', () =
     const group = within(crew().getByRole('region', { name: role }));
 
     expect(group.getAllByRole('listitem')).toHaveLength(2);
-    expect(group.getByRole('link', { name: 'Actor 1' })).toHaveAttribute(
+    expect(group.getByRole('link', { name: /^Actor 1(?!\d)/ })).toHaveAttribute(
       'href',
       '/person/1'
     );
@@ -376,7 +382,7 @@ test('wraps long crew names and omits all crew job labels', () => {
   });
   const directorGroup = crew().getByRole('region', { name: 'Directors' });
   const directorLink = within(directorGroup).getByRole('link', {
-    name: 'A Very Long Director Name That Must Wrap Without Truncation',
+    name: /^A Very Long Director Name That Must Wrap Without Truncation/,
   });
 
   expect(directorLink).toHaveAttribute('href', '/person/219');
@@ -385,7 +391,7 @@ test('wraps long crew names and omits all crew job labels', () => {
 
   const writerGroup = crew().getByRole('region', { name: 'Writers' });
   const writerLink = within(writerGroup).getByRole('link', {
-    name: 'A Very Long Writer Name That Must Wrap Without Truncation',
+    name: /^A Very Long Writer Name That Must Wrap Without Truncation/,
   });
 
   expect(writerLink).toHaveAttribute('href', '/person/220');
@@ -434,7 +440,7 @@ test.each(['Directors', 'Writers', 'Producers'])(
     ]);
     render(<RouterProvider router={router} />);
     within(crew().getByRole('region', { name: role }))
-      .getByRole('link', { name: 'Actor 1' })
+      .getByRole('link', { name: /^Actor 1(?!\d)/ })
       .focus();
     await user.keyboard('{Enter}');
 
@@ -475,5 +481,5 @@ test('removes duplicate hero Credits and keeps the overview before Movie informa
   expect(overviewHeading.compareDocumentPosition(informationHeading)).toBe(
     Node.DOCUMENT_POSITION_FOLLOWING
   );
-  expect(screen.queryByRole('link', { name: 'Actor 7' })).toBeNull();
+  expect(screen.queryByRole('link', { name: /^Actor 7/ })).toBeNull();
 });

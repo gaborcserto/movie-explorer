@@ -1,4 +1,4 @@
-import { screen, waitFor, within } from '@testing-library/react';
+import { act, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 
 import {
@@ -6,6 +6,7 @@ import {
   installDiscoverMocks,
   renderDiscover,
 } from '../../testUtils/discoverPageSetup';
+import useBrowsingPreferences from '../../features/preferences/browsingPreferences';
 import {
   getStreamingProviderSection,
   getStreamingProviders,
@@ -206,7 +207,7 @@ describe('Discover streaming providers', () => {
     pageScroll.mockRestore();
   });
 
-  it('omits unsupported providers and explains regional availability', async () => {
+  it('offers only regional providers that exist in the catalog', async () => {
     vi.mocked(getStreamingProviders).mockResolvedValue([
       { id: 901, name: 'Netflix' },
     ]);
@@ -224,12 +225,6 @@ describe('Discover streaming providers', () => {
         within(providerTabs).getByRole('tab', { name: 'Netflix' })
       ).toHaveAttribute('aria-selected', 'true')
     );
-
-    expect(
-      screen.getByText(
-        'Providers not listed for the selected region are omitted.'
-      )
-    ).toBeInTheDocument();
 
     await waitFor(() =>
       expect(getStreamingProviderSection).toHaveBeenCalledWith(
@@ -277,5 +272,56 @@ describe('Discover streaming providers', () => {
     expect(
       within(streaming).queryByRole('link', { name: 'Posterless Stream' })
     ).toBeNull();
+  });
+  test('reflects provider selection changes in the Streaming tabs immediately', async () => {
+    vi.mocked(getStreamingProviders).mockResolvedValue([
+      { id: 8, name: 'Netflix' },
+      { id: 9, name: 'Hulu' },
+    ]);
+
+    renderDiscover();
+
+    const tabLabels = () => {
+      const providerTabs = screen.getByRole('tablist', {
+        name: 'Streaming providers available in the selected region',
+      });
+
+      return within(providerTabs)
+        .queryAllByRole('tab')
+        .map((tab) => tab.textContent);
+    };
+
+    await waitFor(() => expect(tabLabels()).toEqual(['Netflix', 'Hulu']));
+
+    act(() => useBrowsingPreferences.getState().toggleService('US', 8));
+
+    await waitFor(() => expect(tabLabels()).toEqual(['Hulu']));
+    expect(
+      within(
+        screen.getByRole('tablist', {
+          name: 'Streaming providers available in the selected region',
+        })
+      ).getByRole('tab', { name: 'Hulu' })
+    ).toHaveAttribute('aria-selected', 'true');
+
+    act(() => useBrowsingPreferences.getState().toggleService('US', 8));
+
+    await waitFor(() => expect(tabLabels()).toEqual(['Netflix', 'Hulu']));
+  });
+
+  test('explains how to choose services without restoring the defaults when none are selected', async () => {
+    vi.mocked(getStreamingProviders).mockResolvedValue([
+      { id: 8, name: 'Netflix' },
+    ]);
+    useBrowsingPreferences.setState({ servicesByRegion: { US: [] } });
+
+    renderDiscover();
+
+    expect(
+      await screen.findByText(
+        'Choose streaming services under My Services in the menu to see them here.'
+      )
+    ).toBeInTheDocument();
+    expect(screen.queryByRole('tab', { name: 'Netflix' })).toBeNull();
   });
 });

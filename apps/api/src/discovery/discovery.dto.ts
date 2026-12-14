@@ -81,4 +81,7 @@ export class StreamingProviderInfoDto implements StreamingProviderInfo {
 
   @ApiProperty()
   name: string;
+
+  @ApiPropertyOptional()
+  logoUrl?: string;
 }

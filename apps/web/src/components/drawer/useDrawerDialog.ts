@@ -92,7 +92,7 @@ export default function useDrawerDialog({
         (element.contains(document.activeElement) ||
           document.activeElement === document.body)
       ) {
-        previousFocus.focus();
+        previousFocus.focus({ preventScroll: true });
       }
     };
   }, [onClose, panel]);

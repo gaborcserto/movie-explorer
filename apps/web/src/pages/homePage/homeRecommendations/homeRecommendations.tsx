@@ -84,6 +84,8 @@ export default function HomeRecommendations() {
 
   const [selected, setSelected] = useState<RecommendationTab>('movies');
   const [visited, setVisited] = useState<RecommendationTab[]>(['movies']);
+  const [movieResultSource, setMovieResultSource] = useState<string>();
+  const [seriesResultSource, setSeriesResultSource] = useState<string>();
   const groupId = 'recommendations';
   const movieLibrary = useLibraryStore((state) =>
     librarySignature(state.items, 'movie')
@@ -149,9 +151,24 @@ export default function HomeRecommendations() {
       aria-labelledby={`${groupId}-heading`}
     >
       <div className="discover-category__heading">
-        <h2 id={`${groupId}-heading`}>
-          <FaCompass aria-hidden="true" /> {i18n.t('ui.recommendations')}
-        </h2>
+        <div className="home-recommendations__title">
+          <h2 id={`${groupId}-heading`}>
+            <FaCompass aria-hidden="true" /> {i18n.t('ui.recommendations')}
+          </h2>
+          {(selected === 'movies' ? movieResultSource : seriesResultSource) &&
+            (selected === 'movies' ? movieResultSource : seriesResultSource) !==
+              'popular' && (
+              <span>
+                {i18n.t('ui.based_on_your_favorites')}
+                {(selected === 'movies'
+                  ? movieResultSource
+                  : seriesResultSource) === 'mixed'
+                  ? i18n.t('ui.with_popular_titles')
+                  : ''}
+                .
+              </span>
+            )}
+        </div>
         <div
           className="discover-category__tabs"
           role="tablist"
@@ -190,6 +207,11 @@ export default function HomeRecommendations() {
               })}
               source={tab.value === 'movies' ? movieSource : seriesSource}
               home
+              onHomeSourceChange={
+                tab.value === 'movies'
+                  ? setMovieResultSource
+                  : setSeriesResultSource
+              }
             />
           )}
         </div>

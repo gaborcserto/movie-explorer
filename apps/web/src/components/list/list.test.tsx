@@ -82,6 +82,19 @@ async function settleObsoleteRequest(
   });
 }
 
+function posterImage(title: string) {
+  const image = screen
+    .getByRole('link', { name: title })
+    .closest('article')
+    ?.querySelector('img');
+
+  if (!image) {
+    throw new Error(`No poster image for ${title}`);
+  }
+
+  return image;
+}
+
 describe('<List />', () => {
   test('sparse pages reveal at most ten new movies per Load more interaction', async () => {
     getMovies
@@ -179,8 +192,8 @@ describe('<List />', () => {
 
     expect(screen.getByText('Movie 1')).toBeInTheDocument();
     expect(screen.getByText('Movie 2')).toBeInTheDocument();
-    expect(screen.getByAltText('Movie 1')).toHaveAttribute('loading', 'eager');
-    expect(screen.getByAltText('Movie 2')).toHaveAttribute('loading', 'lazy');
+    expect(posterImage('Movie 1')).toHaveAttribute('loading', 'eager');
+    expect(posterImage('Movie 2')).toHaveAttribute('loading', 'lazy');
     expect(screen.getByText('2 matching movies loaded')).toBeInTheDocument();
     expect(
       screen.getByRole('button', { name: 'Remove Crime genre filter' })
@@ -702,9 +715,7 @@ describe('<List />', () => {
     expect(
       screen
         .getAllByRole('article')
-        .map((article) =>
-          within(article).getByRole('link').getAttribute('aria-label')
-        )
+        .map((article) => within(article).getByRole('link').textContent)
     ).toEqual(['First final', 'Second revised', third.title]);
     expect(screen.getByText('3 movies loaded')).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Load more' })).toBeNull();
@@ -949,9 +960,7 @@ test('renders the Movie summary rating with its scale and preserves navigation',
 
   renderList();
 
-  expect(
-    await screen.findByLabelText('TMDB rating: 7.6 out of 10')
-  ).toBeVisible();
+  expect(await screen.findByText('TMDB rating: 7.6 out of 10')).toBeVisible();
   expect(screen.getByText('7.6')).toBeVisible();
   expect(screen.getByRole('link', { name: 'Rated Movie' })).toHaveAttribute(
     'href',

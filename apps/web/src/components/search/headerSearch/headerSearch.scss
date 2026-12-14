@@ -39,10 +39,7 @@
     height: 44px;
     justify-content: center;
     width: 44px;
-  }
 
-  button,
-  input {
     &:focus-visible {
       outline: 2px solid $red-1;
       outline-offset: -3px;
@@ -88,7 +85,7 @@
   &__form {
     align-items: center;
     background: transparent;
-    border: 2px solid transparent;
+    border: 1px solid transparent;
     border-radius: 10px;
     box-sizing: border-box;
     display: flex;
@@ -101,6 +98,7 @@
       width 280ms cubic-bezier(0.22, 1, 0.36, 1),
       background-color 260ms ease,
       border-color 260ms ease,
+      box-shadow 200ms ease,
       visibility 0s linear 280ms;
     visibility: hidden;
     width: 44px;
@@ -112,9 +110,15 @@
         width 280ms cubic-bezier(0.22, 1, 0.36, 1),
         background-color 260ms ease,
         border-color 260ms ease,
+        box-shadow 200ms ease,
         visibility 0s;
       visibility: visible;
       width: 100%;
+    }
+
+    // One thin coral border plus a soft halo, matching the homepage search.
+    &:focus-within {
+      box-shadow: 0 0 0 3px rgba($red-1, 0.18);
     }
 
     input {
@@ -125,11 +129,9 @@
       height: 100%;
       min-width: 0;
       opacity: 0;
-      outline-color: transparent;
+      outline: none;
       padding: 0 56px 0 12px;
-      transition:
-        opacity 90ms ease,
-        outline-color 0s;
+      transition: opacity 90ms ease;
       width: 100%;
 
       &::placeholder {
@@ -139,9 +141,7 @@
 
     &--expanded input {
       opacity: 1;
-      transition:
-        opacity 150ms ease 75ms,
-        outline-color 0s 140ms;
+      transition: opacity 150ms ease 75ms;
     }
   }
 

@@ -45,18 +45,16 @@ test('keeps the magnifier anchored while the shared field and its content animat
   });
 
   expect(transitions).toContain(
-    'width 280ms cubic-bezier(0.22, 1, 0.36, 1), background-color 260ms ease, border-color 260ms ease, visibility 0s linear 280ms'
+    'width 280ms cubic-bezier(0.22, 1, 0.36, 1), background-color 260ms ease, border-color 260ms ease, box-shadow 200ms ease, visibility 0s linear 280ms'
   );
   expect(transitions).toContain(
-    'width 280ms cubic-bezier(0.22, 1, 0.36, 1), background-color 260ms ease, border-color 260ms ease, visibility 0s'
+    'width 280ms cubic-bezier(0.22, 1, 0.36, 1), background-color 260ms ease, border-color 260ms ease, box-shadow 200ms ease, visibility 0s'
   );
-  expect(transitions).toContain('opacity 90ms ease, outline-color 0s');
-  expect(transitions).toContain(
-    'opacity 150ms ease 75ms, outline-color 0s 140ms'
-  );
+  expect(transitions).toContain('opacity 90ms ease');
+  expect(transitions).toContain('opacity 150ms ease 75ms');
 });
 
-test('uses a fixed two pixel coral border and ten pixel radius for the expandable field', () => {
+test('uses a fixed one pixel coral border and ten pixel radius for the expandable field', () => {
   const stylesheet = postcss.parse(
     compile(fileURLToPath(new URL('./headerSearch.scss', import.meta.url))).css
   );
@@ -84,7 +82,7 @@ test('uses a fixed two pixel coral border and ten pixel radius for the expandabl
   });
 
   expect(declarations.get('.detail-search__form')).toMatchObject({
-    border: '2px solid transparent',
+    border: '1px solid transparent',
     'border-radius': '10px',
   });
   expect(declarations.get('.detail-search__form--expanded')).toMatchObject({

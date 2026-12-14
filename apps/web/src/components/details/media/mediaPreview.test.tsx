@@ -330,6 +330,8 @@ test.each([0, 2, 4, 5, 8])(
       await user.click(screen.getByRole('tab', { name: 'Videos & Trailers' }));
     }
 
+    await screen.findByText('No recommendations are available right now.');
+
     expect(
       screen.queryAllByRole('button', { name: /Play Trailer/ })
     ).toHaveLength(Math.min(count, 4));

@@ -30,7 +30,7 @@ describe('Discover page', () => {
     ).toBeNull();
 
     expect(
-      await screen.findByRole('heading', { name: 'Trending Feature' })
+      await screen.findByRole('heading', { level: 2, name: 'Trending Feature' })
     ).toBeInTheDocument();
     expect(screen.getByRole('link', { name: /Explore title/ })).toHaveAttribute(
       'href',
@@ -42,7 +42,7 @@ describe('Discover page', () => {
     );
 
     expect(
-      await screen.findByRole('heading', { name: 'Featured Series' })
+      await screen.findByRole('heading', { level: 2, name: 'Featured Series' })
     ).toBeInTheDocument();
     expect(screen.getByRole('link', { name: /Explore title/ })).toHaveAttribute(
       'href',
@@ -54,7 +54,7 @@ describe('Discover page', () => {
     expect(screen.getByRole('heading', { name: 'Movies' })).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'Series' })).toBeInTheDocument();
     expect(
-      screen.getByRole('button', { name: 'Add to Favorites Trending Feature' })
+      screen.getByRole('button', { name: 'Favorites: Trending Feature' })
     ).toBeInTheDocument();
     expect(
       screen.getByRole('heading', { name: 'Movies' }).querySelector('svg')
@@ -210,7 +210,7 @@ describe('Discover page', () => {
     );
 
     expect(
-      await screen.findByRole('heading', { name: 'Trending Feature' })
+      await screen.findByRole('heading', { level: 2, name: 'Trending Feature' })
     ).toBeInTheDocument();
     expect(
       await screen.findAllByText('This collection could not load.')

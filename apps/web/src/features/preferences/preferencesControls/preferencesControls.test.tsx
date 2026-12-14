@@ -51,7 +51,7 @@ test('switches immediately, preserves route and filters, and restores saved pref
     </MemoryRouter>
   );
 
-  await user.click(screen.getByLabelText('Language and region settings'));
+  await user.click(screen.getByText('Language and region settings:'));
   await user.click(screen.getByRole('combobox', { name: 'Language' }));
   await user.click(screen.getByRole('option', { name: 'Magyar' }));
   expect(
@@ -89,7 +89,7 @@ test('applies preferences in memory when persistence is unavailable', async () =
   });
   render(<PreferencesControls />);
 
-  await user.click(screen.getByLabelText('Language and region settings'));
+  await user.click(screen.getByText('Language and region settings:'));
   await user.click(screen.getByRole('combobox', { name: 'Streaming region' }));
   await user.click(screen.getByRole('option', { name: 'Hungary' }));
   expect(usePreferencesStore.getState().preferences).toEqual({

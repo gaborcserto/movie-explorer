@@ -7,6 +7,12 @@ body {
   height: 100%;
 }
 
+// Reserve the scrollbar track so locking page scroll while a drawer is open
+// does not widen the layout.
+html {
+  scrollbar-gutter: stable;
+}
+
 body {
   background: $grey-3;
   color: $white;

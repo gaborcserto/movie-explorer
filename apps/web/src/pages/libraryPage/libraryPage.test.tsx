@@ -63,9 +63,11 @@ describe('Personal Library page', () => {
       'href',
       '/series/9'
     );
-    expect(screen.getByRole('img', { name: 'Plan series' })).toBeVisible();
+    expect(
+      screen.getByRole('link', { name: 'Plan series' }).closest('article')
+    ).toBeVisible();
     const remove = screen.getByRole('button', {
-      name: 'Remove from Watchlist Plan film',
+      name: 'Watchlist: Plan film',
     });
 
     expect(remove.closest('a')).toBeNull();
@@ -180,7 +182,12 @@ describe('Personal Library page', () => {
     expect(
       screen.getByRole('link', { name: /Favorites \(2\)/ })
     ).toHaveAttribute('aria-current', 'page');
-    expect(screen.getByRole('img', { name: 'Saved film' })).toBeInTheDocument();
+    expect(
+      screen
+        .getByRole('link', { name: 'Saved film' })
+        .closest('article')
+        ?.querySelector('img')
+    ).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Saved film' })).toHaveAttribute(
       'href',
       '/movie/11'
@@ -192,7 +199,7 @@ describe('Personal Library page', () => {
     expect(screen.getByText('2021')).toBeInTheDocument();
 
     await user.click(
-      screen.getByRole('button', { name: 'Remove from Favorites Saved film' })
+      screen.getByRole('button', { name: 'Favorites: Saved film' })
     );
 
     expect(screen.queryByRole('link', { name: 'Saved film' })).toBeNull();
@@ -267,9 +274,7 @@ describe('Personal Library page', () => {
     const user = userEvent.setup();
     renderLibrary('/library?collection=watched');
 
-    await user.click(
-      screen.getByRole('button', { name: 'Mark as Not Watched Series' })
-    );
+    await user.click(screen.getByRole('button', { name: 'Watched: Series' }));
 
     expect(
       screen.getByText(/not marked any movies or series as watched/i)

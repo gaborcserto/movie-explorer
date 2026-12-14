@@ -85,11 +85,12 @@ function ResultViews({
             key={['filter', 'year', 'rating', 'sorting', 'order']
               .map((key) => params.get(key))
               .join(':')}
+            headingLevel={2}
           />
         )}
       </div>
       <div hidden={!people}>
-        {visited.people && <PeopleList query={query} />}
+        {visited.people && <PeopleList query={query} headingLevel={2} />}
       </div>
       {view === 'all' && <GroupedList query={query} />}
       {view === 'tv' && (
@@ -99,6 +100,7 @@ function ResultViews({
             .join(':')}
           query={query}
           type="tv"
+          headingLevel={2}
           genre={!query ? (params.get('seriesGenre') ?? undefined) : undefined}
           year={params.get('year') ?? undefined}
           rating={!query ? (params.get('rating') ?? undefined) : undefined}

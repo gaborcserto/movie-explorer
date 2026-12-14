@@ -86,7 +86,6 @@ function FilmographyResults({
       <ul className="filmography__list">
         {visibleMovies.map((movie) => {
           const roles = getFilmographyRoles(movie, view, role);
-          const metadataId = `filmography-metadata-${filmographyIdentity(movie)}`;
           const date = filmographyDate(movie);
           const isSeries = 'mediaType' in movie && movie.mediaType === 'tv';
           const content = (
@@ -105,14 +104,14 @@ function FilmographyResults({
                 />
               </div>
               <div className="filmography__heading">
-                <span className="filmography__title">{movie.title}</span>
+                <h3 className="filmography__title">{movie.title}</h3>
                 {combined && (
                   <span className="filmography__media-type">
                     {i18n.t(isSeries ? 'mediaTypes.tv' : 'mediaTypes.movie')}
                   </span>
                 )}
               </div>
-              <div id={metadataId} className="filmography__metadata">
+              <div className="filmography__metadata">
                 {date && (
                   <time className="filmography__year" dateTime={date}>
                     {date.substring(0, 4)}
@@ -135,8 +134,6 @@ function FilmographyResults({
                 <Link
                   to={mediaPath(isSeries ? 'tv' : 'movie', movie.id)}
                   className="filmography__row"
-                  aria-label={movie.title}
-                  aria-describedby={metadataId}
                 >
                   {content}
                 </Link>

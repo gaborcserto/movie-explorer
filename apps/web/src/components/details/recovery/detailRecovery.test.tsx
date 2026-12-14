@@ -189,6 +189,7 @@ test.each(['movie', 'person'] as const)(
     fireEvent.click(screen.getByRole('link', { name: 'Back to Search' }));
 
     expect(router.state.location.pathname).toBe('/search');
+    expect(await screen.findByText('No movies available.')).toBeVisible();
   }
 );
 

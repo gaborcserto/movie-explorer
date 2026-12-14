@@ -29,13 +29,13 @@ test.each(['movie', 'tv'] as const)(
       </>
     );
     screen
-      .getAllByRole('button', { name: 'Add to Watchlist Shared title' })[0]
+      .getAllByRole('button', { name: 'Watchlist: Shared title' })[0]
       .focus();
     await user.keyboard('{Enter}');
 
     expect(
       screen.getAllByRole('button', {
-        name: 'Remove from Watchlist Shared title',
+        name: 'Watchlist: Shared title',
       })
     ).toHaveLength(2);
     expect(
@@ -43,19 +43,19 @@ test.each(['movie', 'tv'] as const)(
     ).toEqual({ watched: false, favorites: false, watchlist: true });
 
     await user.click(
-      screen.getAllByRole('button', { name: 'Mark as Watched Shared title' })[0]
+      screen.getAllByRole('button', { name: 'Watched: Shared title' })[0]
     );
     expect(useLibraryStore.getState().has(`${mediaType}:42`, 'watchlist')).toBe(
       true
     );
 
     screen
-      .getAllByRole('button', { name: 'Remove from Watchlist Shared title' })[1]
+      .getAllByRole('button', { name: 'Watchlist: Shared title' })[1]
       .focus();
     await user.keyboard(' ');
 
     expect(
-      screen.getAllByRole('button', { name: 'Add to Watchlist Shared title' })
+      screen.getAllByRole('button', { name: 'Watchlist: Shared title' })
     ).toHaveLength(2);
     expect(useLibraryStore.getState().has(`${mediaType}:42`, 'watched')).toBe(
       true
@@ -75,10 +75,10 @@ test('renders independently toggleable accessible controls and synchronizes with
   );
 
   const watched = screen.getByRole('button', {
-    name: 'Mark as Watched Interstellar',
+    name: 'Watched: Interstellar',
   });
   const favorites = screen.getByRole('button', {
-    name: 'Add to Favorites Interstellar',
+    name: 'Favorites: Interstellar',
   });
 
   expect(watched).toHaveAttribute('aria-pressed', 'false');
@@ -87,10 +87,10 @@ test('renders independently toggleable accessible controls and synchronizes with
   fireEvent.click(favorites);
 
   expect(
-    screen.getByRole('button', { name: 'Remove from Favorites Interstellar' })
+    screen.getByRole('button', { name: 'Favorites: Interstellar' })
   ).toHaveAttribute('aria-pressed', 'true');
   expect(
-    screen.getByRole('button', { name: 'Mark as Watched Interstellar' })
+    screen.getByRole('button', { name: 'Watched: Interstellar' })
   ).toHaveAttribute('aria-pressed', 'false');
   expect(
     useLibraryStore.getState().has(mediaKey('movie', 17), 'favorites')
@@ -99,18 +99,18 @@ test('renders independently toggleable accessible controls and synchronizes with
   fireEvent.click(watched);
 
   expect(
-    screen.getByRole('button', { name: 'Mark as Not Watched Interstellar' })
+    screen.getByRole('button', { name: 'Watched: Interstellar' })
   ).toHaveAttribute('aria-pressed', 'true');
 
   fireEvent.click(
-    screen.getByRole('button', { name: 'Remove from Favorites Interstellar' })
+    screen.getByRole('button', { name: 'Favorites: Interstellar' })
   );
 
   expect(
-    screen.getByRole('button', { name: 'Mark as Not Watched Interstellar' })
+    screen.getByRole('button', { name: 'Watched: Interstellar' })
   ).toHaveAttribute('aria-pressed', 'true');
   expect(
-    screen.getByRole('button', { name: 'Add to Watchlist Interstellar' })
+    screen.getByRole('button', { name: 'Watchlist: Interstellar' })
   ).toHaveAttribute('aria-pressed', 'false');
 });
 
@@ -122,9 +122,7 @@ test('keeps movie and TV items with the same TMDB ID independent', () => {
     </>
   );
 
-  fireEvent.click(
-    screen.getByRole('button', { name: 'Add to Favorites Movie' })
-  );
+  fireEvent.click(screen.getByRole('button', { name: 'Favorites: Movie' }));
 
   expect(
     useLibraryStore.getState().has(mediaKey('movie', 42), 'favorites')
@@ -147,14 +145,14 @@ test('shows text labels for expanded actions while compact card actions stay ico
   expect(screen.getByText('Watched')).toBeVisible();
   expect(screen.getByText('Favorites')).toBeVisible();
   expect(
-    screen.getByRole('button', { name: 'Add to Favorites Dune' })
+    screen.getByRole('button', { name: 'Favorites: Dune' })
   ).toHaveAttribute('aria-pressed', 'false');
 
   rerender(<PersonalLibraryActions mediaType="movie" id={18} title="Dune" />);
 
   expect(screen.queryByText('Favorites')).not.toBeInTheDocument();
   expect(
-    screen.getByRole('button', { name: 'Add to Favorites Dune' })
+    screen.getByRole('button', { name: 'Favorites: Dune' })
   ).toBeInTheDocument();
 });
 
@@ -167,13 +165,13 @@ test('supports native keyboard activation for the action buttons', async () => {
   await user.keyboard('{Enter}');
 
   expect(
-    screen.getByRole('button', { name: 'Mark as Not Watched Arrival' })
+    screen.getByRole('button', { name: 'Watched: Arrival' })
   ).toHaveAttribute('aria-pressed', 'true');
 
   await user.tab();
   await user.keyboard(' ');
 
   expect(
-    screen.getByRole('button', { name: 'Remove from Favorites Arrival' })
+    screen.getByRole('button', { name: 'Favorites: Arrival' })
   ).toHaveAttribute('aria-pressed', 'true');
 });

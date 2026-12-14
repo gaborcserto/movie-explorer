@@ -9,6 +9,7 @@ import { genreLabel, sortLabel } from '../../i18n/labels';
 import { i18n } from '../../i18n';
 import presentApiError from '../../util/errorPresentation';
 import Card from '../card';
+import type { CardHeadingLevel } from '../card';
 import Error from '../../layouts/error';
 import { ResultsSkeleton, CardSkeletons } from '../skeleton';
 import { defaultSortOrder, sortParams } from '../../util/apiUtils';
@@ -16,7 +17,7 @@ import { movieHistorySignature, useSearchHistory } from './useSearchHistory';
 import useMovieResults from './hooks/useMovieResults';
 import { readFilters } from '../filter/filterState';
 
-function List() {
+function List({ headingLevel }: { headingLevel?: CardHeadingLevel }) {
   useTranslation();
 
   const history = useSearchHistory();
@@ -270,6 +271,7 @@ function List() {
             movie={movie}
             libraryMedia={{ mediaType: 'movie' }}
             loading={index === 0 ? 'eager' : 'lazy'}
+            headingLevel={headingLevel}
           />
         ))}
         {loadingMore && <CardSkeletons count={10} />}

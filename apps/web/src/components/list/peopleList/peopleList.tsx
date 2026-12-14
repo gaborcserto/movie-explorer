@@ -10,6 +10,7 @@ import { i18n } from '../../../i18n';
 import presentApiError from '../../../util/errorPresentation';
 import { getPeople } from '../../../util/apiUtils';
 import Card from '../../card';
+import type { CardHeadingLevel } from '../../card';
 import { ResultsSkeleton, CardSkeletons } from '../../skeleton';
 import Error from '../../../layouts/error';
 import { useResultHistory, useSearchHistory } from '../useSearchHistory';
@@ -19,7 +20,13 @@ const peopleItems = (response: PersonListResponse) => response.people;
 
 const personKey = (person: PersonSummary) => person.id;
 
-export default function PeopleList({ query }: { query: string }) {
+export default function PeopleList({
+  query,
+  headingLevel,
+}: {
+  query: string;
+  headingLevel?: CardHeadingLevel;
+}) {
   useTranslation();
 
   const history = useSearchHistory();
@@ -106,6 +113,7 @@ export default function PeopleList({ query }: { query: string }) {
             destination={`/person/${person.id}`}
             subtitle={person.knownForDepartment}
             genreNavigation={false}
+            headingLevel={headingLevel}
           />
         ))}
         {loading && <CardSkeletons count={10} />}

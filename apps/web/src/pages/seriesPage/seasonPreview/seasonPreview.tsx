@@ -338,6 +338,7 @@ export default function SeasonPreview({ series }: { series: SeriesDetails }) {
                 seriesId={series.id}
                 seasonNumber={season.seasonNumber}
                 episodes={seasonResource.data.episodes}
+                headingLevel={5}
                 season={seasonResource.data}
                 series={series}
               />

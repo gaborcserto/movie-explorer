@@ -2,6 +2,7 @@ import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 
 import DetailsContent, { DetailsLowerContent } from './detailsContent';
+import { getRelatedTitles } from '../../util/apiUtils';
 import {
   installMovieDetailsMocks,
   mockData,
@@ -17,6 +18,13 @@ vi.mock('react-router', async () => ({
 
 describe('<Details /> media and metadata', () => {
   installMovieDetailsMocks();
+
+  beforeEach(() => {
+    vi.mocked(getRelatedTitles).mockResolvedValue({
+      results: [],
+      availability: 'available',
+    });
+  });
 
   it('omits unavailable and invalid metadata', () => {
     render(
@@ -109,9 +117,10 @@ describe('<Details /> media and metadata', () => {
 
     expect(screen.queryByRole('dialog')).toBeNull();
     expect(document.body.style.overflow).toBe('');
+    await screen.findByText('No recommendations are available right now.');
   });
 
-  it('loads the hero eagerly and keeps responsive cast portraits lazy', () => {
+  it('loads the hero eagerly and keeps responsive cast portraits lazy', async () => {
     render(
       <>
         <DetailsContent
@@ -145,16 +154,20 @@ describe('<Details /> media and metadata', () => {
       'srcset',
       '/poster-large.jpg 2x'
     );
-    expect(screen.getByAltText('Actor One')).toHaveAttribute('loading', 'lazy');
+    expect(document.querySelector('.cast-member__image__img')).toHaveAttribute(
+      'loading',
+      'lazy'
+    );
     expect(document.querySelectorAll('.image-preview')).toHaveLength(1);
     expect(document.querySelector('.image-preview')).toHaveAttribute(
       'src',
       '/poster-preview.jpg'
     );
-    expect(screen.getByAltText('Actor One')).toHaveAttribute(
+    expect(document.querySelector('.cast-member__image__img')).toHaveAttribute(
       'srcset',
       '/actor-small.jpg 1x, /actor-large.jpg 2x'
     );
+    await screen.findByText('No recommendations are available right now.');
   });
 
   it('opens the highest-resolution poster from the keyboard and restores focus', async () => {

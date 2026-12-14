@@ -153,6 +153,12 @@
 .crew-group .person-credit-link {
   color: rgb(255 255 255 / 0.72);
   text-decoration: none;
+  transition: color 0.2s ease;
+
+  &:hover,
+  &:focus-visible {
+    color: $red-1;
+  }
 
   &:focus-visible {
     outline: 2px solid $red-1;
@@ -678,6 +684,11 @@
   .person-credit-link {
     color: rgb(255 255 255 / 0.9);
     font-weight: 600;
+
+    &:hover,
+    &:focus-visible {
+      color: $red-1;
+    }
   }
 
   p {

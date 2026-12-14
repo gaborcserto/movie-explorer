@@ -12,4 +12,5 @@ export type DiscoverySection =
 export interface StreamingProviderInfo {
   id: number;
   name: string;
+  logoUrl?: string;
 }

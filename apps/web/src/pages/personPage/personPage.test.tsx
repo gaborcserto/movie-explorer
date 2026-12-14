@@ -140,12 +140,12 @@ test('direct person navigation loads the complete contract through the API witho
 
   expect(
     within(screen.getByRole('banner')).getByRole('link', {
-      name: 'MovieExplorer',
+      name: /^MovieExplorer/,
     })
   ).toHaveAttribute('href', '/');
   expect(
     within(screen.getByRole('contentinfo')).getByRole('link', {
-      name: 'MovieExplorer',
+      name: /^MovieExplorer/,
     })
   ).toHaveAttribute('href', '/search');
   expect(
@@ -157,7 +157,7 @@ test('direct person navigation loads the complete contract through the API witho
   expect(
     screen.queryByPlaceholderText('What do you want to watch?')
   ).toBeNull();
-  expect(screen.getByRole('link', { name: 'A movie' })).toHaveAttribute(
+  expect(screen.getByRole('link', { name: /^A movie/ })).toHaveAttribute(
     'href',
     '/movie/10'
   );
@@ -540,7 +540,7 @@ test.each([
     screen.getByRole('heading', { level: 1, name: 'Invalid person ID' })
   ).toBeVisible();
   expect(screen.getByRole('alert')).toBeVisible();
-  expect(screen.getByRole('link', { name: 'Back to Search' })).toHaveAttribute(
+  expect(screen.getByRole('link', { name: /^Back to Search/ })).toHaveAttribute(
     'href',
     '/search'
   );
@@ -557,7 +557,7 @@ test('handles HTTP 404 with a route back to browsing', async () => {
   expect(screen.getByRole('alert')).toHaveTextContent(
     'We could not find that person.'
   );
-  expect(screen.getByRole('link', { name: 'Back to Search' })).toHaveAttribute(
+  expect(screen.getByRole('link', { name: /^Back to Search/ })).toHaveAttribute(
     'href',
     '/search'
   );

@@ -58,14 +58,14 @@ describe('Season navigation', () => {
       screen.getByRole('tabpanel', { name: 'Specials, Season 0' })
     ).toBeVisible();
     expect(
-      screen.getByRole('link', { name: 'View season details' })
+      screen.getByRole('link', { name: /^View season details/ })
     ).toHaveAttribute('href', '/series/1/seasons/0');
 
     await user.keyboard('{ArrowRight}');
 
     expect(first).toHaveFocus();
     expect(
-      screen.getByRole('link', { name: 'View season details' })
+      screen.getByRole('link', { name: /^View season details/ })
     ).toHaveAttribute('href', '/series/1/seasons/1');
 
     await user.click(screen.getByRole('button', { name: 'Next season' }));
@@ -216,7 +216,7 @@ describe('Season navigation', () => {
     await user.tab();
 
     expect(
-      screen.getByRole('link', { name: 'Season 5: Book Five' })
+      screen.getByRole('link', { name: /^Season 5: Book Five/ })
     ).toHaveFocus();
 
     await user.keyboard('{Enter}');
@@ -252,7 +252,7 @@ describe('Season navigation', () => {
     setup('/series/1?season=0');
 
     const firstEpisode = await screen.findByRole('link', {
-      name: '1. Beginning',
+      name: /^1\. Beginning/,
     });
     const overview = screen.getByText('A season overview.');
     const episodesHeading = screen.getByRole('heading', { name: 'Episodes' });
@@ -276,6 +276,7 @@ describe('Season navigation', () => {
       String(input).includes('/seasons/')
         ? Response.json({
             ...season,
+            id: 11,
             seasonNumber: 1,
             title: 'Season 1',
             airDate: '2021-04-01',
@@ -307,7 +308,7 @@ describe('Season navigation', () => {
       Node.DOCUMENT_POSITION_FOLLOWING
     );
     expect(
-      within(breadcrumb).getByRole('link', { name: 'The Journey' })
+      within(breadcrumb).getByRole('link', { name: /^The Journey/ })
     ).toHaveAttribute('href', '/series/1');
     expect(within(breadcrumb).getByText('Season 1')).toHaveAttribute(
       'aria-current',
@@ -331,10 +332,10 @@ describe('Season navigation', () => {
     setup('/series/1?season=0');
 
     expect(
-      await screen.findByRole('link', { name: '10. Episode 10' })
+      await screen.findByRole('link', { name: /^10\. Episode 10/ })
     ).toHaveAttribute('href', '/series/1/seasons/0/episodes/10');
     expect(
-      screen.getAllByRole('link', { name: /^\d+\. Episode \d+$/ })
+      screen.getAllByRole('link', { name: /^\d+\. Episode \d+/ })
     ).toHaveLength(10);
     expect(screen.queryByRole('button', { name: /^Show more$/ })).toBeNull();
   });
@@ -387,17 +388,17 @@ describe('Season navigation', () => {
     setup('/series/1?season=0');
 
     expect(
-      await screen.findByRole('link', { name: '10. Special 10' })
+      await screen.findByRole('link', { name: /^10\. Special 10/ })
     ).toBeVisible();
 
     await userEvent.click(screen.getByRole('tab', { name: 'Season 5' }));
 
     expect(
-      await screen.findByRole('link', { name: '2. Book Five 2' })
+      await screen.findByRole('link', { name: /^2\. Book Five 2/ })
     ).toHaveAttribute('href', '/series/1/seasons/5/episodes/2');
-    expect(screen.queryByRole('link', { name: '1. Special 1' })).toBeNull();
+    expect(screen.queryByRole('link', { name: /^1\. Special 1/ })).toBeNull();
     expect(
-      screen.getAllByRole('link', { name: /^\d+\. Book Five \d+$/ })
+      screen.getAllByRole('link', { name: /^\d+\. Book Five \d+/ })
     ).toHaveLength(2);
     expect(screen.queryByRole('button', { name: /^Show more$/ })).toBeNull();
   });
@@ -450,7 +451,7 @@ describe('Season navigation', () => {
     );
 
     expect(
-      await screen.findByRole('link', { name: '1. Current season episode' })
+      await screen.findByRole('link', { name: /^1\. Current season episode/ })
     ).toBeVisible();
 
     await act(async () =>
@@ -473,7 +474,9 @@ describe('Season navigation', () => {
     );
 
     expect(firstSeasonSignal?.aborted).toBe(true);
-    expect(screen.queryByRole('link', { name: '1. Stale episode' })).toBeNull();
+    expect(
+      screen.queryByRole('link', { name: /^1\. Stale episode/ })
+    ).toBeNull();
   });
 
   it('shows selected-season empty and error states', async () => {
@@ -541,17 +544,17 @@ describe('Season navigation', () => {
     });
     const firstAired = screen.getByText('2025');
     const actions = screen.getByRole('button', {
-      name: 'Remove from Favorites The Journey',
+      name: 'Favorites: The Journey',
     });
 
     fireEvent.click(
-      screen.getByRole('button', { name: 'Add to Watchlist The Journey' })
+      screen.getByRole('button', { name: 'Watchlist: The Journey' })
     );
     expect(
-      screen.getByRole('button', { name: 'Remove from Watchlist The Journey' })
+      screen.getByRole('button', { name: 'Watchlist: The Journey' })
     ).toHaveAttribute('aria-pressed', 'true');
     fireEvent.click(
-      screen.getByRole('button', { name: 'Remove from Watchlist The Journey' })
+      screen.getByRole('button', { name: 'Watchlist: The Journey' })
     );
     expect(useLibraryStore.getState().has('tv:1', 'favorites')).toBe(true);
 
@@ -592,7 +595,7 @@ describe('Season navigation', () => {
     expect(screen.getByText('Network')).toBeInTheDocument();
     expect(screen.getByText('US')).toBeInTheDocument();
     expect(
-      screen.getByRole('button', { name: 'Remove from Favorites The Journey' })
+      screen.getByRole('button', { name: 'Favorites: The Journey' })
     ).toHaveAttribute('aria-pressed', 'true');
 
     await waitFor(() =>
@@ -608,19 +611,19 @@ describe('Season navigation', () => {
     ).toBeInTheDocument();
     expect(screen.queryByText('200 votes')).toBeNull();
     expect(document.querySelector('.series-rating')).toBeNull();
-    expect(screen.getByRole('link', { name: 'Creator' })).toHaveAttribute(
+    expect(screen.getByRole('link', { name: /^Creator/ })).toHaveAttribute(
       'href',
       '/person/7'
     );
     expect(
-      screen.getByRole('link', { name: 'View season details' })
+      screen.getByRole('link', { name: /^View season details/ })
     ).toHaveAttribute('href', '/series/1/seasons/0');
 
     await userEvent.click(screen.getByRole('tab', { name: 'Season 5' }));
 
     expect(screen.getByRole('heading', { name: 'Season 5' })).toBeVisible();
     expect(
-      screen.getByRole('link', { name: 'View season details' })
+      screen.getByRole('link', { name: /^View season details/ })
     ).toHaveAttribute('href', '/series/1/seasons/5');
     expect(fetchMock).toHaveBeenCalledTimes(3);
     expect(document.title).toBe('The Journey | Movie Explorer');

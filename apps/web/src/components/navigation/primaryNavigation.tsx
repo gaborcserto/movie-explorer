@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import {
   FaClapperboard,
   FaHouse,
-  FaRegBookmark,
+  FaRegFolderOpen,
   FaTv,
   FaUsers,
 } from 'react-icons/fa6';
@@ -11,18 +11,20 @@ import {
 import './primaryNavigation.scss';
 
 type NavigationTarget = 'discover' | 'all' | 'movies' | 'tv' | 'people';
-export type PrimaryNavigationMode = 'home' | 'results' | 'library';
+export type PrimaryNavigationMode = 'home' | 'results' | 'library' | 'drawer';
 
 export interface PrimaryNavigationProps {
   mode: PrimaryNavigationMode;
   activeView: string;
   query?: string;
+  onNavigate?: () => void;
 }
 
 export default function PrimaryNavigation({
   mode,
   activeView,
   query = '',
+  onNavigate,
 }: PrimaryNavigationProps) {
   const { t } = useTranslation();
   const location = useLocation();
@@ -37,7 +39,7 @@ export default function PrimaryNavigation({
       return '/';
     }
 
-    if (mode === 'library') {
+    if (mode === 'library' || mode === 'drawer') {
       return `/?view=${target}`;
     }
 
@@ -57,7 +59,12 @@ export default function PrimaryNavigation({
   };
 
   return (
-    <nav className="search-views" aria-label={t('navigation.label')}>
+    <nav
+      className={`search-views${mode === 'drawer' ? ' search-views--drawer' : ''}`}
+      aria-label={t(
+        mode === 'drawer' ? 'navigation.drawerLabel' : 'navigation.label'
+      )}
+    >
       {targets
         .filter((target) => mode !== 'results' || query || target !== 'all')
         .map((target) => (
@@ -65,6 +72,7 @@ export default function PrimaryNavigation({
             key={target}
             to={targetTo(target)}
             aria-current={activeView === target ? 'page' : undefined}
+            onClick={onNavigate}
           >
             {target === 'discover' && <FaHouse aria-hidden="true" />}
             {target === 'tv' && <FaTv aria-hidden="true" />}
@@ -79,8 +87,9 @@ export default function PrimaryNavigation({
         className="search-views__library"
         to="/library"
         aria-current={activeView === 'library' ? 'page' : undefined}
+        onClick={onNavigate}
       >
-        <FaRegBookmark aria-hidden="true" />
+        <FaRegFolderOpen aria-hidden="true" />
         {t('navigation.library')}
       </Link>
     </nav>

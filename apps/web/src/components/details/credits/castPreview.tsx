@@ -119,48 +119,41 @@ export default function CastPreview({
               : i18n.t('nouns.guest', { count: 1 }),
         })}
       >
-        <div className="cast-grid" id={gridId} role="list">
+        <ul className="cast-grid" id={gridId}>
           {visible.map((member) => {
-            const characterId = `${gridId}-character-${member.key}`;
             const content = (
               <>
                 <MovieImage
                   src={member.profileUrl}
                   srcSet={getDisplaySrcSet(member.profileSrcSet)}
-                  alt={member.name}
+                  alt=""
                   className="cast-member__image"
                 />
                 <div>
                   <h3>{member.name}</h3>
-                  {member.roles.length > 0 && (
-                    <p id={characterId}>{member.roles.join(' · ')}</p>
-                  )}
+                  {member.roles.length > 0 && <p>{member.roles.join(' · ')}</p>}
                 </div>
               </>
             );
 
             return (
-              <article className="cast-member" key={member.key} role="listitem">
+              <li className="cast-member" key={member.key}>
                 {member.id !== undefined &&
                 Number.isSafeInteger(member.id) &&
                 member.id > 0 ? (
                   <Link
                     to={`/person/${member.id}`}
                     className="cast-member__link"
-                    aria-label={member.name}
-                    aria-describedby={
-                      member.roles.length > 0 ? characterId : undefined
-                    }
                   >
                     {content}
                   </Link>
                 ) : (
                   content
                 )}
-              </article>
+              </li>
             );
           })}
-        </div>
+        </ul>
       </div>
       <div className="credit-preview-controls">
         {visibleCount < members.length && (

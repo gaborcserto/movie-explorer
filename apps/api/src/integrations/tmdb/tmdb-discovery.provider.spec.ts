@@ -264,8 +264,13 @@ describe('TmdbDiscoveryProvider', () => {
         return Promise.resolve(
           Response.json({
             results: [
-              { provider_id: 8, provider_name: 'Netflix' },
-              { provider_id: 9, provider_name: 'Movie Provider' },
+              { provider_id: 8, provider_name: 'Netflix', display_priority: 0 },
+              {
+                provider_id: 9,
+                provider_name: 'Movie Provider',
+                logo_path: '/logo.png',
+                display_priorities: { HU: 1, US: 10 },
+              },
             ],
           }),
         );
@@ -274,7 +279,7 @@ describe('TmdbDiscoveryProvider', () => {
         return Promise.resolve(
           Response.json({
             results: [
-              { provider_id: 8, provider_name: 'Netflix' },
+              { provider_id: 8, provider_name: 'Netflix', display_priority: 3 },
               { provider_id: 10, provider_name: 'TV Provider' },
             ],
           }),
@@ -301,8 +306,12 @@ describe('TmdbDiscoveryProvider', () => {
     const results = await provider.findStreaming(8, 'HU', 1);
 
     expect(providers).toEqual([
-      { id: 9, name: 'Movie Provider' },
       { id: 8, name: 'Netflix' },
+      {
+        id: 9,
+        name: 'Movie Provider',
+        logoUrl: `${config.imageBaseUrl.replace(/\/t\/p\/[^/]+\/?$/, '/t/p/w92')}/logo.png`,
+      },
       { id: 10, name: 'TV Provider' },
     ]);
     expect(results.results.map((item) => item.mediaType)).toEqual([

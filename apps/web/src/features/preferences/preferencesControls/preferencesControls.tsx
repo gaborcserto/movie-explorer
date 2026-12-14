@@ -28,6 +28,7 @@ export default function PreferencesControls() {
   const [open, setOpen] = useState(false);
   const [panelVisible, setPanelVisible] = useState(false);
   const closeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const containerRef = useRef<HTMLDetailsElement>(null);
   const { preferences, updatePreferences, persistenceFailed } =
     usePreferencesStore();
   const displayNames = new Intl.DisplayNames([i18n.language], {
@@ -71,6 +72,38 @@ export default function PreferencesControls() {
     });
   };
 
+  useEffect(() => {
+    if (!open) return undefined;
+
+    const dismiss = (event: PointerEvent) => {
+      const { target } = event;
+
+      if (
+        !(target instanceof Element) ||
+        containerRef.current?.contains(target)
+      )
+        return;
+      const listbox = target.closest('[role="listbox"]');
+      const owner =
+        listbox?.id &&
+        Array.from(
+          containerRef.current?.querySelectorAll('[aria-controls]') ?? []
+        ).some(
+          (element) => element.getAttribute('aria-controls') === listbox.id
+        );
+
+      if (owner) return;
+
+      setOpen(false);
+      closeTimer.current = setTimeout(() => setPanelVisible(false), 200);
+    };
+    document.addEventListener('pointerdown', dismiss);
+
+    return () => {
+      document.removeEventListener('pointerdown', dismiss);
+    };
+  }, [open]);
+
   useEffect(
     () => () => {
       if (closeTimer.current) {
@@ -81,10 +114,11 @@ export default function PreferencesControls() {
   );
 
   return (
-    <details className="preferences-controls" open={open}>
-      <summary aria-label={t('settings.open')} onClick={handleToggle}>
+    <details ref={containerRef} className="preferences-controls" open={open}>
+      <summary onClick={handleToggle}>
         <FaGlobe aria-hidden="true" />
         <span>
+          <span className="visually-hidden">{t('settings.open')}: </span>
           {preferences.language === 'hu-HU' ? 'HU' : 'EN'} ·{' '}
           {preferences.region}
         </span>

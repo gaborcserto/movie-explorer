@@ -7,6 +7,7 @@ import { i18n } from '../../../i18n';
 import presentApiError from '../../../util/errorPresentation';
 import { getSearchResults, getPopularSeries } from '../../../util/apiUtils';
 import SearchResultCard from '../searchResultCard';
+import type { CardHeadingLevel } from '../../card';
 import { ResultsSkeleton, CardSkeletons } from '../../skeleton';
 import Error from '../../../layouts/error';
 import { useResultHistory, useSearchHistory } from '../useSearchHistory';
@@ -31,6 +32,7 @@ export default function UnifiedList({
   rating,
   sorting,
   order,
+  headingLevel,
 }: {
   query: string;
   type: 'tv';
@@ -39,6 +41,7 @@ export default function UnifiedList({
   rating?: string;
   sorting?: string;
   order?: string;
+  headingLevel?: CardHeadingLevel;
 }) {
   useTranslation();
 
@@ -142,6 +145,7 @@ export default function UnifiedList({
             <SearchResultCard
               key={`${item.mediaType}:${item.id}`}
               item={item}
+              headingLevel={headingLevel}
             />
           );
         })}

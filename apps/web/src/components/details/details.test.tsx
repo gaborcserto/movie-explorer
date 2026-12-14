@@ -36,9 +36,9 @@ vi.mock('react-router', async () => ({
   Link: vi.fn(() => null),
 }));
 
-describe('<Details />', () => {
-  installMovieDetailsMocks();
+installMovieDetailsMocks();
 
+describe('<Details />', () => {
   it('renders Movie actions and refreshes only an existing saved snapshot', async () => {
     useLibraryStore.getState().add(
       {
@@ -71,24 +71,24 @@ describe('<Details />', () => {
 
     expect(
       await screen.findByRole('button', {
-        name: 'Remove from Favorites Sample Movie',
+        name: 'Favorites: Sample Movie',
       })
     ).toHaveAttribute('aria-pressed', 'true');
     expect(
-      screen.getByRole('button', { name: 'Mark as Not Watched Sample Movie' })
+      screen.getByRole('button', { name: 'Watched: Sample Movie' })
     ).toHaveAttribute('aria-pressed', 'true');
 
     await userEvent.click(
-      screen.getByRole('button', { name: 'Add to Watchlist Sample Movie' })
+      screen.getByRole('button', { name: 'Watchlist: Sample Movie' })
     );
     expect(
-      screen.getByRole('button', { name: 'Remove from Watchlist Sample Movie' })
+      screen.getByRole('button', { name: 'Watchlist: Sample Movie' })
     ).toHaveAttribute('aria-pressed', 'true');
     await userEvent.click(
-      screen.getByRole('button', { name: 'Remove from Watchlist Sample Movie' })
+      screen.getByRole('button', { name: 'Watchlist: Sample Movie' })
     );
     expect(
-      screen.getByRole('button', { name: 'Add to Watchlist Sample Movie' })
+      screen.getByRole('button', { name: 'Watchlist: Sample Movie' })
     ).toHaveAttribute('aria-pressed', 'false');
 
     await waitFor(() =>
@@ -103,9 +103,14 @@ describe('<Details />', () => {
 
   it('displays the loading component while fetching data', async () => {
     useParams.mockReturnValue({ movieId: '1234' });
-    getMovie.mockReturnValueOnce(new Promise(() => {}));
+    let resolveMovie!: (movie: MovieDetails) => void;
+    getMovie.mockReturnValueOnce(
+      new Promise((resolve) => {
+        resolveMovie = resolve;
+      })
+    );
 
-    render(
+    const { unmount } = render(
       <MemoryRouter>
         <Details />
       </MemoryRouter>
@@ -120,6 +125,8 @@ describe('<Details />', () => {
     ).toBeInTheDocument();
     expect(document.title).toBe('Loading movie | Movie Explorer');
     expect(screen.getByRole('main')).toHaveFocus();
+    unmount();
+    await act(async () => resolveMovie(mockData));
   });
 
   it('displays movie data once it is fetched', async () => {
@@ -154,7 +161,7 @@ describe('<Details />', () => {
 
     const movieTitle = screen.getByRole('heading', { name: mockData.title });
     const actions = screen.getByRole('button', {
-      name: 'Add to Favorites Sample Movie',
+      name: 'Favorites: Sample Movie',
     });
     const firstFact = screen.getByText('2021');
     const overview = screen.getByRole('heading', { name: 'Overview' });

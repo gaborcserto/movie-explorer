@@ -1,8 +1,6 @@
 {
   "ui": {
     "watchlist": "Megnézendők",
-    "add_to_watchlist": "Hozzáadás a Megnézendőkhöz",
-    "remove_from_watchlist": "Eltávolítás a Megnézendők közül",
     "your_watchlist_collection_is_empty": "A Megnézendők gyűjteményed üres.",
     "invalid_request": "Érvénytelen kérés",
     "please_check_your_request_and_try_again": "Ellenőrizd a kérést, majd próbáld újra.",
@@ -151,7 +149,6 @@
     "streaming_providers_could_not_load": "Nem sikerült betölteni a streamingszolgáltatókat.",
     "try_again": "Próbáld újra",
     "no_supported_streaming_providers_are_listed_for_hungary": "A kiválasztott régióhoz nincs támogatott streamingszolgáltató felsorolva.",
-    "providers_not_listed_for_hungary_are_omitted": "A kiválasztott régióban nem szereplő szolgáltatókat nem jelenítjük meg.",
     "featured_trending_title": "Kiemelt felkapott tartalom",
     "movie_explorer_presents": "A Movie Explorer bemutatja",
     "discover_a_story_worth_watching": "Fedezz fel egy történetet, amit érdemes megnézni.",
@@ -178,10 +175,6 @@
     "personal_library_changes_may_not_survive_a_reload": "A gyűjtemény módosításai újratöltéskor elveszhetnek.",
     "saved_personal_library_data_uses_an_unsupported_version_changes_may_not_survive_a_reload": "A mentett gyűjteményadatok verziója nem támogatott. A módosítások újratöltéskor elveszhetnek.",
     "personal_library_data_could_not_be_restored": "Nem sikerült visszaállítani a gyűjteményadatokat.",
-    "mark_as_watched": "Megjelölés megnézettként",
-    "mark_as_not_watched": "Megnézett jelölés eltávolítása",
-    "add_to_favorites": "Hozzáadás a Kedvencekhez",
-    "remove_from_favorites": "Eltávolítás a Kedvencekből",
     "series_filters_and_sorting": "Sorozatok szűrése és rendezése",
     "movie_filters_and_sorting": "Filmek szűrése és rendezése",
     "filters_sort": "Szűrés és rendezés",
@@ -331,7 +324,16 @@
     "matching": "megfelelő ",
     "or": " vagy ",
     "with_popular_titles": ", népszerű tartalmakkal kiegészítve",
-    "this_site": "ezen a webhelyen"
+    "this_site": "ezen a webhelyen",
+    "mark_as_watched": "Megjelölés megnézettként",
+    "mark_as_not_watched": "Megnézett jelölés eltávolítása",
+    "add_to_favorites": "Hozzáadás a Kedvencekhez",
+    "remove_from_favorites": "Eltávolítás a Kedvencekből",
+    "add_to_watchlist": "Hozzáadás a Megnézendőkhöz",
+    "remove_from_watchlist": "Eltávolítás a Megnézendők közül",
+    "hide_watched_titles": "Megnézett címek elrejtése",
+    "show_watched_titles": "Megnézett címek megjelenítése",
+    "select_streaming_services_in_my_services": "Válassz streamingszolgáltatásokat a menü Szolgáltatásaim részében, hogy itt megjelenjenek."
   },
   "navigation": {
     "discover": "Kezdőlap",
@@ -340,7 +342,8 @@
     "tv": "Sorozatok",
     "people": "Személyek",
     "library": "Gyűjtemény",
-    "label": "Fő navigáció"
+    "label": "Fő navigáció",
+    "drawerLabel": "Oldalnavigáció"
   },
   "actions": {
     "loadMore": "Továbbiak betöltése",
@@ -371,6 +374,7 @@
     "still": "Jelenetkép: {{title}}",
     "poster": "Poszter: {{title}}",
     "libraryActions": "{{title}} gyűjteményműveletei",
+    "libraryToggle": "{{label}}: {{title}}",
     "seriesNumber": "Sorozat: {{id}}",
     "minutes": "{{count, number}} perc",
     "previousEpisode": "Előző: {{number}}. {{title}}",
@@ -526,7 +530,10 @@
     "language": "Nyelv",
     "region": "Streamingrégió",
     "independent": "A nyelv és a streamingrégió egymástól független.",
-    "storageUnavailable": "A beállítások érvényesek, de ebben a böngészőben nem sikerült menteni őket."
+    "storageUnavailable": "A beállítások érvényesek, de ebben a böngészőben nem sikerült menteni őket.",
+    "menu": "Menü",
+    "title": "Beállítások",
+    "myServices": "Szolgáltatásaim"
   },
   "mediaTypes": {
     "movie": "Film",

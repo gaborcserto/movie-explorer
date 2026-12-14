@@ -93,8 +93,8 @@ test('renders structured cast and ordered crew groups with Person Details links'
       .map((link) => link.getAttribute('href'))
   ).toEqual(['/person/21', '/person/11', '/person/22', '/person/23']);
   expect(
-    cards().getByRole('link', { name: 'Actor One' })
-  ).toHaveAccessibleDescription('Hero · Villain');
+    cards().getByRole('link', { name: /^Actor One/ })
+  ).toHaveAccessibleName(/Hero · Villain/);
   expect(
     crew()
       .getAllByRole('heading', { level: 3 })
@@ -190,13 +190,13 @@ test.each(['crew director', 'cast member', 'card portrait'])(
       render(<RouterProvider router={router} />);
       await screen.findByRole('heading', { level: 1, name: movie.title });
       if (source === 'card portrait') {
-        await user.click(cards().getByRole('img', { name: 'Director One' }));
+        await user.click(cards().getByRole('link', { name: /^Director One/ }));
       } else {
         const link =
           source === 'cast member'
-            ? cards().getByRole('link', { name: 'Director One' })
+            ? cards().getByRole('link', { name: /^Director One/ })
             : crewGroup('Directors').getByRole('link', {
-                name: 'Director One',
+                name: /^Director One/,
               });
         link.focus();
         await user.keyboard('{Enter}');
@@ -220,7 +220,9 @@ test.each(['crew director', 'cast member', 'card portrait'])(
         await router.navigate(1);
       });
       await screen.findByRole('heading', { level: 1, name: person.name });
-      await user.click(screen.getByRole('link', { name: movie.title }));
+      await user.click(
+        screen.getByRole('link', { name: new RegExp(`^${movie.title}`) })
+      );
       await screen.findByRole('heading', { level: 1, name: movie.title });
 
       expect(router.state.location.pathname).toBe('/movie/10');

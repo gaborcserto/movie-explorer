@@ -7,6 +7,7 @@ import type {
 import { beforeEach, vi } from 'vitest';
 
 import DiscoverPage from '../pages/homePage/discover';
+import useBrowsingPreferences from '../features/preferences/browsingPreferences';
 import {
   getDiscoverySection,
   getStreamingProviderSection,
@@ -39,6 +40,12 @@ export const renderDiscover = () =>
 /** Serves two featured trending titles and empty feeds everywhere else. */
 export function installDiscoverMocks() {
   beforeEach(() => {
+    localStorage.clear();
+    useBrowsingPreferences.setState({
+      hideWatched: false,
+      servicesByRegion: {},
+      persistenceFailed: false,
+    });
     vi.mocked(getStreamingProviders).mockResolvedValue(streamingProviders);
     vi.mocked(getStreamingProviderSection).mockResolvedValue(emptyResponse);
     vi.mocked(getDiscoverySection).mockImplementation(async (section) =>

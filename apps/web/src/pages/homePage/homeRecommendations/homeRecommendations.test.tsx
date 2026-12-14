@@ -76,7 +76,7 @@ it('shows one compass heading and lazily retains Movies/Series results and scrol
     screen.getAllByRole('heading', { name: 'Recommendations' })
   ).toHaveLength(1);
   expect(heading.querySelector('svg')).toHaveAttribute('aria-hidden', 'true');
-  expect(container.querySelectorAll('h3')).toHaveLength(0);
+  expect(container.querySelectorAll('h3')).toHaveLength(1);
   expect(recommendationTabs().getAllByRole('tab')).toHaveLength(2);
   expect(
     recommendationTabs().getByRole('tab', { name: 'Movies' })
@@ -120,9 +120,7 @@ it('shows one compass heading and lazily retains Movies/Series results and scrol
 
   expect(screen.getByRole('link', { name: 'popular-series' })).toBe(series);
   expect(seriesViewport.scrollLeft).toBe(75);
-  expect(
-    screen.getAllByRole('button', { name: /Add to Favorites/ })
-  ).toHaveLength(1);
+  expect(screen.getAllByRole('button', { name: /Favorites:/ })).toHaveLength(1);
   expect(
     vi.mocked(getRecommendations).mock.calls.map(([category]) => category)
   ).toEqual(['popular-movies', 'popular-series']);
@@ -262,6 +260,9 @@ it('personalizes Movies independently and preserves Series Popular and numeric i
     await screen.findByRole('link', { name: 'Personalized movie' })
   ).toHaveAttribute('href', '/movie/10');
   expect(screen.getByText('Based on your Favorites.')).toBeVisible();
+  expect(
+    screen.getByText('Based on your Favorites.').parentElement
+  ).toContainElement(screen.getByRole('heading', { name: 'Recommendations' }));
   expect(getPersonalizedRecommendations).toHaveBeenCalledTimes(1);
   expect(vi.mocked(getPersonalizedRecommendations).mock.calls[0][0]).toEqual({
     mediaType: 'movie',
@@ -277,6 +278,9 @@ it('personalizes Movies independently and preserves Series Popular and numeric i
     await screen.findByRole('link', { name: 'popular-series' })
   ).toHaveAttribute('href', '/series/2');
   expect(getRecommendations).toHaveBeenCalledTimes(1);
+  expect(
+    screen.queryByText('Based on your Favorites.')
+  ).not.toBeInTheDocument();
 });
 
 it('personalizes Series independently and both types when both have Favorites', async () => {
@@ -319,16 +323,12 @@ it('personalizes Series independently and both types when both have Favorites', 
 it('responds to card Favorites and Watched actions', async () => {
   renderHome();
   await screen.findByRole('link', { name: 'popular-movies' });
-  await userEvent.click(
-    screen.getByRole('button', { name: /Add to Favorites/ })
-  );
+  await userEvent.click(screen.getByRole('button', { name: /Favorites:/ }));
   await screen.findByRole('link', { name: 'Personalized movie' });
 
   expect(screen.queryByRole('link', { name: 'popular-movies' })).toBeNull();
 
-  await userEvent.click(
-    screen.getByRole('button', { name: /Mark as Watched/ })
-  );
+  await userEvent.click(screen.getByRole('button', { name: /Watched: / }));
   await waitFor(() =>
     expect(getPersonalizedRecommendations).toHaveBeenCalledTimes(2)
   );

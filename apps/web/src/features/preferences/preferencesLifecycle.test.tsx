@@ -32,7 +32,7 @@ test('refetches an existing resource and ignores an obsolete response without re
 
   const load = (signal: AbortSignal) =>
     request<{ title: string }>('/api/v1/series/1', { signal });
-  const { result } = renderHook(() => useSeriesResource(load, true));
+  const { result, unmount } = renderHook(() => useSeriesResource(load, true));
   await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(1));
 
   act(() =>
@@ -46,6 +46,7 @@ test('refetches an existing resource and ignores an obsolete response without re
   expect(result.current.data?.title).toBe('Magyar cím');
   expect(fetchMock).toHaveBeenCalledTimes(2);
   expect(fetchMock.mock.calls[1][0]).toContain('language=hu-HU');
+  unmount();
 });
 
 test('keeps translated genre labels out of shareable filter identifiers', () => {
