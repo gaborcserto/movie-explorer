@@ -769,7 +769,7 @@ export default defineConfig([
     files: [
       'src/**/*.test.{ts,tsx}',
       'src/setupTests.ts',
-      'src/testUtils/**/*.ts',
+      'src/testUtils/**/*.{ts,tsx}',
     ],
     languageOptions: { globals: { ...globals.node, ...globals.vitest } },
     rules: {
@@ -777,6 +777,8 @@ export default defineConfig([
         'error',
         { devDependencies: true, optionalDependencies: false },
       ],
+      // Shared render helpers are not Fast Refresh modules.
+      'react-refresh/only-export-components': 'off',
     },
   },
   {

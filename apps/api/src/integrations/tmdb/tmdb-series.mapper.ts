@@ -10,6 +10,7 @@ import type {
   EpisodeCrewMember,
 } from '@movie-explorer/contracts';
 
+import { tmdbRecord } from './tmdb-record';
 import { TmdbImageMapper } from './tmdb-image.mapper';
 import type {
   TmdbSeriesDetails,
@@ -20,14 +21,13 @@ import {
   seriesCount,
   seriesDate,
   seriesPositiveId,
-  seriesRecord,
   seriesText,
 } from './tmdb-series.validation';
 
 function records(value: unknown): Record<string, unknown>[] {
   return Array.isArray(value)
     ? value.flatMap((item) => {
-        const record = seriesRecord(item);
+        const record = tmdbRecord(item);
 
         return record ? [record] : [];
       })
@@ -154,7 +154,7 @@ export class TmdbSeriesMapper {
   }
 
   toEpisodeCredits(value: unknown, base?: TmdbEpisode): EpisodeCredits {
-    const source = seriesRecord(value);
+    const source = tmdbRecord(value);
     // Appended credits inherit the validated parent episode identity; TMDB
     // omits their ID. An explicit conflicting ID must still be rejected.
     const usable =
@@ -188,7 +188,7 @@ export class TmdbSeriesMapper {
     value: unknown,
   ): EpisodeCredits['sections']['cast'] {
     return Array.isArray(value) &&
-      value.every((item) => !!seriesText(seriesRecord(item)?.name))
+      value.every((item) => !!seriesText(tmdbRecord(item)?.name))
       ? { status: 'available' }
       : { status: 'unavailable' };
   }

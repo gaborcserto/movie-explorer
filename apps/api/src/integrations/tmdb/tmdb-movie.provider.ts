@@ -1,4 +1,4 @@
-import { BadGatewayException, Injectable, Logger } from '@nestjs/common';
+import { Injectable, Logger } from '@nestjs/common';
 import type {
   MovieDetails,
   RelatedTitleKind,
@@ -7,14 +7,11 @@ import type {
   SectionAvailability,
   MovieListResponse,
   MovieQueryParams,
-  MovieSortField,
-  MovieSortOrder,
   MovieSuggestionsResponse,
-  PersonDetails,
   RatingResult,
 } from '@movie-explorer/contracts';
 
-import { contentLanguage } from '../../localization';
+import { requireTmdbRecord, tmdbRecord } from './tmdb-record';
 import { TmdbRelatedTitles } from './tmdb-related-titles';
 import { TmdbCollections } from './tmdb-collection';
 import { TmdbExternalIds } from './tmdb-external-ids';
@@ -22,62 +19,40 @@ import { normalizeTmdbRating } from './tmdb-ratings';
 import type { MovieProvider } from '../../movies/movie-provider';
 import { getTmdbConfig, TmdbConfig } from './tmdb.config';
 import { TmdbMovieMapper } from './tmdb-movie.mapper';
+import { TmdbMovieList } from './tmdb-movie-list';
 import { mapMovieSection } from './tmdb-movie-section.mapper';
-import { TmdbTransport, tmdbFailure } from './tmdb.transport';
+import { TmdbPeople } from './tmdb-people';
 import {
-  mapPeople,
-  searchPage,
-  searchRecord,
-  searchText,
-} from './tmdb-search.mapper';
-import {
-  isTmdbPersonProfile,
-  isTmdbPersonMovieCredits,
-  TmdbPersonMapper,
-} from './tmdb-person.mapper';
-import {
-  TmdbGenre,
-  TmdbGenreListResponse,
-  TmdbMovieDetails,
-  TmdbMovieListItem,
-  TmdbPagedResponse,
-} from './tmdb.types';
+  invalidResponse,
+  logInvalidResponse,
+  mediaLanguageQuery,
+  TmdbTransport,
+} from './tmdb.transport';
+import { searchPage, searchRecord, searchText } from './tmdb-search.mapper';
+import type { TmdbMovieDetails } from './tmdb.types';
 import { mapWatchProviders } from './tmdb-watch-providers.mapper';
 
-function detailRecord(value: unknown): Record<string, unknown> | undefined {
-  return value !== null && typeof value === 'object' && !Array.isArray(value)
-    ? (value as Record<string, unknown>)
-    : undefined;
-}
+function isMovieDetails(value: unknown, id: number): value is TmdbMovieDetails {
+  const movie = tmdbRecord(value);
 
-function validateDetailBody(body: unknown): void {
-  if (!detailRecord(body)) {
-    throw new Error();
-  }
-}
-
-function validateGenres(body: unknown): void {
-  validateDetailBody(body);
-  const record = detailRecord(body);
-
-  if (
-    !record ||
-    !Array.isArray(record.genres) ||
-    !record.genres.every((genre: unknown) => {
-      const value = detailRecord(genre);
+  return (
+    movie !== undefined &&
+    movie.id === id &&
+    typeof movie.title === 'string' &&
+    Boolean(movie.title.trim()) &&
+    typeof movie.overview === 'string' &&
+    Array.isArray(movie.genres) &&
+    movie.genres.every((value: unknown) => {
+      const genre = tmdbRecord(value);
 
       return (
-        value &&
-        Number.isSafeInteger(value.id) &&
-        typeof value.name === 'string'
+        genre !== undefined &&
+        Number.isSafeInteger(genre.id) &&
+        typeof genre.name === 'string'
       );
     })
-  ) {
-    throw new Error();
-  }
+  );
 }
-
-const GENRE_CACHE_TTL_MS = 60 * 60 * 1000;
 
 @Injectable()
 export class TmdbMovieProvider implements MovieProvider {
@@ -87,11 +62,8 @@ export class TmdbMovieProvider implements MovieProvider {
   private readonly transport: TmdbTransport;
   private readonly collections: TmdbCollections;
   private readonly related: TmdbRelatedTitles;
-  private readonly genreCache = new Map<
-    string,
-    { genres: TmdbGenre[]; expiresAt: number }
-  >();
-  private readonly genreRequests = new Map<string, Promise<TmdbGenre[]>>();
+  private readonly list: TmdbMovieList;
+  private readonly people: TmdbPeople;
 
   constructor(
     config: TmdbConfig = getTmdbConfig(),
@@ -102,6 +74,17 @@ export class TmdbMovieProvider implements MovieProvider {
     this.transport = new TmdbTransport(config, this.logger);
     this.collections = new TmdbCollections(this.transport, config.imageBaseUrl);
     this.related = new TmdbRelatedTitles(this.transport, config.imageBaseUrl);
+    this.list = new TmdbMovieList(
+      this.transport,
+      this.mapper,
+      this.logger,
+      config.language,
+    );
+    this.people = new TmdbPeople(
+      this.transport,
+      config.imageBaseUrl,
+      this.logger,
+    );
   }
 
   findRelated(id: number, kind: RelatedTitleKind) {
@@ -112,108 +95,32 @@ export class TmdbMovieProvider implements MovieProvider {
     return this.collections.find(id);
   }
 
-  public async findAll(query: MovieQueryParams): Promise<MovieListResponse> {
-    const page = Number(query.page ?? 1);
-    const response = await this.fetchMoviePage(query, page);
-
-    if (
-      !response.results.every((value) => {
-        const movie = detailRecord(value);
-
-        return (
-          movie &&
-          typeof movie.id === 'number' &&
-          Number.isSafeInteger(movie.id) &&
-          movie.id > 0 &&
-          typeof movie.title === 'string' &&
-          Boolean(movie.title.trim()) &&
-          (movie.poster_path === undefined ||
-            movie.poster_path === null ||
-            typeof movie.poster_path === 'string') &&
-          (movie.release_date === undefined ||
-            typeof movie.release_date === 'string') &&
-          (movie.genre_ids === undefined ||
-            (Array.isArray(movie.genre_ids) &&
-              movie.genre_ids.every(
-                (id: unknown) =>
-                  typeof id === 'number' && Number.isSafeInteger(id) && id > 0,
-              ))) &&
-          (movie.vote_average === undefined ||
-            (typeof movie.vote_average === 'number' &&
-              Number.isFinite(movie.vote_average)))
-        );
-      })
-    ) {
-      // Reject the page consistently rather than publish corrupt domain entries.
-      this.logFailure('movie-list', 'invalid-response', 502, 200);
-      throw new BadGatewayException('Movie provider response was invalid');
-    }
-
-    const genres = await this.getGenres();
-    const requestedGenres = new Set(this.normalizeGenreFilter(query.genre));
-    const filterGenres = query.genre?.length
-      ? await this.getGenres('en-US')
-      : genres;
-    const genreNamesById = new Map(
-      filterGenres.map((genre) => [genre.id, genre.name.toLowerCase()]),
-    );
-    let movies: MovieListResponse['movies'];
-
-    try {
-      movies = response.results
-        .filter((movie) =>
-          query.search
-            ? this.movieMatchesSearchFilters(
-                movie,
-                query,
-                genreNamesById,
-                requestedGenres,
-              )
-            : true,
-        )
-        .map((movie) => this.mapper.toMovieSummary(movie, genres));
-    } catch {
-      this.logFailure('movie-list', 'invalid-response', 502, 200);
-      throw new BadGatewayException('Movie provider response was invalid');
-    }
-
-    return {
-      movies,
-      page: response.page,
-      totalPages: response.total_pages,
-      totalResults: response.total_results,
-    };
+  findAll(query: MovieQueryParams): Promise<MovieListResponse> {
+    return this.list.find(query);
   }
 
-  public async findPeople(query: string, page: number) {
-    const response = await this.request<unknown>(
-      query.trim() ? '/search/person' : '/person/popular',
-      'people-list',
-      searchPage,
-      {
-        ...(query.trim() && { query: query.trim() }),
-        include_adult: 'false',
-        page: String(page),
-      },
-    );
+  findPeople(query: string, page: number) {
+    return this.people.findPeople(query, page);
+  }
 
-    return mapPeople(response, this.config.imageBaseUrl);
+  findPerson(id: number) {
+    return this.people.findPerson(id);
+  }
+
+  findFilmography(id: number) {
+    return this.people.findFilmography(id);
   }
 
   public async findSuggestions(
     query: string,
     limit: number,
   ): Promise<MovieSuggestionsResponse> {
-    const response = await this.request<unknown>(
-      '/search/movie',
-      'movie-suggestions',
-      searchPage,
-      {
-        query: query.trim(),
-        include_adult: 'false',
-        page: '1',
-      },
-    );
+    const response = await this.transport.request({
+      path: '/search/movie',
+      operation: 'movie-suggestions',
+      query: { query: query.trim(), include_adult: 'false', page: '1' },
+      validateBody: searchPage,
+    });
 
     const suggestions = searchPage(response).results.flatMap((value) => {
       const movie = searchRecord(value);
@@ -246,59 +153,22 @@ export class TmdbMovieProvider implements MovieProvider {
     };
   }
 
-  // Successful appends stay a single request. Only an atomic transport/upstream
-  // failure needs a profile-only fallback; there are no retry loops.
-  private async detailRequest<T>(
-    path: string,
-    operation: string,
-    query: Record<string, string>,
-  ) {
-    try {
-      return await this.request<T>(
-        path,
-        operation,
-        validateDetailBody,
-        query,
-        true,
-      );
-    } catch (error) {
-      if (tmdbFailure(error) !== 'request-failed') {
-        throw error;
-      }
-
-      return this.request<T>(path, operation, validateDetailBody, {}, true);
-    }
-  }
-
   public async findOne(id: number): Promise<MovieDetails | undefined> {
-    const movie = await this.detailRequest<TmdbMovieDetails>(
+    const movie = await this.transport.requestDetail(
       `/movie/${id}`,
       'movie-detail',
       {
         append_to_response: 'credits,images,videos',
-        ...this.mediaLanguages(),
+        ...mediaLanguageQuery(this.config.language),
       },
     );
 
-    if (!movie) {
+    if (movie === undefined) {
       return undefined;
     }
 
-    if (
-      movie.id !== id ||
-      typeof movie.title !== 'string' ||
-      !movie.title.trim() ||
-      typeof movie.overview !== 'string' ||
-      !Array.isArray(movie.genres) ||
-      !movie.genres.every(
-        (genre) =>
-          genre &&
-          Number.isSafeInteger(genre.id) &&
-          typeof genre.name === 'string',
-      )
-    ) {
-      this.logFailure('movie-detail', 'invalid-response', 502, 200);
-      throw new BadGatewayException('Movie provider response was invalid');
+    if (!isMovieDetails(movie, id)) {
+      throw invalidResponse(this.logger, 'movie-detail');
     }
 
     if ('imdb_id' in movie) {
@@ -320,8 +190,7 @@ export class TmdbMovieProvider implements MovieProvider {
         videos: undefined,
       });
     } catch {
-      this.logFailure('movie-detail', 'invalid-response', 502, 200);
-      throw new BadGatewayException('Movie provider response was invalid');
+      throw invalidResponse(this.logger, 'movie-detail');
     }
 
     const sections: Record<MovieSection, SectionAvailability> = {
@@ -345,7 +214,7 @@ export class TmdbMovieProvider implements MovieProvider {
         );
         sections[section] = { status: 'available' };
       } catch {
-        this.logFailure(`movie-${section}`, 'invalid-response', 502, 200);
+        logInvalidResponse(this.logger, `movie-${section}`);
         sections[section] = { status: 'unavailable' };
       }
     }
@@ -359,7 +228,7 @@ export class TmdbMovieProvider implements MovieProvider {
       operation: 'movie-ratings',
       allowNotFound: true,
       validateBody: (value) => {
-        const row = detailRecord(value);
+        const row = tmdbRecord(value);
 
         if (
           !row ||
@@ -372,11 +241,11 @@ export class TmdbMovieProvider implements MovieProvider {
       },
     });
 
-    if (!movie || typeof movie !== 'object') {
+    const row = tmdbRecord(movie);
+
+    if (!row) {
       return undefined;
     }
-
-    const row = movie as Record<string, unknown>;
 
     if ('imdb_id' in row) {
       this.externalIds?.remember('movie', id, row.imdb_id);
@@ -390,11 +259,7 @@ export class TmdbMovieProvider implements MovieProvider {
       path: `/movie/${id}/watch/providers`,
       operation: 'movie-watch-providers',
       allowNotFound: true,
-      validateBody: (value) => {
-        if (!value || typeof value !== 'object' || Array.isArray(value)) {
-          throw new Error('Invalid watch providers');
-        }
-      },
+      validateBody: requireTmdbRecord,
     });
 
     return mapWatchProviders(body, this.config.imageBaseUrl);
@@ -406,332 +271,25 @@ export class TmdbMovieProvider implements MovieProvider {
   ): Promise<MovieSectionResponse> {
     const source =
       section === 'photos' || section === 'posters' ? 'images' : section;
-    const value = await this.request<unknown>(
-      `/movie/${id}/${source}`,
-      'movie-detail',
-      validateDetailBody,
-      source === 'images' || section === 'videos' ? this.mediaLanguages() : {},
-      true,
-    );
+    const value = await this.transport.request({
+      path: `/movie/${id}/${source}`,
+      operation: 'movie-detail',
+      query:
+        source === 'images' || section === 'videos'
+          ? mediaLanguageQuery(this.config.language)
+          : {},
+      allowNotFound: true,
+      validateBody: requireTmdbRecord,
+    });
 
     try {
       return mapMovieSection(section, value, this.mapper);
     } catch {
-      this.logFailure(`movie-${section}`, 'invalid-response', 502, 200);
-      throw new BadGatewayException('Movie section response was invalid');
-    }
-  }
-
-  private mediaLanguages(): Record<string, string> {
-    // Appended and standalone requests use the same explicit fallback union.
-    const languages = [
-      ...new Set([
-        contentLanguage(this.config.language).split('-')[0],
-        'en',
-        'null',
-      ]),
-    ].join(',');
-
-    return {
-      include_image_language: languages,
-      include_video_language: languages,
-    };
-  }
-
-  public async findPerson(id: number): Promise<PersonDetails | undefined> {
-    const person = await this.detailRequest<unknown>(
-      `/person/${id}`,
-      'person-detail',
-      {
-        append_to_response: 'movie_credits,images',
-      },
-    );
-
-    if (person === undefined) {
-      return undefined;
-    }
-
-    const record = detailRecord(person);
-
-    if (!isTmdbPersonProfile(record) || record.id !== id) {
-      this.logFailure('person-detail', 'invalid-response', 502, 200);
-      throw new BadGatewayException('Person provider response was invalid');
-    }
-
-    const mapped: PersonDetails = {
-      ...new TmdbPersonMapper(this.config.imageBaseUrl).toPersonProfile(record),
-      filmography: [],
-    };
-
-    try {
-      mapped.filmography = this.mapFilmography(id, record.movie_credits);
-      mapped.filmographyAvailability = { status: 'available' };
-    } catch {
-      this.logFailure('person-filmography', 'invalid-response', 502, 200);
-      mapped.filmographyAvailability = { status: 'unavailable' };
-    }
-
-    return mapped;
-  }
-
-  private mapFilmography(id: number, value: unknown) {
-    if (
-      !Number.isSafeInteger(id) ||
-      id <= 0 ||
-      !isTmdbPersonMovieCredits(value)
-    ) {
-      throw new BadGatewayException('Filmography response was invalid');
-    }
-
-    return new TmdbPersonMapper(this.config.imageBaseUrl).toFilmography(value);
-  }
-
-  public async findFilmography(id: number) {
-    const value = await this.request<unknown>(
-      `/person/${id}/movie_credits`,
-      'person-detail',
-      validateDetailBody,
-      {},
-      true,
-    );
-
-    try {
-      return { filmography: this.mapFilmography(id, value) };
-    } catch {
-      this.logFailure('person-filmography', 'invalid-response', 502, 200);
-      throw new BadGatewayException('Filmography response was invalid');
-    }
-  }
-
-  private async fetchMoviePage(
-    query: MovieQueryParams,
-    page: number,
-  ): Promise<TmdbPagedResponse<TmdbMovieListItem>> {
-    if (query.search) {
-      return this.request<TmdbPagedResponse<TmdbMovieListItem>>(
-        '/search/movie',
-        'movie-list',
-        searchPage,
-        {
-          query: query.search,
-          include_adult: 'false',
-          page: String(page),
-          primary_release_year: query.releaseYear
-            ? String(query.releaseYear)
-            : undefined,
-        },
+      throw invalidResponse(
+        this.logger,
+        `movie-${section}`,
+        'Movie section response was invalid',
       );
     }
-
-    if (
-      query.genre ||
-      query.releaseYear ||
-      query.minimumRating !== undefined ||
-      query.sort
-    ) {
-      const genreIds = await this.getGenreIds(query.genre);
-
-      if (query.genre && genreIds.length === 0) {
-        return {
-          page,
-          results: [],
-          total_pages: 0,
-          total_results: 0,
-        };
-      }
-
-      return this.request<TmdbPagedResponse<TmdbMovieListItem>>(
-        '/discover/movie',
-        'movie-list',
-        searchPage,
-        {
-          include_adult: 'false',
-          include_video: 'false',
-          page: String(page),
-          'primary_release_date.lte':
-            query.sort === 'releaseDate' ? this.getToday() : undefined,
-          sort_by: this.getTmdbSort(query.sort, query.sortOrder),
-          with_genres: genreIds.join(',') || undefined,
-          primary_release_year: query.releaseYear
-            ? String(query.releaseYear)
-            : undefined,
-          'vote_average.gte':
-            query.minimumRating !== undefined
-              ? String(query.minimumRating)
-              : undefined,
-        },
-      );
-    }
-
-    return this.request<TmdbPagedResponse<TmdbMovieListItem>>(
-      '/movie/popular',
-      'movie-list',
-      searchPage,
-      { page: String(page) },
-    );
-  }
-
-  private async getGenres(
-    language = contentLanguage(this.config.language),
-  ): Promise<TmdbGenre[]> {
-    const key = language;
-    const cached = this.genreCache.get(key);
-
-    if (cached && cached.expiresAt > Date.now()) {
-      return cached.genres;
-    }
-
-    const inFlight = this.genreRequests.get(key);
-
-    if (inFlight) {
-      return inFlight;
-    }
-
-    const request = this.request<TmdbGenreListResponse>(
-      '/genre/movie/list',
-      'movie-genres',
-      validateGenres,
-      { language },
-    ).then((response) => {
-      this.genreCache.set(key, {
-        genres: response.genres,
-        expiresAt: Date.now() + GENRE_CACHE_TTL_MS,
-      });
-
-      return response.genres;
-    });
-    this.genreRequests.set(key, request);
-    try {
-      return await request;
-    } finally {
-      if (this.genreRequests.get(key) === request) {
-        this.genreRequests.delete(key);
-      }
-    }
-  }
-
-  private async getGenreIds(genre?: string | string[]): Promise<number[]> {
-    const requestedGenres = this.normalizeGenreFilter(genre);
-
-    if (requestedGenres.length === 0) {
-      return [];
-    }
-
-    const genres = await this.getGenres('en-US');
-
-    return genres
-      .filter((genre) => requestedGenres.includes(genre.name.toLowerCase()))
-      .map((genre) => genre.id);
-  }
-
-  private normalizeGenreFilter(genre?: string | string[]): string[] {
-    if (!genre || !genre.length) {
-      return [];
-    }
-
-    const genres = typeof genre === 'string' ? [genre] : genre;
-
-    return genres.map((genre) => genre.toLowerCase());
-  }
-
-  private movieMatchesGenres(
-    movie: TmdbMovieListItem,
-    genreNamesById: ReadonlyMap<number, string>,
-    requestedGenres: ReadonlySet<string>,
-  ): boolean {
-    if (requestedGenres.size === 0) {
-      return true;
-    }
-
-    return (
-      movie.genre_ids !== undefined &&
-      movie.genre_ids.some((genreId) => {
-        const genreName = genreNamesById.get(genreId);
-
-        return genreName ? requestedGenres.has(genreName) : false;
-      })
-    );
-  }
-
-  private movieMatchesSearchFilters(
-    movie: TmdbMovieListItem,
-    query: MovieQueryParams,
-    genreNamesById: ReadonlyMap<number, string>,
-    requestedGenres: ReadonlySet<string>,
-  ): boolean {
-    if (!this.movieMatchesGenres(movie, genreNamesById, requestedGenres)) {
-      return false;
-    }
-
-    return (
-      query.minimumRating === undefined ||
-      movie.vote_average >= query.minimumRating
-    );
-  }
-
-  private getTmdbSort(
-    sort?: MovieSortField,
-    sortOrder?: MovieSortOrder,
-  ): string {
-    const sortByContractField = {
-      popularity: 'popularity',
-      title: 'title',
-      releaseDate: 'primary_release_date',
-      rating: 'vote_average',
-    } satisfies Record<MovieSortField, string>;
-
-    const field = sort ? sortByContractField[sort] : 'popularity';
-    const direction = sortOrder ?? this.getDefaultSortOrder(sort);
-
-    return `${field}.${direction}`;
-  }
-
-  private getDefaultSortOrder(sort?: MovieSortField): MovieSortOrder {
-    return sort === 'title' ? 'asc' : 'desc';
-  }
-
-  private getToday(): string {
-    return new Date().toISOString().slice(0, 10);
-  }
-
-  private request<T>(
-    path: string,
-    operation: string,
-    validateBody: (body: unknown) => void,
-    query?: Record<string, string | undefined>,
-    allowNotFound?: false,
-  ): Promise<T>;
-
-  private request<T>(
-    path: string,
-    operation: string,
-    validateBody: (body: unknown) => void,
-    query: Record<string, string | undefined>,
-    allowNotFound: true,
-  ): Promise<T | undefined>;
-
-  private async request<T>(
-    path: string,
-    operation: string,
-    validateBody: (body: unknown) => void,
-    query: Record<string, string | undefined> = {},
-    allowNotFound = false,
-  ): Promise<T | undefined> {
-    return (await this.transport.request({
-      path,
-      query,
-      allowNotFound,
-      operation,
-      validateBody,
-    })) as T | undefined;
-  }
-
-  private logFailure(
-    operation: string,
-    failure: string,
-    applicationStatus: number,
-    upstreamStatus?: number,
-  ) {
-    this.logger.warn({ operation, failure, upstreamStatus, applicationStatus });
   }
 }

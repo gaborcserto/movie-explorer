@@ -5,7 +5,7 @@ import type {
   SeriesDetails,
 } from '@movie-explorer/contracts';
 
-import { contentLanguage } from '../../localization';
+import { requireTmdbRecord, tmdbRecord } from './tmdb-record';
 import { TmdbRelatedTitles } from './tmdb-related-titles';
 import { TmdbExternalIds } from './tmdb-external-ids';
 import { normalizeTmdbRating } from './tmdb-ratings';
@@ -14,7 +14,7 @@ import type { SeriesProviderQuery } from '../../series/series-provider';
 import { mapSearch, searchPage } from './tmdb-search.mapper';
 import type { SeriesProvider } from '../../series/series-provider';
 import { getTmdbConfig, TmdbConfig } from './tmdb.config';
-import { TmdbTransport } from './tmdb.transport';
+import { mediaLanguageQuery, TmdbTransport } from './tmdb.transport';
 import { TmdbSeriesMediaMapper } from './tmdb-series-media.mapper';
 import { TmdbSeriesCreditsMapper } from './tmdb-series-credits.mapper';
 import { TmdbSeriesMapper } from './tmdb-series.mapper';
@@ -22,7 +22,6 @@ import {
   validateTmdbSeriesDetails,
   validateTmdbSeason,
   validateTmdbEpisode,
-  seriesRecord,
   seriesPositiveId,
 } from './tmdb-series.validation';
 
@@ -116,7 +115,7 @@ export class TmdbSeriesProvider implements SeriesProvider {
       path: `/tv/${id}`,
       query: {
         append_to_response: 'aggregate_credits,images,videos,external_ids',
-        ...this.mediaLanguages(),
+        ...mediaLanguageQuery(this.language),
       },
       operation: 'series-details',
       allowNotFound: true,
@@ -130,15 +129,7 @@ export class TmdbSeriesProvider implements SeriesProvider {
     validateTmdbSeriesDetails(body, id);
     this.related.remember('tv', id, body);
 
-    const external = seriesRecord(body.external_ids);
-
-    if (
-      external &&
-      external.success !== false &&
-      (external.id === undefined || external.id === id)
-    ) {
-      this.externalIds?.remember('series', id, external.imdb_id);
-    }
+    this.rememberImdbId(id, body.external_ids);
 
     return {
       ...this.mapper.toSeriesDetails(body),
@@ -161,7 +152,7 @@ export class TmdbSeriesProvider implements SeriesProvider {
       operation: 'series-ratings',
       allowNotFound: true,
       validateBody: (value) => {
-        const row = seriesRecord(value);
+        const row = tmdbRecord(value);
 
         if (!row || row.id !== id || typeof row.name !== 'string') {
           throw new Error('Invalid series identity');
@@ -169,20 +160,13 @@ export class TmdbSeriesProvider implements SeriesProvider {
       },
     });
 
-    if (!body || typeof body !== 'object') {
+    const row = tmdbRecord(body);
+
+    if (!row) {
       return undefined;
     }
 
-    const row = body as Record<string, unknown>;
-    const external = seriesRecord(row.external_ids);
-
-    if (
-      external &&
-      external.success !== false &&
-      (external.id === undefined || external.id === id)
-    ) {
-      this.externalIds?.remember('series', id, external.imdb_id);
-    }
+    this.rememberImdbId(id, row.external_ids);
 
     return normalizeTmdbRating(row.vote_average, row.vote_count);
   }
@@ -192,18 +176,22 @@ export class TmdbSeriesProvider implements SeriesProvider {
       path: `/tv/${id}/watch/providers`,
       operation: 'series-watch-providers',
       allowNotFound: true,
-      validateBody: (value) => {
-        if (!value || typeof value !== 'object' || Array.isArray(value)) {
-          throw new Error('Invalid watch providers');
-        }
-      },
+      validateBody: requireTmdbRecord,
     });
 
     return mapWatchProviders(body, this.imageBaseUrl);
   }
 
+  private rememberImdbId(id: number, externalIds: unknown) {
+    const external = this.appended(externalIds, id);
+
+    if (external) {
+      this.externalIds?.remember('series', id, external.imdb_id);
+    }
+  }
+
   private appended(value: unknown, parentId: number) {
-    const row = seriesRecord(value);
+    const row = tmdbRecord(value);
 
     // TMDB omits IDs inside appended namespaces; the validated parent owns identity.
     return row &&
@@ -213,25 +201,14 @@ export class TmdbSeriesProvider implements SeriesProvider {
       : undefined;
   }
 
-  private mediaLanguages() {
-    const languages = [
-      ...new Set([contentLanguage(this.language).split('-')[0], 'en', 'null']),
-    ].join(',');
-
-    return {
-      include_image_language: languages,
-      include_video_language: languages,
-    };
-  }
-
   private async mediaSection(id: number, section: 'images' | 'videos') {
     return this.transport.request({
       path: `/tv/${id}/${section}`,
-      query: this.mediaLanguages(),
+      query: mediaLanguageQuery(this.language),
       operation: `series-${section}`,
       allowNotFound: true,
       validateBody: (value) => {
-        const row = seriesRecord(value);
+        const row = tmdbRecord(value);
 
         if (!row || row.success === false || row.id !== id) {
           throw new Error('Invalid series media identity');
@@ -262,7 +239,7 @@ export class TmdbSeriesProvider implements SeriesProvider {
       operation: 'series-credits',
       allowNotFound: true,
       validateBody: (value) => {
-        const row = seriesRecord(value);
+        const row = tmdbRecord(value);
 
         if (!row || row.success === false || row.id !== id) {
           throw new Error('Invalid series credits identity');
@@ -320,7 +297,7 @@ export class TmdbSeriesProvider implements SeriesProvider {
       operation: 'series-episode-credits',
       allowNotFound: true,
       validateBody: (value) => {
-        const record = seriesRecord(value);
+        const record = tmdbRecord(value);
 
         if (
           !record ||

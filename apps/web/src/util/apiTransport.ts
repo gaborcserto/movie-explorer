@@ -120,3 +120,25 @@ async function request<T>(
 }
 
 export default request;
+
+const configuredApiBaseUrl = import.meta.env.VITE_API_BASE_URL;
+
+export const apiBaseUrl = (
+  configuredApiBaseUrl ?? (import.meta.env.PROD ? '' : 'http://localhost:4000')
+).replace(/\/+$/, '');
+
+/** Requests JSON and rejects bodies that do not match the expected contract. */
+export async function requestValid<T>(
+  url: string,
+  isValid: (body: unknown) => body is T,
+  init: RequestInit = {},
+  timeoutMs?: number
+): Promise<T> {
+  const body = await request<unknown>(url, init, timeoutMs);
+
+  if (!isValid(body)) {
+    throw new ApiRequestError('invalid-response');
+  }
+
+  return body;
+}

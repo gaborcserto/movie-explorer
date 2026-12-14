@@ -4,21 +4,16 @@ import type {
   MovieSectionResponse,
 } from '@movie-explorer/contracts';
 
+import { tmdbRecord } from './tmdb-record';
 import type { TmdbMovieMapper } from './tmdb-movie.mapper';
 import type { TmdbCredits, TmdbImage, TmdbVideos } from './tmdb.types';
-
-function detailRecord(value: unknown): Record<string, unknown> | undefined {
-  return value !== null && typeof value === 'object' && !Array.isArray(value)
-    ? (value as Record<string, unknown>)
-    : undefined;
-}
 
 export function mapMovieSection(
   section: MovieSection,
   value: unknown,
   mapper: TmdbMovieMapper,
 ): MovieSectionResponse {
-  const resource = detailRecord(value);
+  const resource = tmdbRecord(value);
   const imageKey = section === 'posters' ? 'posters' : 'backdrops';
   const isImages = section === 'photos' || section === 'posters';
 
@@ -39,7 +34,7 @@ export function mapMovieSection(
   ) =>
     Array.isArray(resource[key]) &&
     resource[key].every((entry: unknown) => {
-      const item = detailRecord(entry);
+      const item = tmdbRecord(entry);
 
       return (
         item &&

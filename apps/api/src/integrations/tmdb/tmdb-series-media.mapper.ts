@@ -1,7 +1,8 @@
 import type { SeriesImages, SeriesVideos } from '@movie-explorer/contracts';
 
+import { tmdbRecord } from './tmdb-record';
 import { TmdbMediaMapper } from './tmdb-media.mapper';
-import { seriesRecord, seriesText } from './tmdb-series.validation';
+import { seriesText } from './tmdb-series.validation';
 
 export class TmdbSeriesMediaMapper {
   private readonly media: TmdbMediaMapper;
@@ -11,7 +12,7 @@ export class TmdbSeriesMediaMapper {
   }
 
   images(value: unknown): SeriesImages {
-    const source = seriesRecord(value);
+    const source = tmdbRecord(value);
     const posters = this.photos(source?.posters);
     const backdrops = this.photos(source?.backdrops);
 
@@ -26,13 +27,13 @@ export class TmdbSeriesMediaMapper {
   }
 
   videos(value: unknown): SeriesVideos {
-    const source = seriesRecord(value);
+    const source = tmdbRecord(value);
     const rows: unknown[] = Array.isArray(source?.results)
       ? source.results
       : [];
     let valid = Array.isArray(source?.results) && source.success !== false;
     const videos = rows.flatMap((value) => {
-      const row = seriesRecord(value);
+      const row = tmdbRecord(value);
       const key = seriesText(row?.key);
       const name = seriesText(row?.name);
       const site = seriesText(row?.site);
@@ -80,7 +81,7 @@ export class TmdbSeriesMediaMapper {
     let valid = Array.isArray(value);
     const rows: unknown[] = Array.isArray(value) ? value : [];
     const images = rows.flatMap((value) => {
-      const row = seriesRecord(value);
+      const row = tmdbRecord(value);
       const path = seriesText(row?.file_path);
 
       if (!row || !path?.startsWith('/')) {

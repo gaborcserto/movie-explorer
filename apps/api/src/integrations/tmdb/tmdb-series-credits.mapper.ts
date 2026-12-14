@@ -6,9 +6,9 @@ import type {
   SeriesJob,
 } from '@movie-explorer/contracts';
 
+import { tmdbRecord } from './tmdb-record';
 import { TmdbImageMapper } from './tmdb-image.mapper';
 import {
-  seriesRecord,
   seriesText,
   seriesCount,
   seriesPositiveId,
@@ -22,7 +22,7 @@ export class TmdbSeriesCreditsMapper {
   }
 
   map(value: unknown): SeriesCredits {
-    const source = seriesRecord(value);
+    const source = tmdbRecord(value);
     const cast = this.people(
       source?.success === false ? undefined : source?.cast,
       'cast',
@@ -51,13 +51,13 @@ export class TmdbSeriesCreditsMapper {
     if (kind === 'cast') {
       rows.sort(
         (a, b) =>
-          (seriesCount(seriesRecord(a)?.order) ?? Number.MAX_SAFE_INTEGER) -
-          (seriesCount(seriesRecord(b)?.order) ?? Number.MAX_SAFE_INTEGER),
+          (seriesCount(tmdbRecord(a)?.order) ?? Number.MAX_SAFE_INTEGER) -
+          (seriesCount(tmdbRecord(b)?.order) ?? Number.MAX_SAFE_INTEGER),
       );
     }
 
     for (const item of rows) {
-      const row = seriesRecord(item);
+      const row = tmdbRecord(item);
       const id = seriesPositiveId(row?.id);
       const name = seriesText(row?.name);
 
@@ -89,7 +89,7 @@ export class TmdbSeriesCreditsMapper {
       const jobs: SeriesJob[] = [];
 
       for (const value of roles) {
-        const role = seriesRecord(value);
+        const role = tmdbRecord(value);
 
         if (!role) {
           valid = false;

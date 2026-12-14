@@ -67,3 +67,15 @@ export function searchResponse(value: unknown): value is SearchResponse {
     Number(value.totalPages) <= 500
   );
 }
+
+/** Accepts one requested page, optionally limited to a single media type. */
+export function searchPageOf(
+  page: number,
+  mediaType?: SearchResult['mediaType']
+) {
+  return (body: unknown): body is SearchResponse =>
+    searchResponse(body) &&
+    body.page === page &&
+    (mediaType === undefined ||
+      body.results.every((item) => item.mediaType === mediaType));
+}

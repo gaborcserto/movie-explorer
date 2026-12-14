@@ -1,16 +1,9 @@
+import { tmdbRecord } from './tmdb-record';
 import type {
   TmdbSeriesDetails,
   TmdbSeason,
   TmdbEpisode,
 } from './tmdb-series.types';
-
-export function seriesRecord(
-  value: unknown,
-): Record<string, unknown> | undefined {
-  return value !== null && typeof value === 'object' && !Array.isArray(value)
-    ? (value as Record<string, unknown>)
-    : undefined;
-}
 
 export function validateTmdbEpisode(
   body: unknown,
@@ -18,7 +11,7 @@ export function validateTmdbEpisode(
   season: number,
   episode?: number,
 ): asserts body is TmdbEpisode {
-  const row = seriesRecord(body);
+  const row = tmdbRecord(body);
 
   if (
     !row ||
@@ -39,7 +32,7 @@ export function validateTmdbSeason(
   seriesId: number,
   season: number,
 ): asserts body is TmdbSeason {
-  const row = seriesRecord(body);
+  const row = tmdbRecord(body);
 
   if (
     !row ||
@@ -106,7 +99,7 @@ export function validateTmdbSeriesDetails(
   body: unknown,
   requestedId: number,
 ): asserts body is TmdbSeriesDetails {
-  const record = seriesRecord(body);
+  const record = tmdbRecord(body);
 
   if (
     !record ||
@@ -121,7 +114,7 @@ export function validateTmdbSeriesDetails(
 
   if (Array.isArray(record.seasons)) {
     for (const value of record.seasons) {
-      const season = seriesRecord(value);
+      const season = tmdbRecord(value);
       const number = seriesCount(season?.season_number);
       const id = seriesPositiveId(season?.id);
 

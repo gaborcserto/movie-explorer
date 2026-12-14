@@ -12,7 +12,7 @@ import {
   selectLibraryCollection,
   useLibraryStore,
 } from '../../features/library/libraryStore';
-import type { LibraryCollection } from '../../features/library/libraryStore';
+import type { LibraryCollection } from '../../features/library/libraryItems';
 import './libraryPage.scss';
 
 const collections: { id: LibraryCollection; label: string }[] = [

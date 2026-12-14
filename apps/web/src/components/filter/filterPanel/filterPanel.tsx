@@ -1,8 +1,7 @@
 import { useTranslation } from 'react-i18next';
-import { useEffect, useId, useRef, useState } from 'react';
+import { useId, useState } from 'react';
 import { FaSortAmountDown, FaSortAmountUp } from 'react-icons/fa';
 import {
-  FaCalendarDays,
   FaStar,
   FaArrowDownWideShort,
   FaArrowRotateLeft,
@@ -17,6 +16,7 @@ import { sortParams } from '../../../util/apiUtils';
 import { readFilters, validYear, seriesGenres } from '../filterState';
 import type { FilterValues } from '../filterState';
 import Drawer from '../../drawer';
+import YearFilter from './yearFilter';
 
 function getSortOptionLabel(option: string) {
   if (option !== 'Release Date') {
@@ -44,23 +44,8 @@ export default function FilterPanel({
   useTranslation();
 
   const [draft, setDraft] = useState(committed);
-  const yearId = useId();
-  const yearListId = useId();
   const ratingId = useId();
   const formId = useId();
-  const yearInput = useRef<HTMLInputElement>(null);
-  const yearTrigger = useRef<HTMLButtonElement>(null);
-  const yearPicker = useRef<HTMLDivElement>(null);
-  const yearList = useRef<HTMLDivElement>(null);
-  const [yearPickerOpen, setYearPickerOpen] = useState(false);
-  const [yearPickerReady, setYearPickerReady] = useState(false);
-  const [yearPickerPlacement, setYearPickerPlacement] = useState<
-    'bottom' | 'top'
-  >('bottom');
-  const [yearPickerMaxHeight, setYearPickerMaxHeight] = useState<number>();
-  const [earlierYearPage, setEarlierYearPage] = useState(0);
-
-  const currentYear = new Date().getFullYear();
 
   const update = (values: Partial<FilterValues>) =>
     setDraft((current) => ({ ...current, ...values }));
@@ -100,106 +85,7 @@ export default function FilterPanel({
       ratingNumber * 2 === Math.round(ratingNumber * 2));
   const invalidRating = Boolean(draft.rating && !validRating);
 
-  const years = Array.from({ length: 12 }, (_, index) =>
-    String(currentYear - earlierYearPage * 12 - index)
-  ).filter((year) => Number(year) >= 1874);
   const invalidFilters = invalidYear || invalidRating;
-
-  useEffect(() => {
-    if (!yearPickerOpen) {
-      return undefined;
-    }
-
-    const updatePlacement = () => {
-      const trigger = yearTrigger.current;
-      const list = yearList.current;
-      const picker = yearPicker.current;
-
-      if (!trigger || !list || !picker) {
-        return;
-      }
-
-      const bounds = trigger.getBoundingClientRect();
-      const contentBounds = picker
-        .closest<HTMLElement>('.drawer__content')
-        ?.getBoundingClientRect();
-      const preferredHeight = Math.min(window.innerHeight * 0.4, 320);
-      const dropdownHeight = Math.min(list.scrollHeight, preferredHeight);
-      const drawerSpaceAbove = contentBounds?.height
-        ? bounds.top - contentBounds.top - 8
-        : Number.POSITIVE_INFINITY;
-      const drawerSpaceBelow = contentBounds?.height
-        ? contentBounds.bottom - bounds.bottom - 8
-        : Number.POSITIVE_INFINITY;
-      const spaceAbove = Math.max(
-        0,
-        Math.min(bounds.top - 8, drawerSpaceAbove)
-      );
-      const spaceBelow = Math.max(
-        0,
-        Math.min(window.innerHeight - bounds.bottom - 8, drawerSpaceBelow)
-      );
-      const placement =
-        spaceBelow < dropdownHeight && spaceAbove >= dropdownHeight
-          ? 'top'
-          : 'bottom';
-      const availableSpace = placement === 'top' ? spaceAbove : spaceBelow;
-
-      setYearPickerPlacement(placement);
-      setYearPickerMaxHeight(
-        Math.max(0, Math.min(preferredHeight, availableSpace))
-      );
-      setYearPickerReady(true);
-    };
-
-    const closeOnOutsidePointer = (event: globalThis.PointerEvent) => {
-      if (
-        event.target instanceof Node &&
-        !yearPicker.current?.contains(event.target)
-      ) {
-        setYearPickerOpen(false);
-      }
-    };
-
-    const closeOnOutsideFocus = (event: FocusEvent) => {
-      if (
-        event.target instanceof Node &&
-        !yearPicker.current?.contains(event.target)
-      ) {
-        setYearPickerOpen(false);
-      }
-    };
-
-    const closeOnKeyboard = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') {
-        event.preventDefault();
-        event.stopPropagation();
-        setYearPickerOpen(false);
-        yearTrigger.current?.focus();
-      }
-    };
-
-    yearPicker.current?.scrollIntoView?.({ block: 'nearest' });
-    updatePlacement();
-    document.addEventListener('pointerdown', closeOnOutsidePointer);
-    document.addEventListener('focusin', closeOnOutsideFocus);
-    document.addEventListener('keydown', closeOnKeyboard);
-    document.addEventListener('scroll', updatePlacement, true);
-    window.addEventListener('resize', updatePlacement);
-
-    return () => {
-      document.removeEventListener('pointerdown', closeOnOutsidePointer);
-      document.removeEventListener('focusin', closeOnOutsideFocus);
-      document.removeEventListener('keydown', closeOnKeyboard);
-      document.removeEventListener('scroll', updatePlacement, true);
-      window.removeEventListener('resize', updatePlacement);
-    };
-  }, [yearPickerOpen]);
-
-  const toggleYearPicker = () => {
-    setYearPickerReady(false);
-    setYearPickerOpen((open) => !open);
-  };
 
   const footer = (
     <div className="filter-panel__footer">
@@ -293,117 +179,12 @@ export default function FilterPanel({
               </div>
             </section>
           )}
-          <section className="filter-section">
-            <h3>
-              <FaCalendarDays aria-hidden="true" />
-              {series ? i18n.t('ui.date') : i18n.t('ui.release_year')}
-            </h3>
-            {series && <label htmlFor={yearId}>{i18n.t('ui.year')}</label>}
-            <div
-              ref={yearPicker}
-              className={`filter-year-picker${series ? '' : ' filter-year-picker--compact'}`}
-            >
-              <input
-                ref={yearInput}
-                id={yearId}
-                type="text"
-                inputMode="numeric"
-                maxLength={4}
-                aria-label={
-                  series ? i18n.t('ui.year') : i18n.t('ui.release_year')
-                }
-                placeholder={i18n.t('ui.any_year')}
-                value={draft.year}
-                aria-invalid={invalidYear}
-                aria-describedby={
-                  invalidYear || series ? `${yearId}-help` : undefined
-                }
-                onChange={(event) =>
-                  update({
-                    year: event.target.value.replace(/\D/g, '').slice(0, 4),
-                  })
-                }
-                onKeyDown={(event) => {
-                  if (event.key !== 'ArrowUp' && event.key !== 'ArrowDown') {
-                    return;
-                  }
-
-                  event.preventDefault();
-
-                  const current = validYear(draft.year)
-                    ? Number(draft.year)
-                    : currentYear;
-                  update({
-                    year: String(
-                      Math.min(
-                        9999,
-                        Math.max(
-                          1874,
-                          current + (event.key === 'ArrowUp' ? 1 : -1)
-                        )
-                      )
-                    ),
-                  });
-                }}
-              />
-              <button
-                ref={yearTrigger}
-                type="button"
-                className="filter-year-picker__trigger"
-                aria-label={i18n.t('ui.choose_a_year')}
-                aria-expanded={yearPickerOpen}
-                aria-controls={yearListId}
-                onClick={toggleYearPicker}
-              >
-                <FaCalendarDays aria-hidden="true" />
-              </button>
-              <div
-                ref={yearList}
-                id={yearListId}
-                className="filter-year-picker__list"
-                role="group"
-                aria-label={i18n.t('ui.choose_a_year')}
-                aria-hidden={!yearPickerOpen}
-                inert={!yearPickerOpen}
-                data-open={yearPickerOpen && yearPickerReady}
-                data-placement={yearPickerPlacement}
-                style={{ maxHeight: yearPickerMaxHeight }}
-              >
-                <div className="filter-year-picker__years">
-                  {years.map((year) => (
-                    <button
-                      type="button"
-                      key={year}
-                      aria-pressed={draft.year === year}
-                      onClick={() => {
-                        update({ year });
-                        setYearPickerOpen(false);
-                        yearInput.current?.focus();
-                      }}
-                    >
-                      {year}
-                    </button>
-                  ))}
-                </div>
-                {Number(years[years.length - 1]) > 1874 && (
-                  <button
-                    type="button"
-                    className="filter-year-picker__earlier"
-                    onClick={() => setEarlierYearPage((page) => page + 1)}
-                  >
-                    {i18n.t('ui.earlier_years')}
-                  </button>
-                )}
-              </div>
-            </div>
-            {(invalidYear || series) && (
-              <p id={`${yearId}-help`}>
-                {invalidYear
-                  ? i18n.t('ui.enter_a_year_from_1874_to_9999')
-                  : i18n.t('ui.leave_empty_for_any_year')}
-              </p>
-            )}
-          </section>
+          <YearFilter
+            series={series}
+            year={draft.year}
+            invalid={invalidYear}
+            onChange={(year) => update({ year })}
+          />
           {(!series || !isSearch) && (
             <section className="filter-section">
               <div className="filter-rating__heading">

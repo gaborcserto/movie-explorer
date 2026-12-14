@@ -9,7 +9,7 @@ import { i18n } from '../../i18n';
 import MovieImage from '../utility/customImage';
 import { getPosterDisplaySrcSet } from '../../util/imageSizing';
 import PersonalLibraryActions from '../../features/library/personalLibraryActions';
-import type { LibraryMediaType } from '../../features/library/libraryStore';
+import type { LibraryMediaType } from '../../features/library/libraryItems';
 import './card.scss';
 
 export function CardRating({

@@ -9,7 +9,7 @@ import {
   LIBRARY_STORAGE_KEY,
   useLibraryStore,
 } from '../../../features/library/libraryStore';
-import type { LibraryItem } from '../../../features/library/libraryStore';
+import type { LibraryItem } from '../../../features/library/libraryItems';
 import type { RecommendationSource } from '../../../components/recommendationRow';
 
 const tabs = [

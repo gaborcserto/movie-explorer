@@ -2,17 +2,12 @@ import { GatewayTimeoutException, NotFoundException } from '@nestjs/common';
 import type { MovieCollectionResponse } from '@movie-explorer/contracts';
 
 import { localizationKey } from '../../localization';
+import { tmdbRecord } from './tmdb-record';
 import { mapSearch, searchRecord, searchText } from './tmdb-search.mapper';
 import { TmdbTransport } from './tmdb.transport';
 
-function record(value: unknown): Record<string, unknown> | undefined {
-  return value !== null && typeof value === 'object' && !Array.isArray(value)
-    ? (value as Record<string, unknown>)
-    : undefined;
-}
-
 function collectionId(value: unknown): number | undefined {
-  const id = record(value)?.id;
+  const id = tmdbRecord(value)?.id;
 
   return typeof id === 'number' && Number.isSafeInteger(id) && id > 0
     ? id
@@ -77,7 +72,9 @@ export class TmdbCollections {
     }
 
     const reference =
-      id === undefined ? null : { id, name: searchText(record(value)?.name) };
+      id === undefined
+        ? null
+        : { id, name: searchText(tmdbRecord(value)?.name) };
     cacheValue(
       this.references,
       localizationKey(movieId),
@@ -185,7 +182,7 @@ export class TmdbCollections {
       allowNotFound: true,
       timeoutMs: this.remaining(deadline),
       validateBody: (value) => {
-        const details = record(value);
+        const details = tmdbRecord(value);
 
         if (!details || details.id !== movieId) {
           throw new Error('Invalid movie identity');
@@ -203,7 +200,7 @@ export class TmdbCollections {
       throw new NotFoundException('Movie not found');
     }
 
-    this.remember(movieId, record(movie)?.belongs_to_collection ?? null);
+    this.remember(movieId, tmdbRecord(movie)?.belongs_to_collection ?? null);
   }
 
   private async lookupCollection(id: number, deadline: number) {
@@ -212,7 +209,7 @@ export class TmdbCollections {
       operation: 'movie-collection',
       timeoutMs: this.remaining(deadline),
       validateBody: (value) => {
-        const collection = record(value);
+        const collection = tmdbRecord(value);
 
         if (
           !collection ||
@@ -247,7 +244,7 @@ export function mapMovieCollection(
   imageBaseUrl: string,
   fallbackName?: string,
 ): MovieCollectionResponse {
-  const collection = record(value);
+  const collection = tmdbRecord(value);
 
   if (!collection || collection.id !== id || !Array.isArray(collection.parts)) {
     throw new Error('Invalid collection');
@@ -257,7 +254,7 @@ export function mapMovieCollection(
   let partial = false;
 
   for (const part of collection.parts) {
-    if (record(part)?.adult === true) {
+    if (tmdbRecord(part)?.adult === true) {
       continue;
     }
 

@@ -3,9 +3,9 @@ import type {
   PersonActingRole,
 } from '@movie-explorer/contracts';
 
+import { tmdbRecord } from './tmdb-record';
 import { TmdbImageMapper } from './tmdb-image.mapper';
 import {
-  seriesRecord,
   seriesPositiveId,
   seriesText,
   seriesDate,
@@ -28,7 +28,7 @@ export class TmdbPersonFilmographyMapper {
     const titles = new Map<number, PersonSeriesCredit>();
 
     const add = (value: unknown, acting: boolean) => {
-      const row = seriesRecord(value);
+      const row = tmdbRecord(value);
       const id = seriesPositiveId(row?.id);
       const title = seriesText(row?.name);
 

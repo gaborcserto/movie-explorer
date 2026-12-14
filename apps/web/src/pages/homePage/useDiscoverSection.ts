@@ -7,21 +7,19 @@ import type {
 } from '@movie-explorer/contracts';
 
 import usePreferencesStore from '../../features/preferences/preferencesStore';
+import { getStreamingProviders } from '../../util/apiUtils';
 import {
-  getDiscoverySection,
-  getStreamingProviderSection,
-  getStreamingProviders,
-} from '../../util/apiUtils';
-
-const RESULTS_PER_BATCH = 5;
-const MAX_INITIAL_PAGES = 3;
-const MAX_PAGES_PER_LOAD_MORE = 3;
-const MAX_DISCOVERY_PAGES = 20;
-
-export interface StreamingProviderSelection {
-  id: number;
-  region: string;
-}
+  feedKey,
+  fetchFeedResults,
+  fetchInitialFeedResults,
+  MAX_DISCOVERY_PAGES,
+  MAX_PAGES_PER_LOAD_MORE,
+  RESULTS_PER_BATCH,
+} from './discoverFeed';
+import type {
+  DiscoveryMediaType,
+  StreamingProviderSelection,
+} from './discoverFeed';
 
 type ProviderCatalogState =
   | { status: 'loading' }
@@ -43,59 +41,6 @@ export type SectionState =
 
 type SuccessfulSectionState = Extract<SectionState, { status: 'success' }>;
 
-type DiscoveryMediaType = 'movie' | 'tv';
-
-function isEligibleDiscoveryResult(
-  result: SearchResult,
-  mediaType?: DiscoveryMediaType
-) {
-  if (
-    (result.mediaType !== 'movie' && result.mediaType !== 'tv') ||
-    (mediaType && result.mediaType !== mediaType) ||
-    !Number.isSafeInteger(result.id) ||
-    result.id < 1
-  ) {
-    return false;
-  }
-
-  const { title, posterUrl } = result;
-
-  // Dates and ratings remain optional for valid upcoming or unrated titles.
-  return (
-    title.trim().length > 0 &&
-    typeof posterUrl === 'string' &&
-    posterUrl.trim().length > 0
-  );
-}
-
-function eligibleResults(
-  results: SearchResult[],
-  mediaType?: DiscoveryMediaType
-) {
-  return results.filter((result) =>
-    isEligibleDiscoveryResult(result, mediaType)
-  );
-}
-
-function appendUniqueResults(
-  current: SearchResult[],
-  incoming: SearchResult[]
-) {
-  const resultsById = new Map(
-    current.map((result) => [`${result.mediaType}:${result.id}`, result])
-  );
-
-  incoming.forEach((result) => {
-    const key = `${result.mediaType}:${result.id}`;
-
-    if (!resultsById.has(key)) {
-      resultsById.set(key, result);
-    }
-  });
-
-  return [...resultsById.values()];
-}
-
 function firstPageState(
   response: SearchResponse,
   results: SearchResult[]
@@ -111,94 +56,6 @@ function firstPageState(
   };
 }
 
-function feedKey(
-  section: DiscoverySection | null,
-  provider?: StreamingProviderSelection,
-  mediaType?: DiscoveryMediaType
-) {
-  if (provider) {
-    return `streaming:${provider.region}:${provider.id}:${mediaType ?? 'all'}`;
-  }
-
-  if (section && mediaType) {
-    return `${section}:${mediaType}`;
-  }
-
-  return section;
-}
-
-function fetchFeedPage(
-  section: DiscoverySection | null,
-  provider: StreamingProviderSelection | undefined,
-  page: number,
-  signal: AbortSignal
-) {
-  if (provider) {
-    return getStreamingProviderSection(
-      provider.id,
-      provider.region,
-      page,
-      signal
-    );
-  }
-
-  if (section) {
-    return getDiscoverySection(section, signal, page);
-  }
-
-  return Promise.reject(new Error('A discovery feed is required'));
-}
-
-async function fetchAdditionalPages(
-  section: DiscoverySection | null,
-  provider: StreamingProviderSelection | undefined,
-  mediaType: DiscoveryMediaType | undefined,
-  signal: AbortSignal,
-  nextPage: number,
-  totalPages: number,
-  pageLimit: number,
-  resultsNeeded: number,
-  loadedPages = 0,
-  results: SearchResult[] = []
-): Promise<{ response?: SearchResponse; results: SearchResult[] }> {
-  if (
-    nextPage > totalPages ||
-    loadedPages >= pageLimit ||
-    results.length >= resultsNeeded
-  ) {
-    return { results };
-  }
-
-  const response = await fetchFeedPage(section, provider, nextPage, signal);
-
-  const nextResults = appendUniqueResults(
-    results,
-    eligibleResults(response.results, mediaType)
-  );
-
-  if (nextResults.length >= resultsNeeded) {
-    return { response, results: nextResults };
-  }
-
-  const followingPages = await fetchAdditionalPages(
-    section,
-    provider,
-    mediaType,
-    signal,
-    response.page + 1,
-    totalPages,
-    pageLimit,
-    resultsNeeded,
-    loadedPages + 1,
-    nextResults
-  );
-
-  return {
-    response: followingPages.response ?? response,
-    results: followingPages.results,
-  };
-}
-
 export function useDiscoverSection(
   section: DiscoverySection | null,
   provider?: StreamingProviderSelection,
@@ -206,7 +63,7 @@ export function useDiscoverSection(
 ) {
   const guestPreferences = usePreferencesStore((state) => state.preferences);
 
-  const feed = feedKey(section, provider, mediaType);
+  const feed = feedKey({ section, provider, mediaType });
   const key = feed
     ? `${guestPreferences.language}:${guestPreferences.region}:${feed}`
     : null;
@@ -232,41 +89,10 @@ export function useDiscoverSection(
       } else {
         setState({ status: 'loading' });
 
-        const loadInitialResults = async () => {
-          const response = await fetchFeedPage(
-            section,
-            provider,
-            1,
-            controller.signal
-          );
-
-          const totalPages = Math.min(response.totalPages, MAX_DISCOVERY_PAGES);
-          const initialResults = eligibleResults(response.results, mediaType);
-
-          if (initialResults.length >= RESULTS_PER_BATCH) {
-            return { response, results: initialResults };
-          }
-
-          const additionalPages = await fetchAdditionalPages(
-            section,
-            provider,
-            mediaType,
-            controller.signal,
-            response.page + 1,
-            totalPages,
-            MAX_INITIAL_PAGES - 1,
-            RESULTS_PER_BATCH,
-            0,
-            initialResults
-          );
-
-          return {
-            response: additionalPages.response ?? response,
-            results: additionalPages.results,
-          };
-        };
-
-        loadInitialResults()
+        fetchInitialFeedResults(
+          { section, provider, mediaType },
+          controller.signal
+        )
           .then(({ response, results }) => {
             if (controller.signal.aborted) {
               return;
@@ -322,20 +148,16 @@ export function useDiscoverSection(
     setState({ ...state, loadingMore: true, loadMoreError: false });
 
     try {
-      const { results: existingResults } = state;
-      const neededCount = state.visibleCount + RESULTS_PER_BATCH;
-
-      const { response, results } = await fetchAdditionalPages(
-        section,
-        provider,
-        mediaType,
+      const { response, results } = await fetchFeedResults(
+        { section, provider, mediaType },
         controller.signal,
-        state.page + 1,
-        state.totalPages,
-        MAX_PAGES_PER_LOAD_MORE,
-        neededCount,
-        0,
-        existingResults
+        {
+          nextPage: state.page + 1,
+          totalPages: state.totalPages,
+          pageLimit: MAX_PAGES_PER_LOAD_MORE,
+          resultsNeeded: state.visibleCount + RESULTS_PER_BATCH,
+          results: state.results,
+        }
       );
 
       if (controller.signal.aborted) {

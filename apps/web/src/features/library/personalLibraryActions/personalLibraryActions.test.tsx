@@ -2,7 +2,8 @@ import { fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 
 import PersonalLibraryActions from './personalLibraryActions';
-import { mediaKey, useLibraryStore } from '../libraryStore';
+import { mediaKey } from '../libraryItems';
+import { useLibraryStore } from '../libraryStore';
 
 beforeEach(() => {
   useLibraryStore.setState({ items: {} });

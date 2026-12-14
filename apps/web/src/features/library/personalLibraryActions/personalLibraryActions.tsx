@@ -12,16 +12,13 @@ import type { IconType } from 'react-icons';
 import { useStore } from 'zustand';
 
 import { i18n } from '../../../i18n';
-import {
-  mediaKey,
-  selectLibraryMembership,
-  useLibraryStore,
-} from '../libraryStore';
+import { mediaKey } from '../libraryItems';
 import type {
   LibraryCollection,
   LibraryMedia,
   LibraryMediaType,
-} from '../libraryStore';
+} from '../libraryItems';
+import { selectLibraryMembership, useLibraryStore } from '../libraryStore';
 import './personalLibraryActions.scss';
 
 interface ActionDefinition {

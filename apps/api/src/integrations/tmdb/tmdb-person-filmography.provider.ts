@@ -12,6 +12,7 @@ import type {
 } from '@movie-explorer/contracts';
 
 import type { PersonFilmographyProvider } from '../../persons/person-filmography-provider';
+import { tmdbRecord } from './tmdb-record';
 import { getTmdbConfig, TmdbConfig } from './tmdb.config';
 import { TmdbTransport } from './tmdb.transport';
 import {
@@ -20,7 +21,6 @@ import {
   isTmdbPersonMovieCredits,
 } from './tmdb-person.mapper';
 import { TmdbPersonFilmographyMapper } from './tmdb-person-filmography.mapper';
-import { seriesRecord } from './tmdb-series.validation';
 
 @Injectable()
 export class TmdbPersonFilmographyProvider implements PersonFilmographyProvider {
@@ -55,7 +55,7 @@ export class TmdbPersonFilmographyProvider implements PersonFilmographyProvider 
       return undefined;
     }
 
-    const source = seriesRecord(body);
+    const source = tmdbRecord(body);
 
     if (!isTmdbPersonProfile(body) || !source) {
       throw new BadGatewayException('Invalid person response');
@@ -101,7 +101,7 @@ export class TmdbPersonFilmographyProvider implements PersonFilmographyProvider 
           operation: `person-${type}-filmography`,
           allowNotFound: true,
           validateBody: (value) => {
-            const row = seriesRecord(value);
+            const row = tmdbRecord(value);
 
             if (!row || row.id !== id || !isTmdbPersonMovieCredits(row)) {
               throw new Error('Invalid person credits');
@@ -174,7 +174,7 @@ export class TmdbPersonFilmographyProvider implements PersonFilmographyProvider 
   private retryAfter(error: unknown): number | undefined {
     const response =
       error instanceof HttpException
-        ? seriesRecord(error.getResponse())
+        ? tmdbRecord(error.getResponse())
         : undefined;
 
     return typeof response?.retryAfter === 'number'

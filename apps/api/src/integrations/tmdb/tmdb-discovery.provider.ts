@@ -46,19 +46,59 @@ function pruneCache<T extends { expiresAt: number }>(
   }
 }
 
+type CacheEntry<T> = { expiresAt: number; value: T };
+
+// Concurrent callers share one in-flight load; failures are never cached.
+async function cachedLoad<T>(
+  cache: Map<string, CacheEntry<T>>,
+  requests: Map<string, Promise<T>>,
+  capacity: number,
+  key: string,
+  load: () => Promise<T>,
+): Promise<T> {
+  pruneCache(cache, capacity);
+  const cached = cache.get(key);
+
+  if (cached && cached.expiresAt > Date.now()) {
+    return cached.value;
+  }
+
+  const pending = requests.get(key);
+
+  if (pending) {
+    return pending;
+  }
+
+  const request = load();
+  requests.set(key, request);
+
+  try {
+    const value = await request;
+    cache.set(key, { value, expiresAt: Date.now() + CACHE_TTL_MS });
+    pruneCache(cache, capacity);
+
+    return value;
+  } finally {
+    requests.delete(key);
+  }
+}
+
+type DiscoveryRoute = {
+  path: string;
+  mediaType: 'all' | 'movie' | 'tv';
+  query?: Record<string, string>;
+};
+
 @Injectable()
 export class TmdbDiscoveryProvider {
   private readonly transport: TmdbTransport;
   private readonly recommendationPools: TmdbRecommendationPools;
   private readonly related: TmdbRelatedTitles;
-  private readonly cache = new Map<
-    string,
-    { expiresAt: number; response: SearchResponse }
-  >();
+  private readonly cache = new Map<string, CacheEntry<SearchResponse>>();
   private readonly requests = new Map<string, Promise<SearchResponse>>();
   private readonly providerCache = new Map<
     string,
-    { expiresAt: number; providers: StreamingProviderInfo[] }
+    CacheEntry<StreamingProviderInfo[]>
   >();
   private readonly providerRequests = new Map<
     string,
@@ -92,38 +132,14 @@ export class TmdbDiscoveryProvider {
     );
   }
 
-  async findStreamingProviders(
-    region: string,
-  ): Promise<StreamingProviderInfo[]> {
-    const providerKey = localizationKey(region);
-    pruneCache(this.providerCache, PROVIDER_CACHE_CAPACITY);
-    const cached = this.providerCache.get(providerKey);
-
-    if (cached && cached.expiresAt > Date.now()) {
-      return cached.providers;
-    }
-
-    const pending = this.providerRequests.get(providerKey);
-
-    if (pending) {
-      return pending;
-    }
-
-    const request = this.loadStreamingProviders(region);
-    this.providerRequests.set(providerKey, request);
-
-    try {
-      const providers = await request;
-      this.providerCache.set(providerKey, {
-        providers,
-        expiresAt: Date.now() + CACHE_TTL_MS,
-      });
-      pruneCache(this.providerCache, PROVIDER_CACHE_CAPACITY);
-
-      return providers;
-    } finally {
-      this.providerRequests.delete(providerKey);
-    }
+  findStreamingProviders(region: string): Promise<StreamingProviderInfo[]> {
+    return cachedLoad(
+      this.providerCache,
+      this.providerRequests,
+      PROVIDER_CACHE_CAPACITY,
+      localizationKey(region),
+      () => this.loadStreamingProviders(region),
+    );
   }
 
   async findStreaming(
@@ -139,82 +155,7 @@ export class TmdbDiscoveryProvider {
 
     const pool = await this.cachedSearch(
       `streaming-ranked:${region}:${providerId}`,
-      async () => {
-        const today = new Date(Date.now() - 86400000)
-          .toISOString()
-          .slice(0, 10);
-        const since = new Date(Date.now() - 365 * 86400000)
-          .toISOString()
-          .slice(0, 10);
-        const query = {
-          watch_region: region,
-          with_watch_providers: String(providerId),
-          with_watch_monetization_types: 'flatrate',
-          sort_by: 'popularity.desc',
-        };
-        const [movies, series, active] = await Promise.all([
-          this.fetchPage(
-            '/discover/movie',
-            'movie',
-            query,
-            'streaming-movies',
-            1,
-          ),
-          this.fetchPage('/discover/tv', 'tv', query, 'streaming-series', 1),
-          this.fetchPage(
-            '/discover/tv',
-            'tv',
-            { ...query, 'air_date.gte': since, 'air_date.lte': today },
-            'streaming-series',
-            1,
-          ),
-        ]);
-        const extras = await Promise.all([
-          ...(movies.totalPages > 1
-            ? [
-                this.fetchPage(
-                  '/discover/movie',
-                  'movie',
-                  query,
-                  'streaming-movies',
-                  2,
-                ),
-              ]
-            : []),
-          ...(series.totalPages > 1
-            ? [
-                this.fetchPage(
-                  '/discover/tv',
-                  'tv',
-                  query,
-                  'streaming-series',
-                  2,
-                ),
-              ]
-            : []),
-        ]);
-        const results = rankStreaming(
-          [
-            ...movies.results,
-            ...series.results,
-            ...extras.flatMap((response) => response.results),
-            ...active.results,
-          ],
-          new Set(
-            active.results
-              .filter((item) => item.mediaType === 'tv')
-              .map((item) => item.id),
-          ),
-          Date.now(),
-        );
-
-        return {
-          results,
-          page: 1,
-          totalPages: results.length ? 1 : 0,
-          totalResults: results.length,
-        };
-      },
+      () => this.loadStreamingPool(providerId, region),
     );
 
     return {
@@ -224,39 +165,80 @@ export class TmdbDiscoveryProvider {
     };
   }
 
-  private async cachedSearch(
+  private cachedSearch(
     key: string,
     load: () => Promise<SearchResponse>,
   ): Promise<SearchResponse> {
-    key = localizationKey(key);
-    pruneCache(this.cache, SEARCH_CACHE_CAPACITY);
-    const cached = this.cache.get(key);
+    return cachedLoad(
+      this.cache,
+      this.requests,
+      SEARCH_CACHE_CAPACITY,
+      localizationKey(key),
+      load,
+    );
+  }
 
-    if (cached && cached.expiresAt > Date.now()) {
-      return cached.response;
-    }
+  private async loadStreamingPool(
+    providerId: number,
+    region: string,
+  ): Promise<SearchResponse> {
+    const today = new Date(Date.now() - 86400000).toISOString().slice(0, 10);
+    const since = new Date(Date.now() - 365 * 86400000)
+      .toISOString()
+      .slice(0, 10);
+    const query = {
+      watch_region: region,
+      with_watch_providers: String(providerId),
+      with_watch_monetization_types: 'flatrate',
+      sort_by: 'popularity.desc',
+    };
+    const movieRoute = {
+      path: '/discover/movie',
+      mediaType: 'movie',
+      query,
+    } as const;
+    const seriesRoute = {
+      path: '/discover/tv',
+      mediaType: 'tv',
+      query,
+    } as const;
+    const [movies, series, active] = await Promise.all([
+      this.fetchPage('streaming-movies', 1, movieRoute),
+      this.fetchPage('streaming-series', 1, seriesRoute),
+      this.fetchPage('streaming-series', 1, {
+        ...seriesRoute,
+        query: { ...query, 'air_date.gte': since, 'air_date.lte': today },
+      }),
+    ]);
+    const extras = await Promise.all([
+      ...(movies.totalPages > 1
+        ? [this.fetchPage('streaming-movies', 2, movieRoute)]
+        : []),
+      ...(series.totalPages > 1
+        ? [this.fetchPage('streaming-series', 2, seriesRoute)]
+        : []),
+    ]);
+    const results = rankStreaming(
+      [
+        ...movies.results,
+        ...series.results,
+        ...extras.flatMap((response) => response.results),
+        ...active.results,
+      ],
+      new Set(
+        active.results
+          .filter((item) => item.mediaType === 'tv')
+          .map((item) => item.id),
+      ),
+      Date.now(),
+    );
 
-    const pending = this.requests.get(key);
-
-    if (pending) {
-      return pending;
-    }
-
-    const request = load();
-    this.requests.set(key, request);
-
-    try {
-      const response = await request;
-      this.cache.set(key, {
-        response,
-        expiresAt: Date.now() + CACHE_TTL_MS,
-      });
-      pruneCache(this.cache, SEARCH_CACHE_CAPACITY);
-
-      return response;
-    } finally {
-      this.requests.delete(key);
-    }
+    return {
+      results,
+      page: 1,
+      totalPages: results.length ? 1 : 0,
+      totalResults: results.length,
+    };
   }
 
   private async loadStreamingProviders(
@@ -304,29 +286,25 @@ export class TmdbDiscoveryProvider {
 
     if (section === 'coming-soon') {
       const [movies, series] = await Promise.all([
-        this.fetchPage(
-          '/discover/movie',
-          'movie',
-          {
+        this.fetchPage(section, page, {
+          path: '/discover/movie',
+          mediaType: 'movie',
+          query: {
             region: contentRegion('HU'),
             'primary_release_date.gte': today,
             'primary_release_date.lte': daysAhead(90),
             sort_by: 'primary_release_date.asc',
           },
-          section,
-          page,
-        ),
-        this.fetchPage(
-          '/discover/tv',
-          'tv',
-          {
+        }),
+        this.fetchPage(section, page, {
+          path: '/discover/tv',
+          mediaType: 'tv',
+          query: {
             'first_air_date.gte': today,
             'first_air_date.lte': daysAhead(90),
             sort_by: 'first_air_date.asc',
           },
-          section,
-          page,
-        ),
+        }),
       ]);
 
       const results = [...movies.results, ...series.results].sort(
@@ -346,14 +324,7 @@ export class TmdbDiscoveryProvider {
       };
     }
 
-    const routes: Record<
-      DiscoverySection,
-      {
-        path: string;
-        mediaType: 'all' | 'movie' | 'tv';
-        query?: Record<string, string>;
-      }
-    > = {
+    const routes: Record<DiscoverySection, DiscoveryRoute> = {
       trending: { path: '/trending/all/week', mediaType: 'all' },
       'new-movies': {
         path: '/discover/movie',
@@ -402,23 +373,14 @@ export class TmdbDiscoveryProvider {
         },
       },
     };
-    const route = routes[section];
 
-    return this.fetchPage(
-      route.path,
-      route.mediaType,
-      route.query,
-      section,
-      page,
-    );
+    return this.fetchPage(section, page, routes[section]);
   }
 
   private async fetchPage(
-    path: string,
-    mediaType: 'all' | 'movie' | 'tv',
-    query: Record<string, string> = {},
     section: DiscoverySection,
     page: number,
+    { path, mediaType, query = {} }: DiscoveryRoute,
   ): Promise<SearchResponse> {
     const body = await this.transport.request({
       path,
