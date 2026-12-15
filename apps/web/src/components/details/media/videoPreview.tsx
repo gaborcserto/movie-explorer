@@ -96,7 +96,7 @@ function VideoPreviewContent({ videos, title }: Omit<Props, 'resetKey'>) {
         {visibleVideoCount < videos.length && (
           <button
             type="button"
-            className="btn btn--outline btn--mobile-full"
+            className="btn btn--outline btn--action btn--mobile-full"
             aria-controls={gridId}
             aria-label={i18n.t('ui.show_more_videos')}
             onClick={() => {

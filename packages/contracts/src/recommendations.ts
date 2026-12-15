@@ -41,7 +41,7 @@ export interface PersonalizedRecommendationRequest {
    * thematic keywords, and rank below same-media Favorites. Omitted means none.
    */
   crossMediaFavoriteIds?: number[];
-  /** At most 1000 distinct Favorites/Watched IDs; seeds are excluded implicitly. */
+  /** At most 1000 distinct Favorites, Watched or Recently Viewed IDs; seeds are excluded implicitly. */
   excludedIds: number[];
 }
 

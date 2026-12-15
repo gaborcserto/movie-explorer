@@ -3,10 +3,32 @@
 .card-carousel {
   --card-carousel-gap: 32px;
 
+  // Trailing edge keeps the arrows right-aligned on every carousel status row.
   &__controls {
     display: flex;
     flex: 0 0 auto;
-    gap: 12px;
+    gap: 8px;
+    margin-left: auto;
+
+    // The visible button is 28px; the transparent hit area keeps a 44px touch target.
+    > .lightbox-control {
+      height: 28px;
+      min-height: 28px;
+      min-width: 28px;
+      position: relative;
+      width: 28px;
+
+      &:before {
+        content: '';
+        inset: -8px;
+        position: absolute;
+      }
+
+      svg {
+        height: 14px;
+        width: 14px;
+      }
+    }
   }
 
   &__viewport {
@@ -53,6 +75,13 @@
     flex: 0 0 calc((100% - 4 * var(--card-carousel-gap)) / 5);
   }
 
+  // Carousel headings use the same divider and spacing as the Recommendations row.
+  // Scoped to carousels because other detail headings have no divider.
+  > .details-section__heading {
+    border-bottom: 1px solid rgb(255 255 255 / 0.16);
+    margin-bottom: 18px;
+  }
+
   // The compensated scrollport extends behind the preceding feedback/controls.
   .details-section__heading,
   .list__summary {
@@ -60,11 +89,14 @@
     z-index: 4;
   }
 
+  // Sits above the viewport, whose negative top margin overlaps this row.
   &__status {
     align-items: center;
     display: flex;
     justify-content: space-between;
     gap: 12px;
+    position: relative;
+    z-index: 4;
   }
 
   @media (width <= 1023.98px) {

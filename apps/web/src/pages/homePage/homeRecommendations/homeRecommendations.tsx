@@ -2,6 +2,7 @@ import { useTranslation } from 'react-i18next';
 import { useEffect, useMemo, useState } from 'react';
 import type { KeyboardEvent } from 'react';
 import { FaCompass } from 'react-icons/fa6';
+import type { SearchResult } from '@movie-explorer/contracts';
 
 import { i18n } from '../../../i18n';
 import RecommendationRow from '../../../components/recommendationRow';
@@ -10,6 +11,7 @@ import {
   useLibraryStore,
 } from '../../../features/library/libraryStore';
 import type { LibraryItem } from '../../../features/library/libraryItems';
+import useRecentlyViewedStore from '../../../features/recentlyViewed/recentlyViewedStore';
 import type { RecommendationSource } from '../../../components/recommendationRow';
 
 const tabs = [
@@ -39,8 +41,10 @@ interface LibrarySnapshot {
 }
 
 // Only the Favorites of the other media type feed this tab; its Watched state does not.
+// Recently Viewed titles are excluded too, so the API ranks replacements before its limit.
 function librarySignature(
   items: Record<string, LibraryItem>,
+  recentlyViewed: SearchResult[],
   mediaType: 'movie' | 'tv'
 ) {
   const titles = Object.values(items).sort((a, b) => a.id - b.id);
@@ -48,14 +52,20 @@ function librarySignature(
   const otherFavorites = titles.filter(
     (item) => item.mediaType !== mediaType && item.collections.favorites
   );
+  const libraryExcluded = ofMedia
+    .filter((item) => item.collections.favorites || item.collections.watched)
+    .map((item) => item.id);
+  const recentIds = recentlyViewed
+    .filter((item) => item.mediaType === mediaType)
+    .map((item) => item.id);
 
   return JSON.stringify({
     favorites: ofMedia
       .filter((item) => item.collections.favorites)
       .map((item) => item.id),
-    excluded: ofMedia
-      .filter((item) => item.collections.favorites || item.collections.watched)
-      .map((item) => item.id),
+    excluded: [...new Set([...libraryExcluded, ...recentIds])].sort(
+      (a, b) => a - b
+    ),
     crossFavorites: otherFavorites.map((item) => item.id),
   });
 }
@@ -114,11 +124,12 @@ export default function HomeRecommendations() {
   const [movieResultSource, setMovieResultSource] = useState<string>();
   const [seriesResultSource, setSeriesResultSource] = useState<string>();
   const groupId = 'recommendations';
+  const recentlyViewed = useRecentlyViewedStore((state) => state.items);
   const movieLibrary = useLibraryStore((state) =>
-    librarySignature(state.items, 'movie')
+    librarySignature(state.items, recentlyViewed, 'movie')
   );
   const seriesLibrary = useLibraryStore((state) =>
-    librarySignature(state.items, 'tv')
+    librarySignature(state.items, recentlyViewed, 'tv')
   );
   const movieSource = useMemo(
     () => recommendationSource(movieLibrary, 'movie'),

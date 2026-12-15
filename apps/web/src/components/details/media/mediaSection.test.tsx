@@ -81,7 +81,6 @@ describe('<MediaSection />', () => {
       const button = within(media).getByRole('button', { name, hidden: true });
 
       expect(button).toHaveTextContent('Show more');
-      expect(button).not.toHaveClass('btn--action');
     });
   });
 

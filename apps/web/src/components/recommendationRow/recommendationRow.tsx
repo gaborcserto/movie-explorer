@@ -10,6 +10,7 @@ import { CardSkeletons } from '../skeleton';
 import presentApiError from '../../util/errorPresentation';
 import useRecommendationResource from './useRecommendationResource';
 import type { RecommendationSource } from './useRecommendationResource';
+import visibleRecommendationTitles from './recommendationTitles';
 import {
   CardCarouselControls,
   CardCarouselViewport,
@@ -24,7 +25,6 @@ interface Props {
   source: RecommendationSource;
   home?: boolean;
   allowMissingPosters?: boolean;
-  excludedMovieIds?: number[];
   onCollectionLoaded?: (data: MovieCollectionResponse) => void;
   onHomeSourceChange?: (source: string | undefined) => void;
 }
@@ -34,7 +34,6 @@ function RecommendationRowContent({
   source,
   home,
   allowMissingPosters,
-  excludedMovieIds,
   onCollectionLoaded,
   onHomeSourceChange,
 }: Props) {
@@ -47,24 +46,11 @@ function RecommendationRowContent({
 
   const isCollection = source.kind === 'collection';
   const collection = data && 'collection' in data ? data.collection : undefined;
-  const seen = new Set<string>();
-  const results =
-    data?.results.filter((item) => {
-      const key = `${item.mediaType}:${item.id}`;
-
-      if (
-        (!isCollection && !allowMissingPosters && !item.posterUrl?.trim()) ||
-        item.id === source.id ||
-        (item.mediaType === 'movie' && excludedMovieIds?.includes(item.id)) ||
-        seen.has(key) ||
-        source.preferences?.excludedIds.includes(item.id)
-      ) {
-        return false;
-      }
-      seen.add(key);
-
-      return true;
-    }) ?? [];
+  const results = visibleRecommendationTitles(
+    data?.results ?? [],
+    source,
+    Boolean(allowMissingPosters)
+  );
   const showMediaType = hasMixedMovieAndSeries(results);
   const { viewportRef, overflowing, edges, measure, scroll } =
     useCardCarousel();
@@ -118,14 +104,13 @@ function RecommendationRowContent({
       ) : (
         <div className="details-section__heading">
           <h2 id={headingId}>{title}</h2>
-          {controls}
         </div>
       )}
       <div aria-live="polite" className="list__summary">
         {isCollection && collection?.name && (
           <p className="discover-row__message">{collection.name}</p>
         )}
-        <div className={home ? 'card-carousel__status' : undefined}>
+        <div className="card-carousel__status">
           <p className="list__loaded visually-hidden" role="status">
             {pending && !data
               ? i18n.t('messages.loadingTitleEllipsis', {
@@ -136,7 +121,7 @@ function RecommendationRowContent({
                   kind: i18n.t('nouns.titles', { count: results.length }),
                 }) + (pending ? i18n.t('messages.retrying') : '')}
           </p>
-          {home && controls}
+          {controls}
         </div>
         {partial && (
           <p className="discover-row__message">

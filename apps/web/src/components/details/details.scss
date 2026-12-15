@@ -59,13 +59,6 @@
       opacity: 1;
       visibility: visible;
     }
-
-    // Hover reveals the tooltip, so restoring color here adds no new affordance.
-    @media (hover: hover) {
-      &:hover .provider-logo {
-        filter: none;
-      }
-    }
   }
 
   &__tooltip {

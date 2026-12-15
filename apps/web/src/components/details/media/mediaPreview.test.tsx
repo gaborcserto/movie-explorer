@@ -67,11 +67,6 @@ test.each([0, 2, 6, 8, 10, 25])(
       screen.queryByRole('button', { name: /Show more photos/ }) !== null
     ).toBe(count > 10);
 
-    if (count > 10) {
-      expect(
-        screen.getByRole('button', { name: /Show more photos/ })
-      ).not.toHaveClass('btn--action');
-    }
     if (count) {
       expect(screen.getByText(`${count} photos available`)).toBeVisible();
     }
@@ -94,7 +89,6 @@ test('person photos reveal ten at a time and preserve order', async () => {
     name: 'Show more photos for Person',
   });
 
-  expect(more).not.toHaveClass('btn--action');
   expect(more).toHaveTextContent('Show more');
 
   more.focus();
@@ -160,7 +154,7 @@ test('lightbox navigates the complete backdrop collection without revealing grid
   ).toHaveLength(6);
   expect(
     screen.getByRole('button', { name: 'Show more backdrops for Movie' })
-  ).not.toHaveClass('btn--action');
+  ).toBeVisible();
 });
 
 test('deduplicates photos and preserves missing and failed thumbnail fallbacks', () => {
@@ -339,11 +333,6 @@ test.each([0, 2, 4, 5, 8])(
       screen.queryByRole('button', { name: /Show more videos/ }) !== null
     ).toBe(count > 4);
 
-    if (count > 4) {
-      expect(
-        screen.getByRole('button', { name: 'Show more videos' })
-      ).not.toHaveClass('btn--action');
-    }
     if (count) {
       expect(screen.getByText(`${count} videos available`)).toBeVisible();
     }
@@ -368,7 +357,6 @@ test('reveals videos in batches, handles a partial final batch, and preserves pl
   await user.click(screen.getByRole('tab', { name: 'Videos & Trailers' }));
   const more = screen.getByRole('button', { name: 'Show more videos' });
 
-  expect(more).not.toHaveClass('btn--action');
   expect(more).toHaveTextContent('Show more');
 
   await user.click(more);

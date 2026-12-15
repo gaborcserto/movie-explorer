@@ -71,7 +71,7 @@ function PhotoPreviewContent({
         {visibleCount < available.length && (
           <button
             type="button"
-            className="btn btn--outline btn--mobile-full"
+            className="btn btn--outline btn--action btn--mobile-full"
             aria-label={i18n.t('messages.morePhotos', {
               category: i18n.t(`mediaKinds.${plural}`),
               title,

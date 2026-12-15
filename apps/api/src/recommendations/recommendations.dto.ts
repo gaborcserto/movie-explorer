@@ -113,7 +113,7 @@ export class PersonalizedRecommendationBody implements PersonalizedRecommendatio
     maxItems: 1000,
     uniqueItems: true,
     description:
-      'Favorites and Watched IDs of the selected media type. Seeds are excluded implicitly. Positive safe integers.',
+      'Favorites, Watched and Recently Viewed IDs of the selected media type. Seeds are excluded implicitly. Positive safe integers.',
   })
   @IsArray()
   @ArrayMaxSize(1000)

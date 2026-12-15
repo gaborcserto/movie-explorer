@@ -319,7 +319,6 @@ export default function DiscoverPage() {
               <button
                 key={value}
                 type="button"
-                className="btn"
                 aria-pressed={streamingMediaType === value}
                 onClick={() => setStreamingMediaType(value)}
               >

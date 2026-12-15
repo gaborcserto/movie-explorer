@@ -20,26 +20,45 @@
   }
 }
 
+// Compact chips: neutral when inactive, the existing action red when selected.
 .streaming-media-control {
   display: flex;
-  gap: 4px;
+  flex-wrap: wrap;
+  gap: 8px;
   margin-block: 12px;
   width: fit-content;
   max-width: 100%;
 
   button {
-    background: rgb(255 255 255 / 0.05);
-    border: 1px solid transparent;
-    border-radius: 4px;
-    color: rgb(255 255 255 / 0.72);
+    background: transparent;
+    border: 1px solid rgb(255 255 255 / 0.22);
+    border-radius: 999px;
+    color: rgb(255 255 255 / 0.78);
     cursor: pointer;
-    min-height: 44px;
-    padding: 6px 12px;
     font: inherit;
+    font-size: 14px;
+    line-height: 1.2;
+    min-height: 44px;
+    padding: 0 18px;
+    text-transform: none;
+    transition:
+      background-color 200ms ease,
+      border-color 200ms ease,
+      color 200ms ease;
+
+    &:hover {
+      border-color: rgb(255 255 255 / 0.5);
+      color: $white;
+    }
 
     &[aria-pressed='true'] {
       background: $red-action;
+      border-color: $red-action;
       color: $white;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      transition: none;
     }
 
     &:focus-visible {

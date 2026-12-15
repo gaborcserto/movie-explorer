@@ -33,15 +33,7 @@
     @media (hover: hover) {
       &:not(:disabled):hover {
         border-color: $red-1;
-
-        .provider-logo {
-          filter: none;
-        }
       }
-    }
-
-    &:focus-visible .provider-logo {
-      filter: none;
     }
 
     &[aria-pressed='true'] {

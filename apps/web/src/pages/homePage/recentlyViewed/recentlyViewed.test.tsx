@@ -197,6 +197,21 @@ describe('card navigation', () => {
     ).toBeEnabled();
   });
 
+  it('places the arrows below the heading divider, like Recommendations', () => {
+    stubOverflow(900);
+    renderRecentlyViewed();
+
+    const heading = screen.getByRole('heading', { name: 'Recently Viewed' });
+    const headingRow = heading.parentElement;
+    const nextButton = screen.getByRole('button', {
+      name: 'Next Recently Viewed',
+    });
+
+    expect(headingRow).not.toContainElement(nextButton);
+    expect(headingRow).not.toContainElement(recentlyViewedRegion());
+    expect(nextButton.closest('.card-carousel__status')).not.toBeNull();
+  });
+
   it('recalculates the arrows when the cards change without changing their count', () => {
     renderRecentlyViewed();
 

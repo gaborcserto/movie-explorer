@@ -312,7 +312,7 @@
 
   &__more {
     display: flex;
-    justify-content: center;
+    justify-content: flex-end;
     padding-top: 36px;
 
     @media (width <= 480px) {

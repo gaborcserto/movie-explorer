@@ -13,6 +13,7 @@ import {
   LIBRARY_STORAGE_KEY,
   useLibraryStore,
 } from '../../../features/library/libraryStore';
+import useRecentlyViewedStore from '../../../features/recentlyViewed/recentlyViewedStore';
 
 vi.mock('../../../util/apiUtils', async (importOriginal) => ({
   ...(await importOriginal<typeof import('../../../util/apiUtils')>()),
@@ -23,6 +24,7 @@ vi.mock('../../../util/apiUtils', async (importOriginal) => ({
 beforeEach(() => {
   vi.clearAllMocks();
   useLibraryStore.setState({ items: {} });
+  useRecentlyViewedStore.setState({ items: [] });
   vi.mocked(getPersonalizedRecommendations).mockImplementation(
     async (preferences) => ({
       mediaType: preferences.mediaType,
@@ -332,6 +334,43 @@ it('personalizes Series independently and both types when both have Favorites', 
   await screen.findByRole('link', { name: 'Personalized movie' });
 
   expect(getPersonalizedRecommendations).toHaveBeenCalledTimes(4);
+});
+
+it('excludes Recently Viewed titles of each media type without crossing Movie and Series IDs', async () => {
+  useRecentlyViewedStore.setState({
+    items: [
+      { mediaType: 'movie', id: 7, title: 'Viewed Movie', posterUrl: '/m.jpg' },
+      { mediaType: 'tv', id: 8, title: 'Viewed Series', posterUrl: '/s.jpg' },
+      {
+        mediaType: 'person',
+        id: 9,
+        name: 'Viewed Person',
+        profileUrl: '/p.jpg',
+      },
+    ],
+  });
+  renderHome();
+
+  expect(
+    await screen.findByRole('link', { name: 'Personalized movie' })
+  ).toBeVisible();
+  expect(vi.mocked(getPersonalizedRecommendations).mock.calls[0][0]).toEqual({
+    mediaType: 'movie',
+    favoriteIds: [],
+    excludedIds: [7],
+  });
+
+  await userEvent.click(
+    recommendationTabs().getByRole('tab', { name: 'Series' })
+  );
+
+  expect(
+    await screen.findByRole('link', { name: 'Personalized tv' })
+  ).toBeVisible();
+  expect(getPersonalizedRecommendations).toHaveBeenLastCalledWith(
+    { mediaType: 'tv', favoriteIds: [], excludedIds: [8] },
+    expect.anything()
+  );
 });
 
 it('sends up to two Series Favorites as cross-media seeds for Movies', async () => {

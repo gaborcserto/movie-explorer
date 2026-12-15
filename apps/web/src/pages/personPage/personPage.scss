@@ -101,8 +101,15 @@
     margin-top: 22px;
   }
 
+  // Trailing-edge Show More buttons inside person sections; phones keep full width.
   section .btn--action {
+    margin-left: auto;
     margin-top: 14px;
+
+    @media (width > 480px) {
+      display: flex;
+      width: fit-content;
+    }
   }
 
   h2 {
