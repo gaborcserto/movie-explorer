@@ -23,6 +23,8 @@ import parseDetailId from '../../util/detailId';
 import { useRatingsResource } from './ratings';
 import { useWatchProvidersResource } from './watchProviders';
 import { useLibraryStore } from '../../features/library/libraryStore';
+import useRecentlyViewedStore from '../../features/recentlyViewed/recentlyViewedStore';
+import { movieHistoryEntry } from '../../features/recentlyViewed/recentlyViewedEntries';
 import { EntityMetadata } from '../routeMetadata';
 
 type DetailsState = 'loading' | 'success' | 'not-found' | 'error';
@@ -52,6 +54,7 @@ function MovieDetailsPage({ movieIdStr }: { movieIdStr: string }) {
     validId
   );
   const updateSnapshot = useLibraryStore((state) => state.updateSnapshot);
+  const recordRecentlyViewed = useRecentlyViewedStore((state) => state.record);
 
   const [requestPreferences, setRequestPreferences] =
     useState(guestPreferences);
@@ -118,6 +121,12 @@ function MovieDetailsPage({ movieIdStr }: { movieIdStr: string }) {
       });
     }
   }, [detailsState, movieData, updateSnapshot, guestPreferences]);
+
+  useEffect(() => {
+    if (detailsState === 'success' && movieData) {
+      recordRecentlyViewed(movieHistoryEntry(movieData));
+    }
+  }, [detailsState, movieData, recordRecentlyViewed]);
 
   const recoverSection = async (section: MovieSection, signal: AbortSignal) => {
     const result = await getMovieSection(movieId, section, signal);

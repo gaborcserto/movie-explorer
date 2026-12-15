@@ -25,6 +25,8 @@ import './personPage.scss';
 import Filmography, { replaceFilmographyGroup } from './filmography';
 import parseDetailId from '../../util/detailId';
 import { EntityMetadata } from '../../components/routeMetadata';
+import useRecentlyViewedStore from '../../features/recentlyViewed/recentlyViewedStore';
+import { personHistoryEntry } from '../../features/recentlyViewed/recentlyViewedEntries';
 
 type PersonState =
   | { status: 'loading' | 'not-found' | 'error' }
@@ -88,6 +90,15 @@ function PersonDetailsPage({ id }: { id: string }) {
       controller.abort();
     };
   }, [personId, validId, attempt, guestPreferences]);
+
+  const recordRecentlyViewed = useRecentlyViewedStore((store) => store.record);
+  const loadedPerson = state.status === 'success' ? state.person : undefined;
+
+  useEffect(() => {
+    if (loadedPerson) {
+      recordRecentlyViewed(personHistoryEntry(loadedPerson));
+    }
+  }, [loadedPerson, recordRecentlyViewed]);
 
   const title = validId
     ? i18n.t('ui.person_not_found')

@@ -29,6 +29,8 @@ import SeriesMetadataList from './seriesMetadataList';
 import ProductionCompanies from './productionCompanies';
 import PersonalLibraryActions from '../../features/library/personalLibraryActions';
 import { useLibraryStore } from '../../features/library/libraryStore';
+import useRecentlyViewedStore from '../../features/recentlyViewed/recentlyViewedStore';
+import { seriesHistoryEntry } from '../../features/recentlyViewed/recentlyViewedEntries';
 import { EntityMetadata } from '../../components/routeMetadata';
 
 function SeriesDetails({ idText }: { idText: string }) {
@@ -54,6 +56,7 @@ function SeriesDetails({ idText }: { idText: string }) {
     series?.genres.map((genre) => genre.trim()).filter(Boolean) ?? [];
   const firstAiredYear = series?.firstAirDate?.match(/^\d{4}/)?.[0];
   const updateSnapshot = useLibraryStore((state) => state.updateSnapshot);
+  const recordRecentlyViewed = useRecentlyViewedStore((state) => state.record);
 
   const recoverImages = useCallback(
     async (signal: AbortSignal) => {
@@ -92,6 +95,12 @@ function SeriesDetails({ idText }: { idText: string }) {
       });
     }
   }, [series, updateSnapshot]);
+
+  useEffect(() => {
+    if (series) {
+      recordRecentlyViewed(seriesHistoryEntry(series));
+    }
+  }, [series, recordRecentlyViewed]);
 
   const providerResource = useWatchProvidersResource(
     'series',

@@ -6,6 +6,7 @@ import Details from '../details';
 import SeriesPage from '../../pages/seriesPage';
 import DiscoverPage from '../../pages/homePage/discover';
 import * as api from '../../util/apiUtils';
+import useRecentlyViewedStore from '../../features/recentlyViewed/recentlyViewedStore';
 
 vi.mock('../../util/apiUtils', async (importOriginal) => ({
   ...(await importOriginal<typeof import('../../util/apiUtils')>()),
@@ -65,6 +66,8 @@ const series: SeriesDetails = {
 
 beforeEach(() => {
   vi.clearAllMocks();
+  // Detail pages record history, which would add a Recently Viewed section to the homepage.
+  useRecentlyViewedStore.setState({ items: [] });
   vi.mocked(api.getMovieCollection).mockResolvedValue({
     collection: null,
     results: [],

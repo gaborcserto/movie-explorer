@@ -1,7 +1,6 @@
 import { useTranslation } from 'react-i18next';
-import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
+import { useEffect, useId } from 'react';
 import type { MovieCollectionResponse } from '@movie-explorer/contracts';
-import { FaChevronLeft, FaChevronRight } from 'react-icons/fa6';
 
 import { i18n } from '../../i18n';
 import SearchResultCard from '../list/searchResultCard';
@@ -9,6 +8,11 @@ import { CardSkeletons } from '../skeleton';
 import presentApiError from '../../util/errorPresentation';
 import useRecommendationResource from './useRecommendationResource';
 import type { RecommendationSource } from './useRecommendationResource';
+import {
+  CardCarouselControls,
+  CardCarouselViewport,
+  useCardCarousel,
+} from '../cardCarousel';
 import '../../pages/homePage/discover.scss';
 import '../list/list.scss';
 import './recommendationRow.scss';
@@ -37,8 +41,7 @@ function RecommendationRowContent({
   const headingId = useId();
   const { containerRef, data, error, pending, retry, delay } =
     useRecommendationResource(source);
-  const viewportRef = useRef<HTMLDivElement>(null);
-  const [edges, setEdges] = useState({ start: true, end: true });
+  const cardsId = `${headingId}-cards`;
 
   const isCollection = source.kind === 'collection';
   const collection = data && 'collection' in data ? data.collection : undefined;
@@ -60,6 +63,8 @@ function RecommendationRowContent({
 
       return true;
     }) ?? [];
+  const { viewportRef, overflowing, edges, measure, scroll } =
+    useCardCarousel();
 
   useEffect(() => {
     if (data && 'collection' in data) {
@@ -70,68 +75,6 @@ function RecommendationRowContent({
   useEffect(() => {
     onHomeSourceChange?.(data && 'source' in data ? data.source : undefined);
   }, [data, onHomeSourceChange]);
-
-  const measure = () => {
-    const viewport = viewportRef.current;
-
-    if (viewport) {
-      const next = {
-        start: viewport.scrollLeft <= 1,
-        end:
-          viewport.scrollLeft + viewport.clientWidth >=
-          viewport.scrollWidth - 1,
-      };
-      setEdges((previous) =>
-        previous.start === next.start && previous.end === next.end
-          ? previous
-          : next
-      );
-    }
-  };
-
-  useLayoutEffect(() => {
-    measure();
-    const viewport = viewportRef.current;
-    const observer =
-      typeof ResizeObserver === 'undefined'
-        ? undefined
-        : new ResizeObserver(measure);
-
-    if (viewport) {
-      observer?.observe(viewport);
-    }
-
-    window.addEventListener('resize', measure);
-
-    return () => {
-      observer?.disconnect();
-      window.removeEventListener('resize', measure);
-    };
-  }, [data, excludedMovieIds]);
-
-  const scroll = (direction: number) => {
-    const viewport = viewportRef.current;
-
-    if (viewport) {
-      const styles = window.getComputedStyle(viewport);
-      const track = viewport.querySelector('.list__items');
-      const gap = track
-        ? parseFloat(window.getComputedStyle(track).columnGap) || 0
-        : 0;
-      const contentWidth =
-        viewport.clientWidth -
-        (parseFloat(styles.paddingLeft) || 0) -
-        (parseFloat(styles.paddingRight) || 0);
-
-      viewport.scrollBy({
-        left: (contentWidth + gap) * direction,
-        behavior: window.matchMedia?.('(prefers-reduced-motion: reduce)')
-          .matches
-          ? 'auto'
-          : 'smooth',
-      });
-    }
-  };
 
   const handleRetry = () => {
     if (pending || delay) {
@@ -148,35 +91,19 @@ function RecommendationRowContent({
     return null;
   }
 
-  const controls = results.length > 0 && (
-    <div className="recommendation-row__controls">
-      <button
-        type="button"
-        className="lightbox-control"
-        aria-label={i18n.t('messages.previousTitle', { title })}
-        aria-controls={`${headingId}-cards`}
-        disabled={edges.start}
-        onClick={() => scroll(-1)}
-      >
-        <FaChevronLeft aria-hidden="true" />
-      </button>
-      <button
-        type="button"
-        className="lightbox-control"
-        aria-label={i18n.t('messages.nextTitle', { title })}
-        aria-controls={`${headingId}-cards`}
-        disabled={edges.end}
-        onClick={() => scroll(1)}
-      >
-        <FaChevronRight aria-hidden="true" />
-      </button>
-    </div>
+  const controls = overflowing && (
+    <CardCarouselControls
+      title={title}
+      viewportId={cardsId}
+      edges={edges}
+      onScroll={scroll}
+    />
   );
 
   return (
     <section
       ref={containerRef}
-      className={`recommendation-row discover-row ${home ? 'recommendation-row--home' : 'details-section'}`}
+      className={`recommendation-row card-carousel discover-row ${home ? 'recommendation-row--home' : 'details-section'}`}
       aria-labelledby={headingId}
       aria-busy={pending}
       tabIndex={-1}
@@ -195,7 +122,7 @@ function RecommendationRowContent({
         {isCollection && collection?.name && (
           <p className="discover-row__message">{collection.name}</p>
         )}
-        <div className={home ? 'recommendation-row__status' : undefined}>
+        <div className={home ? 'card-carousel__status' : undefined}>
           <p className="list__loaded visually-hidden" role="status">
             {pending && !data
               ? i18n.t('messages.loadingTitleEllipsis', {
@@ -243,29 +170,25 @@ function RecommendationRowContent({
         )}
       </div>
       {(results.length > 0 || (pending && !data)) && (
-        <div
-          ref={viewportRef}
-          className="recommendation-row__viewport"
-          id={`${headingId}-cards`}
-          role="region"
-          aria-label={i18n.t('messages.scrollCards', { title })}
+        <CardCarouselViewport
+          id={cardsId}
+          label={i18n.t('messages.scrollCards', { title })}
+          viewportRef={viewportRef}
           onScroll={measure}
         >
-          <div className="list__items">
-            {pending && !data ? (
-              <CardSkeletons count={5} />
-            ) : (
-              results.map((item) => (
-                <div
-                  key={`${item.mediaType}:${item.id}`}
-                  className="discover-row__card"
-                >
-                  <SearchResultCard item={item} headingLevel={home ? 4 : 3} />
-                </div>
-              ))
-            )}
-          </div>
-        </div>
+          {pending && !data ? (
+            <CardSkeletons count={5} />
+          ) : (
+            results.map((item) => (
+              <div
+                key={`${item.mediaType}:${item.id}`}
+                className="discover-row__card"
+              >
+                <SearchResultCard item={item} headingLevel={home ? 4 : 3} />
+              </div>
+            ))
+          )}
+        </CardCarouselViewport>
       )}
     </section>
   );

@@ -501,3 +501,27 @@ it('pages by the card track plus one gap, excluding compensated hover insets', a
     behavior: 'smooth',
   });
 });
+
+it('hides the arrows when the cards fit the viewport', async () => {
+  vi.mocked(getRelatedTitles).mockResolvedValue({
+    availability: 'available',
+    results: [title(2), title(3)],
+  });
+  render(
+    wrap(
+      <RecommendationRow
+        title="Similar Movies"
+        source={{ resource: 'movies', id: 1, kind: 'similar' }}
+      />
+    )
+  );
+
+  await screen.findByRole('region', { name: 'Scroll Similar Movies cards' });
+
+  expect(
+    screen.queryByRole('button', { name: 'Next Similar Movies' })
+  ).not.toBeInTheDocument();
+  expect(
+    screen.queryByRole('button', { name: 'Previous Similar Movies' })
+  ).not.toBeInTheDocument();
+});

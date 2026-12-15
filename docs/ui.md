@@ -34,6 +34,7 @@ export, and co-located tests.
 | `details`                                                 | Detail page sections: credits, media, metadata, ratings, watch providers, detail recovery           |
 | `lightbox`                                                | Photo and video viewer with zoom and gestures                                                       |
 | `recommendationRow`                                       | Horizontal recommendation rows used on the homepage and detail pages                                |
+| `cardCarousel`                                            | Shared horizontal card carousel (`useCardCarousel`, controls, viewport) used by recommendation rows and Recently Viewed; arrows appear only when cards overflow |
 | `navigation`, `drawer`                                    | Navigation and the navigation drawer, which includes Hide watched                                   |
 | `search`                                                  | Header search with suggestions                                                                      |
 | `rangeControl`, `animatedSelect`, `tooltip`, `disclosure` | Shared form and interaction controls                                                                |

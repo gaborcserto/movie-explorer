@@ -31,6 +31,13 @@ what is planned. It does not set dates. Release readiness is stated separately b
   See [library](library.md).
 - **Recommendations.** Home pools, Favorites-based personalization, title Similar and
   Recommendations rows, and movie collections. See [recommendations](recommendations.md).
+- **HOME-01, Recently Viewed.** The homepage shows up to 20 recently opened Movies, Series,
+  and Persons directly below Recommendations, stored in this browser's `localStorage` only.
+  Entries are recorded when a detail page loads successfully. The section is hidden when
+  the history is empty. Arrows appear only when the cards overflow the row. The history does
+  not sync across browsers or tabs, and it is not available without browser storage.
+  Verification covers unit and integration tests and a browser check with seeded storage; the
+  live API path was not exercised in this environment.
 - **Localization.** English and Hungarian UI strings, and TMDB content requested in the
   selected language.
 - **AWS repository foundation.** CDK stack, Lambda packaging, edge functions, and a

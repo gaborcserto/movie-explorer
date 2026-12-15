@@ -11,6 +11,7 @@ import usePreferencesStore from '../../features/preferences/preferencesStore';
 import { i18n } from '../../i18n';
 import FeaturedHero from './featuredHero';
 import HomeRecommendations from './homeRecommendations';
+import RecentlyViewed from './recentlyViewed';
 import DiscoverRow from './discoverSection';
 import { useDiscoverSection } from './useDiscoverSection';
 import { useStreamingProviderCatalog } from '../../features/streaming/useStreamingProviderCatalog';
@@ -360,6 +361,7 @@ export default function DiscoverPage() {
             )}
         </section>
         <HomeRecommendations />
+        <RecentlyViewed />
       </div>
     </div>
   );
