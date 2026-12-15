@@ -10,23 +10,46 @@
     flex-direction: column;
     gap: 0;
     padding-block: 12px;
-
-    @include drawer-inset;
+    padding-inline: 0;
 
     a {
       flex: none;
       flex-direction: row;
-      font-size: inherit;
+      font-size: 18px;
       justify-content: flex-start;
-      min-height: 48px;
+      min-height: 56px;
+      width: 100%;
+      box-sizing: border-box;
+      border-left: 3px solid transparent;
+      gap: 14px;
+      padding: 12px 24px 12px calc(max(24px, env(safe-area-inset-left)) - 3px);
+      text-decoration: none;
+
+      svg {
+        flex: 0 0 22px;
+        font-size: 22px;
+      }
+
+      &:after {
+        content: none;
+      }
+
+      &:focus-visible {
+        border-radius: 0;
+        outline-offset: -3px;
+      }
     }
 
     a[aria-current='page'] {
-      color: $red-1;
+      background: rgb(246 82 97 / 0.12);
+      border-left-color: $red-1;
+      color: $red-soft;
     }
 
-    a:hover {
-      color: $red-1;
+    a:hover,
+    a[aria-current='page']:hover {
+      background: rgb(246 82 97 / 0.08);
+      color: $red-soft;
     }
 
     .search-views__library {
@@ -34,12 +57,12 @@
     }
   }
 
-  // Full-width like the Menu header; its rows are inset to the shared drawer rhythm.
+  // Align settings controls with the navigation and Menu header.
   &__settings {
     display: flex;
     flex-direction: column;
     margin-top: auto;
-    padding-bottom: 16px;
+    padding-bottom: max(16px, env(safe-area-inset-bottom));
 
     h3 {
       align-items: center;
@@ -49,8 +72,8 @@
       margin: 0;
       min-height: $drawer-header-height;
       padding-block: 12px;
-
-      @include drawer-inset;
+      padding-inline: max(24px, env(safe-area-inset-left))
+        max(24px, env(safe-area-inset-right));
     }
 
     h4 {
@@ -59,15 +82,15 @@
       font-weight: 600;
       margin-block: 0 14px;
       padding-top: 16px;
-
-      @include drawer-inset(margin);
+      margin-inline: max(24px, env(safe-area-inset-left))
+        max(24px, env(safe-area-inset-right));
     }
 
     > p {
       font-size: 13px;
       margin-block: 12px 0;
-
-      @include drawer-inset(margin);
+      margin-inline: max(24px, env(safe-area-inset-left))
+        max(24px, env(safe-area-inset-right));
     }
 
     // Outranks the shared drawer button reset, which sets font: inherit.
@@ -82,7 +105,8 @@
 
   // The shared service chooser follows the drawer rhythm inside Menu.
   &__settings .service-chooser {
-    @include drawer-inset(margin);
+    margin-inline: max(24px, env(safe-area-inset-left))
+      max(24px, env(safe-area-inset-right));
   }
 
   // Shares the drawer toggle control with Use my services in Filters & Sort.
@@ -90,8 +114,8 @@
     @include drawer-toggle;
 
     margin-block: 16px 20px;
-
-    @include drawer-inset(margin);
+    margin-inline: max(24px, env(safe-area-inset-left))
+      max(24px, env(safe-area-inset-right));
   }
 
   @media (prefers-reduced-motion: reduce) {

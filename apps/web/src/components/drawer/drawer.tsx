@@ -14,6 +14,7 @@ export interface DrawerProps {
   onClose: () => void;
   children: ReactNode;
   footer?: ReactNode;
+  className?: string;
 }
 
 export default function Drawer({
@@ -22,6 +23,7 @@ export default function Drawer({
   onClose,
   children,
   footer,
+  className,
 }: DrawerProps) {
   useTranslation();
 
@@ -31,7 +33,10 @@ export default function Drawer({
   useDrawerDialog({ panel, onClose });
 
   return createPortal(
-    <div className={`drawer${open ? '' : ' is-closing'}`} inert={!open}>
+    <div
+      className={`drawer${className ? ` ${className}` : ''}${open ? '' : ' is-closing'}`}
+      inert={!open}
+    >
       <button
         type="button"
         tabIndex={-1}

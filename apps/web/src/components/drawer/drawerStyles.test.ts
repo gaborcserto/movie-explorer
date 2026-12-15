@@ -3,7 +3,10 @@ import { fileURLToPath } from 'node:url';
 import { compile } from 'sass';
 import postcss from 'postcss';
 
-import { declarationsForSelector } from '../../testUtils/stylesheetDeclarations';
+import {
+  declarationsForMedia,
+  declarationsForSelector,
+} from '../../testUtils/stylesheetDeclarations';
 
 const drawerStyles = postcss.parse(
   compile(fileURLToPath(new URL('./drawer.scss', import.meta.url))).css
@@ -32,6 +35,28 @@ test('gives drawer bodies the dark themed scrollbar instead of the browser defau
       '.drawer__content::-webkit-scrollbar-thumb:hover'
     )
   ).toMatchObject({ background: '#d32f3f' });
+});
+
+test('fills the mobile viewport for the navigation drawer without changing other drawers', () => {
+  expect(
+    declarationsForMedia(
+      drawerStyles,
+      '.drawer--navigation',
+      '(max-width: 575.98px)'
+    )
+  ).toMatchObject({ height: 'auto' });
+  expect(
+    declarationsForMedia(
+      drawerStyles,
+      '.drawer--navigation .drawer__panel',
+      '(max-width: 575.98px)'
+    )
+  ).toMatchObject({
+    width: '100%',
+    'max-width': 'none',
+    height: '100%',
+    'max-height': 'none',
+  });
 });
 
 test('animated select menus share the same scrollbar definition', () => {

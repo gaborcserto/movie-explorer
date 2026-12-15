@@ -51,7 +51,12 @@ export default function NavigationDrawer({
   const active = activeView(location.pathname, location.search);
 
   return (
-    <Drawer open={open} title={t('settings.menu')} onClose={close}>
+    <Drawer
+      open={open}
+      title={t('settings.menu')}
+      onClose={close}
+      className="drawer--navigation"
+    >
       <div className="navigation-drawer">
         <PrimaryNavigation
           mode="drawer"

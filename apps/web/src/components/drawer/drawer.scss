@@ -1,5 +1,9 @@
 @use '../../assets/scss' as *;
 
+html:has(.drawer--navigation) {
+  scrollbar-gutter: auto;
+}
+
 .drawer {
   position: fixed;
   inset: 0;
@@ -94,6 +98,37 @@
   }
 }
 
+.drawer--navigation {
+  width: 100vw;
+
+  .drawer__panel {
+    width: min(400px, 100vw);
+    box-sizing: border-box;
+  }
+
+  .drawer__header {
+    padding-inline: max(24px, env(safe-area-inset-left))
+      max(24px, env(safe-area-inset-right));
+
+    h2 {
+      font-size: 20px;
+    }
+
+    button {
+      align-items: center;
+      display: inline-flex;
+      height: 44px;
+      justify-content: center;
+      min-width: 44px;
+      padding: 0;
+
+      svg {
+        font-size: 24px;
+      }
+    }
+  }
+}
+
 .drawer.is-closing .drawer__panel {
   animation: drawer-panel-leave 220ms ease both;
 }
@@ -142,6 +177,17 @@
     box-shadow: none;
   }
 
+  .drawer--navigation {
+    height: auto;
+  }
+
+  .drawer--navigation .drawer__panel {
+    width: 100%;
+    max-width: none;
+    height: 100%;
+    max-height: none;
+  }
+
   .drawer__header {
     padding-top: max(12px, env(safe-area-inset-top));
     padding-right: max(18px, env(safe-area-inset-right));
@@ -151,6 +197,14 @@
   .drawer__footer {
     padding-right: max(18px, env(safe-area-inset-right));
     padding-left: max(18px, env(safe-area-inset-left));
+  }
+}
+
+@include media-size(sm-up) {
+  @include media-size(lg-down) {
+    .drawer--navigation .drawer__panel {
+      width: min(360px, 100vw);
+    }
   }
 }
 
