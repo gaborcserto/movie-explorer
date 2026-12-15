@@ -145,7 +145,7 @@ describe('partial detail recovery', () => {
       fetchMock.mock.calls.map(([url]) =>
         url.searchParams.get('append_to_response'),
       ),
-    ).toEqual(['credits,images,videos', null]);
+    ).toEqual(['credits,images,videos,keywords', null]);
   });
 
   it('never converts malformed primary data into partial success', async () => {
@@ -212,7 +212,9 @@ describe('partial detail recovery', () => {
           `/${kind}/1`,
         ]);
         expect(urls[0].searchParams.get('append_to_response')).toBe(
-          kind === 'movie' ? 'credits,images,videos' : 'movie_credits,images',
+          kind === 'movie'
+            ? 'credits,images,videos,keywords'
+            : 'movie_credits,images',
         );
         expect([...urls[1].searchParams]).toEqual([['language', 'en-US']]);
       },

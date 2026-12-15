@@ -11,8 +11,10 @@ import { rankingSignals } from './tmdb-ranking-signals';
 import type { TmdbConfig } from './tmdb.config';
 import { mapSearch, searchPage } from './tmdb-search.mapper';
 import { TmdbTransport } from './tmdb.transport';
+import { TtlCache } from './tmdb-ttl-cache';
 
 const POOL_TTL_MS = 30 * 60 * 1000;
+const POOL_STALE_MS = 30 * 60 * 1000;
 const POOL_CAPACITY = 4;
 const routes: Record<
   RecommendationCategory,
@@ -26,70 +28,31 @@ const routes: Record<
 
 /** Instance-local, fixed-locale pools shared by warm requests, including waiters. */
 export class TmdbRecommendationPools {
-  private readonly cache = new Map<
-    string,
-    { pool: RecommendationPool; expiresAt: number }
-  >();
-  private readonly requests = new Map<string, Promise<RecommendationPool>>();
+  private readonly cache = new TtlCache<RecommendationPool>({
+    capacity: POOL_CAPACITY,
+    ttlMs: POOL_TTL_MS,
+    // A stale pool answers only when TMDB fails; partial pools are never stored.
+    staleMs: POOL_STALE_MS,
+  });
 
   constructor(
     private readonly transport: TmdbTransport,
     private readonly config: TmdbConfig,
   ) {}
 
-  async find(category: RecommendationCategory): Promise<RecommendationPool> {
-    this.prune();
+  find(category: RecommendationCategory): Promise<RecommendationPool> {
     const key = JSON.stringify([
       category,
       contentLanguage(this.config.language),
       contentRegion(this.config.region),
     ]);
-    const cached = this.cache.get(key);
 
-    if (cached) {
-      return cached.pool;
-    }
-
-    const pending = this.requests.get(key);
-
-    if (pending) {
-      return pending;
-    }
-
-    const request = this.load(category);
-    this.requests.set(key, request);
-
-    try {
-      const pool = await request;
-
-      // Partial data must not hide an upstream outage for the full pool TTL.
-      if (pool.availability === 'available') {
-        this.cache.set(key, { pool, expiresAt: Date.now() + POOL_TTL_MS });
-        this.prune();
-      }
-
-      return pool;
-    } finally {
-      this.requests.delete(key);
-    }
-  }
-
-  private prune() {
-    const now = Date.now();
-
-    for (const [key, entry] of this.cache) {
-      if (entry.expiresAt <= now) {
-        this.cache.delete(key);
-      }
-    }
-
-    while (this.cache.size > POOL_CAPACITY) {
-      const oldest = this.cache.keys().next().value;
-
-      if (oldest !== undefined) {
-        this.cache.delete(oldest);
-      }
-    }
+    // Partial data must not hide an upstream outage for the full pool TTL.
+    return this.cache.load(
+      key,
+      () => this.load(category),
+      (pool) => pool.availability === 'available',
+    );
   }
 
   private async load(

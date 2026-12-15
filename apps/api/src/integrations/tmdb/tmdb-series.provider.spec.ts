@@ -217,7 +217,7 @@ describe('TmdbSeriesProvider', () => {
 
     expect(url.pathname).toBe('/3/tv/1399');
     expect(url.searchParams.get('append_to_response')).toBe(
-      'aggregate_credits,images,videos,external_ids',
+      'aggregate_credits,images,videos,external_ids,keywords',
     );
     expect(url.searchParams.get('include_image_language')).toBe('hu,en,null');
     expect(init.headers).toEqual({

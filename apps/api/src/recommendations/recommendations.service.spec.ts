@@ -9,7 +9,9 @@ import { RecommendationsService } from './recommendations.service';
 describe('RecommendationsService', () => {
   const provider = {
     findRecommendationPool: jest.fn(),
-    findFavoriteSimilar: jest.fn(),
+    findFavoriteCandidates: jest.fn(),
+    findCrossMediaCandidates: jest.fn(),
+    findTitleSignals: jest.fn(),
   };
   const service = new RecommendationsService(provider);
 

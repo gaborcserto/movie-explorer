@@ -26,6 +26,32 @@ describe('internal TMDB ranking signals', () => {
     ).toEqual([27]);
   });
 
+  it('reads detail keywords and collection, leaving list items unknown', () => {
+    const movieDetail = {
+      id: 312221,
+      genres: [{ id: 18 }],
+      keywords: {
+        keywords: [
+          { id: 209476 },
+          { id: 209476 },
+          { id: 6075 },
+          { name: 'no id' },
+        ],
+      },
+      belongs_to_collection: { id: 900, name: 'Series' },
+    };
+    const tvDetail = { id: 1, genres: [], keywords: { results: [{ id: 7 }] } };
+
+    expect(rankingSignals(movieDetail, 'movie')).toMatchObject({
+      keywordIds: [209476, 6075],
+      collectionId: 900,
+    });
+    expect(rankingSignals(tvDetail, 'tv').keywordIds).toEqual([7]);
+    expect(
+      rankingSignals({ id: 2, genres: [] }, 'movie').keywordIds,
+    ).toBeUndefined();
+  });
+
   it.each([null, {}, { id: -1 }, { id: 1, adult: true }])(
     'rejects ineligible metadata %j',
     (value) => {

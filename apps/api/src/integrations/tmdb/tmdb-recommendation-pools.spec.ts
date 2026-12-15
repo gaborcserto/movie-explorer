@@ -252,11 +252,12 @@ describe('TMDB recommendation pools through DiscoveryProvider', () => {
     expect(fetchMock).toHaveBeenCalledTimes(20);
     expect(provider['recommendationPools']['cache'].size).toBe(4);
 
-    now.mockReturnValue(1000 + 30 * 60 * 1000);
+    // Expired pools stay usable as stale for thirty minutes; they are removed after that.
+    now.mockReturnValue(1000 + 61 * 60 * 1000);
     await provider.findRecommendationPool('popular-movies');
 
     expect(provider['recommendationPools']['cache'].size).toBe(1);
-    expect(provider['recommendationPools']['requests'].size).toBe(0);
+    expect(provider['recommendationPools']['cache']['inFlight'].size).toBe(0);
   });
 
   it('isolates fixed locale/region instances and cold starts', async () => {
@@ -396,7 +397,7 @@ describe('TMDB recommendation pools through DiscoveryProvider', () => {
     await expect(
       provider.findRecommendationPool('popular-movies'),
     ).rejects.toMatchObject({ status: 504 });
-    expect(provider['recommendationPools']['requests'].size).toBe(0);
+    expect(provider['recommendationPools']['cache']['inFlight'].size).toBe(0);
     expect(
       (await provider.findRecommendationPool('popular-movies')).availability,
     ).toBe('available');

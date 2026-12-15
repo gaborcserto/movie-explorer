@@ -93,3 +93,68 @@ export, and co-located tests.
 - Recommendation requests are limited to two concurrent cold loads in the browser.
 - The API client aborts in-flight requests when the language or region preference changes.
 - Measured performance work belongs in the react-performance workflow, not in this document.
+
+### Request lifecycle
+
+- **React Strict Mode** stays enabled. In development it runs each mount effect twice, so the
+  first run's request is cancelled and the second completes. Network panels show an aborted
+  request followed by a completed one. This is expected and is not removed.
+- **Shared frontend requests** (`util/requestCache.ts`) back two lookups. Feed pages (the
+  endpoint and page, per language and region) are kept for one minute. The streaming provider
+  catalog (per language and region) is kept for one minute. Both exist to absorb remount bursts,
+  such as Home, Movies, and back. Concurrent consumers share one
+  request. Only successful responses are stored, so a failure is retried. A request is cancelled
+  only when its last consumer leaves, so a request another section still awaits keeps running.
+- **Backend caches** are unchanged. Those are the seed lists, title details, discovery feeds,
+  and pools described in [recommendations](recommendations.md) and [TMDB integration](tmdb-integration.md).
+
+Measured in the development environment with Strict Mode, against the live API:
+
+| Navigation or action                         | Before                                                        | After                            |
+| -------------------------------------------- | ------------------------------------------------------------- | -------------------------------- |
+| Return to Home from Movies or Series         | 6 trending, 2 provider catalog, 1 streaming row requests      | 0 frontend requests              |
+| Open the navigation drawer, close and reopen | 2 provider catalog requests per open                          | 0                                |
+| Switch to a provider already shown this session | 0                                                          | 0                                |
+| Switch to a provider not yet loaded          | 1                                                             | 1                                |
+| Movies or Series from Home (first visit)     | 2 (one cancelled by Strict Mode)                              | 2 (unchanged; list endpoints are not in this cache) |
+| Favorite toggle with the recommendations row visible | 1 personalized request                                | 1 personalized request           |
+| Watchlist or Watched toggle (not in exclusions) | 0 requests                                                 | 0 requests                       |
+| Streaming Load more                          | 0 requests (client slice of the cached pool)                  | 0 requests                       |
+
+Backend-to-TMDB calls for the same Home load were 13 cold. Navigating through Movies and Series
+added 5 calls, and returning to Home added none. Frontend-to-backend counts include only the
+calls listed above. Cold first-load frontend counts were not captured by the recorder, because
+it was installed after the page started.
+
+Cache lifetimes and freshness bounds. Browser HTTP caching does not extend these responses:
+discovery and provider responses carry no `Cache-Control` or `Last-Modified`, so browsers apply
+no heuristic freshness. The combined bounds are:
+
+| Data                          | API fresh | Browser fresh | Worst-case fresh age | Outage stale fallback (API) |
+| ----------------------------- | --------- | ------------- | -------------------- | --------------------------- |
+| Discovery feeds, streaming    | 5 min     | 1 min         | 6 min                | 30 min                      |
+| Provider catalog              | 5 min     | 1 min         | 6 min                | 60 min                      |
+| Popular and top-rated pools   | 30 min    | none          | 30 min               | 30 min                      |
+
+The browser layer can extend stale fallback by at most its one-minute window.
+
+Limitation: a mounted section keeps the rows it loaded for as long as it stays mounted. A Home
+page left open is not refreshed until it remounts or the page reloads. This is existing behavior;
+a refresh timer would add state that the current design does not need, so it is recorded here.
+
+Cache keys (browser). Feed pages use language, region, endpoint (section or streaming provider
+with its region), and page. The media type is not part of the key, because the request does not
+carry it; the media filter is applied after the response. The provider catalog uses language and
+region. Tests cover locale, region, provider, and media-type isolation in `discoverFeed.test.ts`.
+
+Race handling. A request stops only when its last consumer leaves. A request superseded after that
+cannot write its response over a newer one. A request that is already aborted when it is made
+does not start.
+
+Regression tests: `util/requestCache.test.ts` (sharing, freshness, failures, cancellation, superseded
+responses, and capacity), `features/streaming/useStreamingProviderCatalog.test.tsx` (one catalog request for
+all consumers and across remounts, the Strict Mode pair, and retry), and
+`pages/homePage/discoverFeed.test.ts` (one request for the Trending endpoint shared by three
+sections, retry after failure, and a shared request that stays alive while one consumer
+leaves). The test setup clears these caches before each test, so responses never carry over
+between tests.

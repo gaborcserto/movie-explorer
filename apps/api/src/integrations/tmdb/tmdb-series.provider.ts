@@ -120,7 +120,8 @@ export class TmdbSeriesProvider implements SeriesProvider {
     const body = await this.transport.request({
       path: `/tv/${id}`,
       query: {
-        append_to_response: 'aggregate_credits,images,videos,external_ids',
+        append_to_response:
+          'aggregate_credits,images,videos,external_ids,keywords',
         ...mediaLanguageQuery(this.language),
       },
       operation: 'series-details',

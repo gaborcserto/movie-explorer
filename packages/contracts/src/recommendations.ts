@@ -36,6 +36,11 @@ export interface PersonalizedRecommendationRequest {
   mediaType: 'movie' | 'tv';
   /** At most three distinct seeds, selected deterministically by the client. */
   favoriteIds: number[];
+  /**
+   * At most two Favorites of the other media type. They seed only mediaType, through
+   * thematic keywords, and rank below same-media Favorites. Omitted means none.
+   */
+  crossMediaFavoriteIds?: number[];
   /** At most 1000 distinct Favorites/Watched IDs; seeds are excluded implicitly. */
   excludedIds: number[];
 }

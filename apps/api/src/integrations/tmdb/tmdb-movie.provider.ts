@@ -158,7 +158,7 @@ export class TmdbMovieProvider implements MovieProvider {
       `/movie/${id}`,
       'movie-detail',
       {
-        append_to_response: 'credits,images,videos',
+        append_to_response: 'credits,images,videos,keywords',
         ...mediaLanguageQuery(this.config.language),
       },
     );

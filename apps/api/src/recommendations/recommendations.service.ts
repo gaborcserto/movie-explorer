@@ -8,10 +8,36 @@ import type {
 } from '@movie-explorer/contracts';
 
 import { DISCOVERY_PROVIDER } from '../discovery/discovery.tokens';
-import type { RecommendationProvider } from './recommendation-provider';
+import type {
+  RecommendationProvider,
+  SeedCandidatePool,
+} from './recommendation-provider';
+import {
+  buildPersonalPool,
+  DEFAULT_RANKING,
+  enrichmentTargets,
+  personalWeights,
+  rankFavorites,
+  rankPopularFallback,
+  type PersonalPool,
+  type PersonalSeed,
+} from './personalized-ranking';
 import { sampleTitles } from './sample-titles';
-import { scoreTitle } from './title-ranking';
-import type { TitleSignals } from './title-ranking';
+
+const SEED_LIMIT = 3;
+// Cross-media seeds are bounded separately so the total upstream fan-out stays fixed.
+const CROSS_MEDIA_SEED_LIMIT = 2;
+
+/** Distinct IDs in ascending order, bounded. The client sends a deterministic subset. */
+function seedIds(ids: readonly number[], limit: number): number[] {
+  return [...new Set(ids)].sort((a, b) => a - b).slice(0, limit);
+}
+
+interface SeedLoad {
+  seeds: PersonalSeed[];
+  partial: boolean;
+  failure?: unknown;
+}
 
 @Injectable()
 export class RecommendationsService {
@@ -38,21 +64,6 @@ export class RecommendationsService {
   ): Promise<PersonalizedRecommendationResponse> {
     const { mediaType, favoriteIds, excludedIds } = preferences;
     const excluded = new Set([...favoriteIds, ...excludedIds]);
-    const candidates = new Map<
-      number,
-      { title: RecommendationTitle; seeds: number; rank: number; score: number }
-    >();
-    const seedSignals: TitleSignals[] = [];
-
-    const sources = await Promise.allSettled(
-      [...new Set(favoriteIds)]
-        .sort((a, b) => a - b)
-        .slice(0, 3)
-        .map((id) => this.provider.findFavoriteSimilar(mediaType, id)),
-    );
-
-    let partial = false;
-    let failure: unknown;
 
     const eligible = (title: RecommendationTitle) =>
       title.mediaType === mediaType &&
@@ -62,99 +73,33 @@ export class RecommendationsService {
       Boolean(title.posterUrl?.trim()) &&
       !excluded.has(title.id);
 
-    for (const source of sources) {
-      if (source.status === 'rejected') {
-        partial = true;
-        failure ??= source.reason;
-        continue;
-      }
+    const loaded = await this.loadSeeds(preferences);
+    const pool = buildPersonalPool(loaded.seeds, eligible, DEFAULT_RANKING);
+    const weights = personalWeights(pool);
+    let partial = loaded.partial;
+    let failure = loaded.failure;
 
-      partial ||= source.value.availability === 'partial';
+    await this.enrich(mediaType, pool, weights);
 
-      if (source.value.sourceSignals) {
-        seedSignals.push(source.value.sourceSignals);
-      }
-
-      const seen = new Set<number>();
-
-      source.value.results.slice(0, 10).forEach((title, rank) => {
-        if (!eligible(title) || seen.has(title.id)) {
-          return;
-        }
-
-        seen.add(title.id);
-        const existing = candidates.get(title.id);
-        const score =
-          source.value.scores?.get(title.id) ??
-          scoreTitle(
-            source.value.sourceSignals ?? {},
-            source.value.signals?.get(title.id) ?? { rating: title.rating },
-            rank,
-          );
-
-        if (existing) {
-          existing.seeds += 1;
-          existing.rank += rank;
-          existing.score += score;
-        } else {
-          candidates.set(title.id, { title, seeds: 1, rank, score });
-        }
-      });
-    }
-
-    // Multiple independent seeds add support without overriding large relevance gaps.
-    const results = [...candidates.values()]
-      .sort(
-        (a, b) =>
-          b.score / b.seeds +
-            0.12 * (b.seeds - 1) -
-            (a.score / a.seeds + 0.12 * (a.seeds - 1)) ||
-          a.rank / a.seeds - b.rank / b.seeds ||
-          a.title.id - b.title.id,
-      )
-      .slice(0, 10)
-      .map((candidate) => candidate.title);
+    const results = rankFavorites(pool, weights, DEFAULT_RANKING);
     const personalizedCount = results.length;
 
-    if (results.length < 10) {
+    if (results.length < DEFAULT_RANKING.resultLimit) {
       try {
-        const pool = await this.provider.findRecommendationPool(
+        const popular = await this.provider.findRecommendationPool(
           mediaType === 'movie' ? 'popular-movies' : 'popular-series',
         );
-        partial ||= pool.availability === 'partial';
+        partial ||= popular.availability === 'partial';
 
-        const seen = new Set(results.map((title) => title.id));
-        const fallback = pool.results.filter((title) => {
-          if (!eligible(title) || seen.has(title.id)) {
-            return false;
-          }
-
-          seen.add(title.id);
-
-          return true;
-        });
-        const rankedFallback = fallback
-          .map((title, rank) => {
-            const signals = pool.signals?.get(title.id) ?? {
-              rating: title.rating,
-            };
-            const profiles = seedSignals.length ? seedSignals : [{}];
-            const score =
-              profiles.reduce(
-                (sum, source) => sum + scoreTitle(source, signals, rank),
-                0,
-              ) / profiles.length;
-
-            return { title, rank, score };
-          })
-          .sort(
-            (a, b) =>
-              b.score - a.score || a.rank - b.rank || a.title.id - b.title.id,
-          );
         results.push(
-          ...rankedFallback
-            .slice(0, 10 - results.length)
-            .map(({ title }) => title),
+          ...rankPopularFallback(
+            popular,
+            eligible,
+            new Set(results.map((title) => title.id)),
+            pool,
+            weights,
+            DEFAULT_RANKING,
+          ).slice(0, DEFAULT_RANKING.resultLimit - results.length),
         );
       } catch (error: unknown) {
         partial = true;
@@ -177,5 +122,73 @@ export class RecommendationsService {
             ? 'mixed'
             : 'favorites',
     };
+  }
+
+  /**
+   * Loads each seed's candidates, same-media first. A failed seed is skipped and marks the
+   * result partial; the others still contribute.
+   */
+  private async loadSeeds(
+    preferences: PersonalizedRecommendationRequest,
+  ): Promise<SeedLoad> {
+    const { mediaType, favoriteIds } = preferences;
+    const otherMediaType = mediaType === 'movie' ? 'tv' : 'movie';
+    const requests: {
+      crossMedia: boolean;
+      load: Promise<SeedCandidatePool>;
+    }[] = [
+      ...seedIds(favoriteIds, SEED_LIMIT).map((id) => ({
+        crossMedia: false,
+        load: this.provider.findFavoriteCandidates(mediaType, id),
+      })),
+      ...seedIds(
+        preferences.crossMediaFavoriteIds ?? [],
+        CROSS_MEDIA_SEED_LIMIT,
+      ).map((id) => ({
+        crossMedia: true,
+        load: this.provider.findCrossMediaCandidates(
+          otherMediaType,
+          id,
+          mediaType,
+        ),
+      })),
+    ];
+    const settled = await Promise.allSettled(
+      requests.map((request) => request.load),
+    );
+    const load: SeedLoad = { seeds: [], partial: false };
+
+    settled.forEach((seed, index) => {
+      if (seed.status === 'rejected') {
+        load.partial = true;
+        load.failure ??= seed.reason;
+
+        return;
+      }
+
+      load.partial ||= seed.value.availability === 'partial';
+      load.seeds.push({
+        candidates: seed.value,
+        crossMedia: requests[index].crossMedia,
+      });
+    });
+
+    return load;
+  }
+
+  /** Replaces list metadata with detail metadata for the strongest preliminary candidates. */
+  private async enrich(
+    mediaType: 'movie' | 'tv',
+    pool: PersonalPool,
+    weights: ReadonlyMap<number, number>,
+  ): Promise<void> {
+    await Promise.allSettled(
+      enrichmentTargets(pool, weights, DEFAULT_RANKING).map(async (entry) => {
+        entry.signals = await this.provider.findTitleSignals(
+          mediaType,
+          entry.title.id,
+        );
+      }),
+    );
   }
 }

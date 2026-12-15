@@ -4,10 +4,19 @@ import type {
   SearchResult,
 } from '@movie-explorer/contracts';
 
+import usePreferencesStore from '../../features/preferences/preferencesStore';
 import {
   getDiscoverySection,
   getStreamingProviderSection,
 } from '../../util/apiUtils';
+import { createRequestCache } from '../../util/requestCache';
+
+// Short on purpose: the API keeps discovery for five minutes, and this layer only absorbs
+// bursts of remounts, such as Home, Movies, and back. Combined fresh age is at most six minutes.
+const feedPageCache = createRequestCache<SearchResponse>({
+  ttlMs: 60 * 1000,
+  capacity: 60,
+});
 
 // Discovery feed paging: eligible poster titles, gathered in bounded batches.
 export const RESULTS_PER_BATCH = 5;
@@ -97,17 +106,29 @@ export function fetchFeedPage(
   page: number,
   signal: AbortSignal
 ) {
+  // Feeds are keyed by endpoint, not by media type: a media type only filters the results.
+  const { language, region } = usePreferencesStore.getState().preferences;
+
   if (provider) {
-    return getStreamingProviderSection(
-      provider.id,
-      provider.region,
-      page,
+    return feedPageCache.load(
+      `${language}:${region}:streaming:${provider.region}:${provider.id}:${page}`,
+      (requestSignal) =>
+        getStreamingProviderSection(
+          provider.id,
+          provider.region,
+          page,
+          requestSignal
+        ),
       signal
     );
   }
 
   if (section) {
-    return getDiscoverySection(section, signal, page);
+    return feedPageCache.load(
+      `${language}:${region}:section:${section}:${page}`,
+      (requestSignal) => getDiscoverySection(section, requestSignal, page),
+      signal
+    );
   }
 
   return Promise.reject(new Error('A discovery feed is required'));

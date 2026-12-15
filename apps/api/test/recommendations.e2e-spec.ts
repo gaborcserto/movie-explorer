@@ -20,7 +20,9 @@ describe('Recommendations API', () => {
   let app: INestApplication;
   const provider = {
     findRecommendationPool: jest.fn(),
-    findFavoriteSimilar: jest.fn(),
+    findFavoriteCandidates: jest.fn(),
+    findCrossMediaCandidates: jest.fn(),
+    findTitleSignals: jest.fn(),
     find: jest.fn(),
   };
   const originalFetch = global.fetch;
@@ -359,12 +361,16 @@ describe('Recommendations API', () => {
     it.each(['movie', 'tv'])(
       'returns private %s recommendations with typed identities',
       async (mediaType) => {
-        provider.findFavoriteSimilar.mockResolvedValue({
+        provider.findFavoriteCandidates.mockResolvedValue({
           results: [
             { id: 10, mediaType, title: 'Similar', posterUrl: '/poster.jpg' },
           ],
+          ranks: new Map([[10, 0]]),
           availability: 'available',
         });
+        provider.findTitleSignals.mockRejectedValue(
+          new Error('detail unavailable'),
+        );
         await request(app.getHttpServer())
           .post('/api/v1/recommendations/personalized')
           .send({ ...payload, mediaType })
@@ -392,6 +398,10 @@ describe('Recommendations API', () => {
       { favoriteIds: [null] },
       { favoriteIds: null },
       { favoriteIds: [1, 2, 3, 4] },
+      { crossMediaFavoriteIds: [1, 2, 3] },
+      { crossMediaFavoriteIds: [1, 1] },
+      { crossMediaFavoriteIds: [0] },
+      { crossMediaFavoriteIds: '1' },
       { excludedIds: [1, 1] },
       { excludedIds: [-1] },
       { excludedIds: '1' },
@@ -408,7 +418,7 @@ describe('Recommendations API', () => {
           .send(invalid)
           .expect(400);
 
-        expect(provider.findFavoriteSimilar).not.toHaveBeenCalled();
+        expect(provider.findFavoriteCandidates).not.toHaveBeenCalled();
         expect(provider.findRecommendationPool).not.toHaveBeenCalled();
       },
     );
@@ -423,9 +433,47 @@ describe('Recommendations API', () => {
         })
         .expect(200);
 
-      expect(provider.findFavoriteSimilar).not.toHaveBeenCalled();
+      expect(provider.findFavoriteCandidates).not.toHaveBeenCalled();
       expect(provider.findRecommendationPool).toHaveBeenCalledWith(
         'popular-series',
+      );
+    });
+
+    it('seeds the requested media type from optional other-media Favorites', async () => {
+      provider.findTitleSignals.mockRejectedValue(
+        new Error('detail unavailable'),
+      );
+      provider.findCrossMediaCandidates.mockResolvedValue({
+        results: [
+          {
+            id: 20,
+            mediaType: 'movie',
+            title: 'Cross',
+            posterUrl: '/poster.jpg',
+          },
+        ],
+        ranks: new Map([[20, 0]]),
+        availability: 'available',
+      });
+
+      await request(app.getHttpServer())
+        .post('/api/v1/recommendations/personalized')
+        .send({
+          mediaType: 'movie',
+          favoriteIds: [],
+          excludedIds: [],
+          crossMediaFavoriteIds: [5],
+        })
+        .expect(200)
+        .expect(({ body }) => {
+          expect(body.source).toBe('favorites');
+          expect(body.results[0]).toMatchObject({ id: 20, mediaType: 'movie' });
+        });
+
+      expect(provider.findCrossMediaCandidates).toHaveBeenCalledWith(
+        'tv',
+        5,
+        'movie',
       );
     });
 
@@ -435,7 +483,7 @@ describe('Recommendations API', () => {
         .send(payload)
         .expect(400);
 
-      expect(provider.findFavoriteSimilar).not.toHaveBeenCalled();
+      expect(provider.findFavoriteCandidates).not.toHaveBeenCalled();
     });
 
     it.each([
@@ -443,7 +491,7 @@ describe('Recommendations API', () => {
       new GatewayTimeoutException(),
       new HttpException({ retryAfter: 30 }, 429),
     ])('preserves complete upstream errors: %s', async (failure) => {
-      provider.findFavoriteSimilar.mockRejectedValue(failure);
+      provider.findFavoriteCandidates.mockRejectedValue(failure);
       provider.findRecommendationPool.mockRejectedValue(failure);
       const result = await request(app.getHttpServer())
         .post('/api/v1/recommendations/personalized')

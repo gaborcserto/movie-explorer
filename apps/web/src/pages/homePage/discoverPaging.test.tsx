@@ -384,7 +384,8 @@ describe('Discover feed paging', () => {
     expect(
       await screen.findByRole('link', { name: 'Popular 11' })
     ).toBeInTheDocument();
-    expect(getDiscoverySection).toHaveBeenCalledTimes(6);
+    // The featured and series Trending loads share one request. Page two fails once, then the retry requests it again.
+    expect(getDiscoverySection).toHaveBeenCalledTimes(4);
     expect(getDiscoverySection).toHaveBeenLastCalledWith(
       'popular-movies',
       expect.any(AbortSignal),

@@ -10,7 +10,7 @@ what is planned. It does not set dates. Release readiness is stated separately b
 | 01  | Navigation, Settings & UI Refinements              | Completed |
 | 02  | Advanced Filters, Sorting & Preference Integration | Completed |
 | 03  | Documentation & Project Organization               | Completed |
-| 04  | Existing Recommendation Systems Improvements       | Planned   |
+| 04  | Existing Recommendation Systems Improvements       | Completed |
 | 05  | AI-powered Movie & TV Recommendations              | Planned   |
 | 06  | Architecture & Code Quality Review                 | Planned   |
 | 07  | Test Quality Review                                | Planned   |
@@ -42,7 +42,7 @@ what is planned. It does not set dates. Release readiness is stated separately b
 - Streaming availability is TMDB's data. There are no arrival dates and no cross-provider search.
 - Filters: no age certification, country of origin, or original language filters.
 - Series have no runtime filter. Text search supports a smaller filter set.
-- Recommendations are built from TMDB Similar and popular or top-rated pools.
+- Recommendations are built from TMDB Similar, Recommendations, and popular or top-rated pools.
 - Several accessibility items are open: no skip link, no automated accessibility checks,
   and no recorded screen reader or device testing.
 - The web app has one light theme.
@@ -59,13 +59,17 @@ the task was documentation-only.
 | Environment semantics         | `TMDB_LANGUAGE` and `TMDB_REGION` apply only when no request context exists, so they rarely affect responses.                                                                              | [development](development.md#environment-variables)   |
 | Content Security Policy       | Report-only, with `style-src 'unsafe-inline'`.                                                                                                                                             | [security](security.md#known-gaps)                    |
 | Secrets in Lambda             | TMDB and OMDb secrets are resolved into the Lambda environment.                                                                                                                            | [security](security.md#known-gaps)                    |
+| Web test timing under load    | Async UI tests use the default one-second `findBy` and five-second test budgets. When several full web suites run at once, some time out. One header-search identity failure was seen once during a gate run and was not reproduced in later runs. | [testing](testing.md) |
 | Rate limiting                 | No application-level limiter and no WAF.                                                                                                                                                   | [security](security.md#rate-limiting-and-abuse)       |
 | Accessibility                 | No skip link; no automated accessibility or browser test coverage.                                                                                                                         | [UI](ui.md#gaps)                                      |
 
 ## Planned work
 
-- **04, recommendations.** Improve the existing home and title recommendation systems.
-  Requirements will be defined in that task.
+- **04, recommendations.** Cross-media Favorites seeding, a deterministic ranking benchmark,
+  bounded TTL caching with stale fallback and revalidation, incremental Library updates, and
+  verified live performance, and a browser request lifecycle with shared feed and catalog requests
+  under Strict Mode. See [recommendations](recommendations.md) and [UI](ui.md#request-lifecycle)
+  for the final decisions, limits, and verification scope.
 - **05, AI-powered recommendations.** Requirements will be defined separately.
 - **06, architecture and code quality.** Review boundaries, size, and complexity.
 - **07, test quality.** Review test value, duplication, and flakiness.

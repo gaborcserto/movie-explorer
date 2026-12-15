@@ -26,7 +26,11 @@ beforeEach(() => {
   vi.mocked(getPersonalizedRecommendations).mockImplementation(
     async (preferences) => ({
       mediaType: preferences.mediaType,
-      source: preferences.favoriteIds.length ? 'favorites' : 'popular',
+      source:
+        preferences.favoriteIds.length ||
+        preferences.crossMediaFavoriteIds?.length
+          ? 'favorites'
+          : 'popular',
       availability: 'available',
       results: [
         {
@@ -252,7 +256,7 @@ function renderHome() {
   );
 }
 
-it('personalizes Movies independently and preserves Series Popular and numeric identities', async () => {
+it('personalizes Movies from their Favorites and seeds Series from them, with numeric identities', async () => {
   addFavorite(2);
   renderHome();
 
@@ -274,19 +278,27 @@ it('personalizes Movies independently and preserves Series Popular and numeric i
     recommendationTabs().getByRole('tab', { name: 'Series' })
   );
 
+  // Series has no Favorites of its own, so the Movie Favorite seeds it through keywords.
   expect(
-    await screen.findByRole('link', { name: 'popular-series' })
-  ).toHaveAttribute('href', '/series/2');
-  expect(getRecommendations).toHaveBeenCalledTimes(1);
-  expect(
-    screen.queryByText('Based on your Favorites.')
-  ).not.toBeInTheDocument();
+    await screen.findByRole('link', { name: 'Personalized tv' })
+  ).toHaveAttribute('href', '/series/10');
+  expect(getPersonalizedRecommendations).toHaveBeenLastCalledWith(
+    {
+      mediaType: 'tv',
+      favoriteIds: [],
+      excludedIds: [],
+      crossMediaFavoriteIds: [2],
+    },
+    expect.anything()
+  );
+  expect(getRecommendations).not.toHaveBeenCalled();
 });
 
 it('personalizes Series independently and both types when both have Favorites', async () => {
   addFavorite(2, 'tv');
   renderHome();
-  await screen.findByRole('link', { name: 'popular-movies' });
+  // A Series Favorite also shapes Movies, so the Movies tab is personalized from the start.
+  await screen.findByRole('link', { name: 'Personalized movie' });
   await userEvent.click(
     recommendationTabs().getByRole('tab', { name: 'Series' })
   );
@@ -300,24 +312,56 @@ it('personalizes Series independently and both types when both have Favorites', 
   });
   seriesViewport.scrollLeft = 80;
 
+  // A Movie Favorite changes the inputs of both tabs: Movies seeds and Series cross seeds.
   act(() => addFavorite(2));
   await waitFor(() =>
-    expect(getPersonalizedRecommendations).toHaveBeenCalledTimes(2)
+    expect(getPersonalizedRecommendations).toHaveBeenCalledTimes(4)
   );
 
   expect(seriesViewport.scrollLeft).toBe(80);
   expect(
     vi
       .mocked(getPersonalizedRecommendations)
-      .mock.calls.map(([input]) => input.mediaType)
-  ).toEqual(['tv', 'movie']);
+      .mock.calls.slice(2)
+      .map(([input]) => input.mediaType)
+  ).toEqual(['movie', 'tv']);
 
   await userEvent.click(
     recommendationTabs().getByRole('tab', { name: 'Movies' })
   );
   await screen.findByRole('link', { name: 'Personalized movie' });
 
-  expect(getPersonalizedRecommendations).toHaveBeenCalledTimes(2);
+  expect(getPersonalizedRecommendations).toHaveBeenCalledTimes(4);
+});
+
+it('sends up to two Series Favorites as cross-media seeds for Movies', async () => {
+  addFavorite(7, 'tv');
+  addFavorite(9, 'tv');
+  addFavorite(12, 'tv');
+  renderHome();
+  await screen.findByRole('link', { name: 'Personalized movie' });
+
+  expect(vi.mocked(getPersonalizedRecommendations).mock.calls[0][0]).toEqual({
+    mediaType: 'movie',
+    favoriteIds: [],
+    excludedIds: [],
+    crossMediaFavoriteIds: [7, 12],
+  });
+});
+
+it('ignores Series Watched changes when Movies only depend on Series Favorites', async () => {
+  addFavorite(2, 'tv');
+  renderHome();
+  await screen.findByRole('link', { name: 'Personalized movie' });
+
+  act(() => {
+    useLibraryStore
+      .getState()
+      .add({ id: 3, mediaType: 'tv', title: 'Seed 3' }, 'watched');
+  });
+  await act(async () => undefined);
+
+  expect(getPersonalizedRecommendations).toHaveBeenCalledTimes(1);
 });
 
 it('responds to card Favorites and Watched actions', async () => {
@@ -454,7 +498,7 @@ it('retains partial results during independent retry and leaves the other tab in
   await userEvent.click(
     recommendationTabs().getByRole('tab', { name: 'Series' })
   );
-  await screen.findByRole('link', { name: 'popular-series' });
+  await screen.findByRole('link', { name: 'Personalized tv' });
   await userEvent.click(
     recommendationTabs().getByRole('tab', { name: 'Movies' })
   );
@@ -466,8 +510,13 @@ it('retains partial results during independent retry and leaves the other tab in
   await userEvent.click(screen.getByRole('button', { name: 'Try again' }));
   await screen.findByRole('link', { name: 'Personalized movie' });
 
-  expect(getRecommendations).toHaveBeenCalledTimes(1);
-  expect(getPersonalizedRecommendations).toHaveBeenCalledTimes(2);
+  // Retrying Movies leaves the Series tab's own result in place.
+  expect(
+    vi
+      .mocked(getPersonalizedRecommendations)
+      .mock.calls.map(([input]) => input.mediaType)
+  ).toEqual(['movie', 'tv', 'movie']);
+  expect(getRecommendations).not.toHaveBeenCalled();
 });
 
 it('uses migrated Watchlist titles as Favorites seeds while preserving Watched exclusions', async () => {
@@ -505,10 +554,12 @@ it('uses migrated Watchlist titles as Favorites seeds while preserving Watched e
   renderHome();
   await screen.findByRole('link', { name: 'Personalized movie' });
 
+  // The migrated Series Favorite is a cross-media seed for Movies.
   expect(vi.mocked(getPersonalizedRecommendations).mock.calls[0][0]).toEqual({
     mediaType: 'movie',
     favoriteIds: [1],
     excludedIds: [1, 2],
+    crossMediaFavoriteIds: [1],
   });
 
   await userEvent.click(
@@ -520,6 +571,7 @@ it('uses migrated Watchlist titles as Favorites seeds while preserving Watched e
     mediaType: 'tv',
     favoriteIds: [1],
     excludedIds: [1],
+    crossMediaFavoriteIds: [1],
   });
 });
 

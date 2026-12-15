@@ -5,38 +5,39 @@ import type {
 } from '@movie-explorer/contracts';
 
 import { localizationKey } from '../../localization';
-import type { RankedRecommendationPool } from '../../recommendations/recommendation-provider';
+import type {
+  RankedRecommendationPool,
+  SeedCandidatePool,
+} from '../../recommendations/recommendation-provider';
 import type { TitleSignals } from '../../recommendations/title-ranking';
 import { rankTitles } from '../../recommendations/title-ranking';
 import { rankingSignals } from './tmdb-ranking-signals';
 import { mapSearch, searchPage } from './tmdb-search.mapper';
 import { TmdbTransport } from './tmdb.transport';
+import { TtlCache } from './tmdb-ttl-cache';
 
-export async function findRelatedTitles(
-  transport: TmdbTransport,
-  imageBaseUrl: string,
+// TMDB Similar and Recommendations change slowly; detail metadata is stable per title.
+const SEED_LIST_TTL_MS = 6 * 60 * 60 * 1000;
+const SEED_LIST_CAPACITY = 200;
+const DETAIL_TTL_MS = 12 * 60 * 60 * 1000;
+const DETAIL_CAPACITY = 500;
+
+interface MappedRelatedPage {
+  results: RecommendationTitle[];
+  signals: Map<number, TitleSignals>;
+  malformed: boolean;
+}
+
+/**
+ * Maps one TMDB list page. Adult titles are dropped on purpose; malformed entries are
+ * skipped and reported. The page fails only when every valid entry is malformed.
+ */
+export function mapRelatedPage(
+  body: unknown,
   mediaType: 'movie' | 'tv',
-  id: number,
-  kind: RelatedTitleKind,
-  timeoutMs?: number,
-): Promise<RankedRecommendationPool> {
-  const body = await transport.request({
-    path: `/${mediaType}/${id}/${kind}`,
-    operation: `${mediaType}-${kind}`,
-    query: { page: '1' },
-    allowNotFound: true,
-    timeoutMs,
-    validateBody: (value) => {
-      if (searchPage(value).page !== 1) {
-        throw new Error('Unexpected related titles page');
-      }
-    },
-  });
-
-  if (body === undefined) {
-    throw new NotFoundException('Title not found');
-  }
-
+  imageBaseUrl: string,
+  excludedId?: number,
+): MappedRelatedPage {
   const page = searchPage(body);
   const results = new Map<number, RecommendationTitle>();
   const signals = new Map<number, TitleSignals>();
@@ -72,7 +73,11 @@ export async function findRelatedTitles(
 
     validCount += 1;
 
-    if (mapped.id !== id && !results.has(mapped.id) && results.size < 20) {
+    if (
+      mapped.id !== excludedId &&
+      !results.has(mapped.id) &&
+      results.size < 20
+    ) {
       results.set(mapped.id, mapped);
       signals.set(mapped.id, rankingSignals(entry, mediaType));
     }
@@ -82,45 +87,154 @@ export async function findRelatedTitles(
     throw new BadGatewayException('Movie provider response was invalid');
   }
 
+  return { results: [...results.values()], signals, malformed };
+}
+
+export async function findRelatedTitles(
+  transport: TmdbTransport,
+  imageBaseUrl: string,
+  mediaType: 'movie' | 'tv',
+  id: number,
+  kind: RelatedTitleKind,
+  timeoutMs?: number,
+): Promise<RankedRecommendationPool> {
+  const body = await transport.request({
+    path: `/${mediaType}/${id}/${kind}`,
+    operation: `${mediaType}-${kind}`,
+    query: { page: '1' },
+    allowNotFound: true,
+    timeoutMs,
+    validateBody: (value) => {
+      if (searchPage(value).page !== 1) {
+        throw new Error('Unexpected related titles page');
+      }
+    },
+  });
+
+  if (body === undefined) {
+    throw new NotFoundException('Title not found');
+  }
+
+  const page = mapRelatedPage(body, mediaType, imageBaseUrl, id);
+
   return {
-    results: [...results.values()],
-    signals,
-    availability: malformed ? 'partial' : 'available',
+    results: page.results,
+    signals: page.signals,
+    availability: page.malformed ? 'partial' : 'available',
   };
 }
 
-/** Fixed-locale, instance-local source metadata; no candidate detail lookups. */
+// Title signals hold IDs, votes, dates and ratings, which do not change with language or
+// region. Sharing them keeps one detail per title across locales; lists stay localized.
+const detailKey = (mediaType: 'movie' | 'tv', id: number) =>
+  `${mediaType}:${id}`;
+
+/** Homepage seed lists; both are first-page TMDB lists. */
+const SEED_KINDS: readonly RelatedTitleKind[] = ['similar', 'recommendations'];
+
+/** Locale- and region-scoped title lists and metadata, reused across requests and users. */
 export class TmdbRelatedTitles {
-  private readonly sources = new Map<
-    string,
-    { signals: TitleSignals; expiresAt: number }
-  >();
-  private readonly requests = new Map<string, Promise<TitleSignals>>();
+  private readonly lists = new TtlCache<RankedRecommendationPool>({
+    capacity: SEED_LIST_CAPACITY,
+    ttlMs: SEED_LIST_TTL_MS,
+    staleMs: SEED_LIST_TTL_MS,
+  });
+  private readonly details = new TtlCache<TitleSignals>({
+    capacity: DETAIL_CAPACITY,
+    ttlMs: DETAIL_TTL_MS,
+    staleMs: DETAIL_TTL_MS,
+  });
 
   constructor(
     private readonly transport: TmdbTransport,
     private readonly imageBaseUrl: string,
   ) {}
 
+  /**
+   * Stores signals from a title-page detail response. Those responses omit keywords, so
+   * they are kept only when keywords are present; otherwise thematic scoring would lose
+   * its input silently for the cache lifetime.
+   */
   remember(mediaType: 'movie' | 'tv', id: number, body: unknown) {
-    const now = Date.now();
+    const signals = rankingSignals(body, mediaType);
 
-    for (const [key, entry] of this.sources) {
-      if (entry.expiresAt <= now) {
-        this.sources.delete(key);
-      }
+    if (signals.keywordIds !== undefined) {
+      this.details.set(detailKey(mediaType, id), signals);
+    }
+  }
+
+  /**
+   * Homepage seed pool: TMDB Similar and Recommendations, first page each, in best-list
+   * order. Scoring happens in the recommendation service, not here. The seed fails only
+   * when both lists fail; ranking metadata failure marks it partial. Partial lists are
+   * not cached, so a malformed page is retried on the next request.
+   */
+  async findSeedPool(
+    mediaType: 'movie' | 'tv',
+    id: number,
+    timeoutMs?: number,
+  ): Promise<SeedCandidatePool> {
+    const [lists, [source]] = await Promise.all([
+      Promise.allSettled(
+        SEED_KINDS.map((kind) =>
+          this.relatedList(mediaType, id, kind, timeoutMs),
+        ),
+      ),
+      Promise.allSettled([
+        this.source(mediaType, id, Math.min(timeoutMs ?? 1500, 1500)),
+      ]),
+    ]);
+    const loaded = lists.flatMap((list) =>
+      list.status === 'fulfilled' ? [list.value] : [],
+    );
+    const failures = lists.filter(
+      (list): list is PromiseRejectedResult => list.status === 'rejected',
+    );
+
+    if (!loaded.length) {
+      throw failures[0].reason;
     }
 
-    const key = localizationKey(`${mediaType}:${id}`);
-    this.sources.delete(key);
+    const titles = new Map<number, RecommendationTitle>();
+    const ranks = new Map<number, number>();
+    const signals = new Map<number, TitleSignals>();
 
-    if (this.sources.size >= 100) {
-      this.sources.delete(this.sources.keys().next().value ?? key);
+    for (const pool of loaded) {
+      pool.results.forEach((title, rank) => {
+        const best = ranks.get(title.id);
+
+        if (best === undefined || rank < best) {
+          ranks.set(title.id, rank);
+          titles.set(title.id, title);
+        }
+        const metadata = pool.signals?.get(title.id);
+
+        if (metadata && !signals.has(title.id)) {
+          signals.set(title.id, metadata);
+        }
+      });
     }
-    this.sources.set(key, {
-      signals: rankingSignals(body, mediaType),
-      expiresAt: now + 5 * 60 * 1000,
-    });
+
+    const ordered = [...ranks]
+      .sort(([idA, rankA], [idB, rankB]) => rankA - rankB || idA - idB)
+      .flatMap(([id]) => titles.get(id) ?? []);
+    const partial =
+      failures.length > 0 ||
+      source.status === 'rejected' ||
+      loaded.some((pool) => pool.availability === 'partial');
+
+    return {
+      results: ordered,
+      ranks,
+      signals,
+      sourceSignals: source.status === 'fulfilled' ? source.value : undefined,
+      availability: partial ? 'partial' : 'available',
+    };
+  }
+
+  /** Candidate detail metadata (keywords, collection) for bounded enrichment. */
+  titleSignals(mediaType: 'movie' | 'tv', id: number): Promise<TitleSignals> {
+    return this.source(mediaType, id, 1500);
   }
 
   async find(
@@ -130,14 +244,7 @@ export class TmdbRelatedTitles {
     timeoutMs?: number,
   ): Promise<RankedRecommendationPool> {
     const [related, source] = await Promise.allSettled([
-      findRelatedTitles(
-        this.transport,
-        this.imageBaseUrl,
-        mediaType,
-        id,
-        kind,
-        timeoutMs,
-      ),
+      this.relatedList(mediaType, id, kind, timeoutMs),
       this.source(mediaType, id, Math.min(timeoutMs ?? 1500, 1500)),
     ]);
 
@@ -164,50 +271,58 @@ export class TmdbRelatedTitles {
     };
   }
 
+  // Title pages and seed pools share one list per title, kind and locale.
+  private relatedList(
+    mediaType: 'movie' | 'tv',
+    id: number,
+    kind: RelatedTitleKind,
+    timeoutMs?: number,
+  ): Promise<RankedRecommendationPool> {
+    return this.lists.load(
+      localizationKey(`${mediaType}:${id}:${kind}`),
+      () =>
+        findRelatedTitles(
+          this.transport,
+          this.imageBaseUrl,
+          mediaType,
+          id,
+          kind,
+          timeoutMs,
+        ),
+      (pool) => pool.availability === 'available',
+    );
+  }
+
+  // Keywords are requested with the detail, so only complete signals are cached.
   private source(
     mediaType: 'movie' | 'tv',
     id: number,
     timeoutMs: number,
   ): Promise<TitleSignals> {
-    const key = localizationKey(`${mediaType}:${id}`);
-    const cached = this.sources.get(key);
-
-    if (cached && cached.expiresAt > Date.now()) {
-      return Promise.resolve(cached.signals);
-    }
-
-    const pending = this.requests.get(key);
-
-    if (pending) {
-      return pending;
-    }
-
-    const request = this.transport
-      .request({
-        path: `/${mediaType}/${id}`,
-        operation: `${mediaType}-ranking-source`,
-        timeoutMs,
-        validateBody: (value) => {
-          if (
-            !value ||
-            typeof value !== 'object' ||
-            !('id' in value) ||
-            value.id !== id ||
-            !('genres' in value) ||
-            !Array.isArray(value.genres)
-          ) {
-            throw new Error('Invalid ranking source');
-          }
-        },
-      })
-      .then((body) => {
-        this.remember(mediaType, id, body);
-
-        return rankingSignals(body, mediaType);
-      })
-      .finally(() => this.requests.delete(key));
-    this.requests.set(key, request);
-
-    return request;
+    return this.details.load(
+      detailKey(mediaType, id),
+      () =>
+        this.transport
+          .request({
+            path: `/${mediaType}/${id}`,
+            operation: `${mediaType}-ranking-source`,
+            query: { append_to_response: 'keywords' },
+            timeoutMs,
+            validateBody: (value) => {
+              if (
+                !value ||
+                typeof value !== 'object' ||
+                !('id' in value) ||
+                value.id !== id ||
+                !('genres' in value) ||
+                !Array.isArray(value.genres)
+              ) {
+                throw new Error('Invalid ranking source');
+              }
+            },
+          })
+          .then((body) => rankingSignals(body, mediaType)),
+      (signals) => signals.keywordIds !== undefined,
+    );
   }
 }

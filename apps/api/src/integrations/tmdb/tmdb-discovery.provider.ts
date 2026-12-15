@@ -15,73 +15,37 @@ import type {
 import { localizationKey, contentRegion } from '../../localization';
 import { getTmdbConfig, TmdbConfig } from './tmdb.config';
 import { TmdbTransport } from './tmdb.transport';
-import { mapSearch, searchPage } from './tmdb-search.mapper';
+import { TtlCache, type TtlCacheOptions } from './tmdb-ttl-cache';
+import { mapSearch, searchPage, searchRecord } from './tmdb-search.mapper';
+import { rankingSignals } from './tmdb-ranking-signals';
+import { TmdbCrossMediaCandidates } from './tmdb-cross-media';
 import { TmdbRecommendationPools } from './tmdb-recommendation-pools';
 import { TmdbRelatedTitles } from './tmdb-related-titles';
-import { rankStreaming } from './tmdb-streaming-ranking';
+import { identityKey, rankStreaming } from './tmdb-streaming-ranking';
+import {
+  providerCatalogResults,
+  validateProviderCatalog,
+  type CatalogProvider,
+} from './tmdb-provider-catalog.mapper';
+import type { TitleSignals } from '../../recommendations/title-ranking';
 
-const CACHE_TTL_MS = 5 * 60 * 1000;
-const SEARCH_CACHE_CAPACITY = 100;
-const PROVIDER_CACHE_CAPACITY = 32;
-
-// Opportunistic expiry and FIFO eviction bound retention without background timers.
-function pruneCache<T extends { expiresAt: number }>(
-  cache: Map<string, T>,
-  capacity: number,
-) {
-  const now = Date.now();
-
-  for (const [key, entry] of cache) {
-    if (entry.expiresAt <= now) {
-      cache.delete(key);
-    }
-  }
-
-  while (cache.size > capacity) {
-    const oldest = cache.keys().next().value;
-
-    if (oldest !== undefined) {
-      cache.delete(oldest);
-    }
-  }
-}
-
-type CacheEntry<T> = { expiresAt: number; value: T };
-
-// Concurrent callers share one in-flight load; failures are never cached.
-async function cachedLoad<T>(
-  cache: Map<string, CacheEntry<T>>,
-  requests: Map<string, Promise<T>>,
-  capacity: number,
-  key: string,
-  load: () => Promise<T>,
-): Promise<T> {
-  pruneCache(cache, capacity);
-  const cached = cache.get(key);
-
-  if (cached && cached.expiresAt > Date.now()) {
-    return cached.value;
-  }
-
-  const pending = requests.get(key);
-
-  if (pending) {
-    return pending;
-  }
-
-  const request = load();
-  requests.set(key, request);
-
-  try {
-    const value = await request;
-    cache.set(key, { value, expiresAt: Date.now() + CACHE_TTL_MS });
-    pruneCache(cache, capacity);
-
-    return value;
-  } finally {
-    requests.delete(key);
-  }
-}
+// Discovery feeds and streaming pools change within minutes. An expired entry may answer for
+// half an hour while it is refreshed, so a slow or failing TMDB call does not blank a row.
+const SEARCH_CACHE: TtlCacheOptions = {
+  capacity: 100,
+  ttlMs: 5 * 60 * 1000,
+  staleMs: 30 * 60 * 1000,
+  revalidate: true,
+  maxBackgroundRefreshes: 2,
+};
+// Regional provider catalogs change rarely; a stale catalog is preferred to none for an hour.
+const PROVIDER_CACHE: TtlCacheOptions = {
+  capacity: 32,
+  ttlMs: 5 * 60 * 1000,
+  staleMs: 60 * 60 * 1000,
+};
+// TMDB trending lists return one page of 20 titles.
+const TRENDING_LIST_SIZE = 20;
 
 type DiscoveryRoute = {
   path: string;
@@ -94,16 +58,11 @@ export class TmdbDiscoveryProvider {
   private readonly transport: TmdbTransport;
   private readonly recommendationPools: TmdbRecommendationPools;
   private readonly related: TmdbRelatedTitles;
-  private readonly cache = new Map<string, CacheEntry<SearchResponse>>();
-  private readonly requests = new Map<string, Promise<SearchResponse>>();
-  private readonly providerCache = new Map<
-    string,
-    CacheEntry<StreamingProviderInfo[]>
-  >();
-  private readonly providerRequests = new Map<
-    string,
-    Promise<StreamingProviderInfo[]>
-  >();
+  private readonly crossMedia: TmdbCrossMediaCandidates;
+  private readonly cache = new TtlCache<SearchResponse>(SEARCH_CACHE);
+  private readonly providerCache = new TtlCache<StreamingProviderInfo[]>(
+    PROVIDER_CACHE,
+  );
 
   constructor(private readonly config: TmdbConfig = getTmdbConfig()) {
     this.transport = new TmdbTransport(
@@ -115,15 +74,32 @@ export class TmdbDiscoveryProvider {
       config,
     );
     this.related = new TmdbRelatedTitles(this.transport, config.imageBaseUrl);
+    this.crossMedia = new TmdbCrossMediaCandidates(
+      this.transport,
+      config.imageBaseUrl,
+      (mediaType, id) => this.related.titleSignals(mediaType, id),
+    );
   }
 
   findRecommendationPool(category: RecommendationCategory) {
     return this.recommendationPools.find(category);
   }
 
-  findFavoriteSimilar(mediaType: 'movie' | 'tv', id: number) {
-    // Same provider mapper as detail Similar; a tighter budget leaves fallback time.
-    return this.related.find(mediaType, id, 'similar', 6000);
+  findFavoriteCandidates(mediaType: 'movie' | 'tv', id: number) {
+    // Same provider mapper as detail lists; a tighter budget leaves fallback time.
+    return this.related.findSeedPool(mediaType, id, 6000);
+  }
+
+  findCrossMediaCandidates(
+    sourceMediaType: 'movie' | 'tv',
+    id: number,
+    targetMediaType: 'movie' | 'tv',
+  ) {
+    return this.crossMedia.findSeedPool(sourceMediaType, id, targetMediaType);
+  }
+
+  findTitleSignals(mediaType: 'movie' | 'tv', id: number) {
+    return this.related.titleSignals(mediaType, id);
   }
 
   async find(section: DiscoverySection, page = 1): Promise<SearchResponse> {
@@ -133,12 +109,8 @@ export class TmdbDiscoveryProvider {
   }
 
   findStreamingProviders(region: string): Promise<StreamingProviderInfo[]> {
-    return cachedLoad(
-      this.providerCache,
-      this.providerRequests,
-      PROVIDER_CACHE_CAPACITY,
-      localizationKey(region),
-      () => this.loadStreamingProviders(region),
+    return this.providerCache.load(localizationKey(region), () =>
+      this.loadStreamingProviders(region),
     );
   }
 
@@ -169,13 +141,7 @@ export class TmdbDiscoveryProvider {
     key: string,
     load: () => Promise<SearchResponse>,
   ): Promise<SearchResponse> {
-    return cachedLoad(
-      this.cache,
-      this.requests,
-      SEARCH_CACHE_CAPACITY,
-      localizationKey(key),
-      load,
-    );
+    return this.cache.load(localizationKey(key), load);
   }
 
   private async loadStreamingPool(
@@ -202,35 +168,50 @@ export class TmdbDiscoveryProvider {
       mediaType: 'tv',
       query,
     } as const;
-    const [movies, series, active] = await Promise.all([
-      this.fetchPage('streaming-movies', 1, movieRoute),
-      this.fetchPage('streaming-series', 1, seriesRoute),
-      this.fetchPage('streaming-series', 1, {
-        ...seriesRoute,
-        query: { ...query, 'air_date.gte': since, 'air_date.lte': today },
-      }),
-    ]);
+    const activeRoute = {
+      ...seriesRoute,
+      query: { ...query, 'air_date.gte': since, 'air_date.lte': today },
+    } as const;
+    const [movies, series, active, onTheAir, trendingSeries, trendingMovies] =
+      await Promise.all([
+        this.fetchRawPage('streaming-movies', 1, movieRoute),
+        this.fetchRawPage('streaming-series', 1, seriesRoute),
+        this.fetchRawPage('streaming-series', 1, activeRoute),
+        this.listTitleKeys('tv', '/tv/on_the_air', 'streaming-on-the-air', 2),
+        this.listTitleKeys(
+          'tv',
+          '/trending/tv/week',
+          'streaming-trending-series',
+          1,
+        ),
+        this.listTitleKeys(
+          'movie',
+          '/trending/movie/week',
+          'streaming-trending-movies',
+          1,
+        ),
+      ]);
     const extras = await Promise.all([
-      ...(movies.totalPages > 1
-        ? [this.fetchPage('streaming-movies', 2, movieRoute)]
+      ...(movies.response.totalPages > 1
+        ? [this.fetchRawPage('streaming-movies', 2, movieRoute)]
         : []),
-      ...(series.totalPages > 1
-        ? [this.fetchPage('streaming-series', 2, seriesRoute)]
+      ...(series.response.totalPages > 1
+        ? [this.fetchRawPage('streaming-series', 2, seriesRoute)]
         : []),
     ]);
+    const pages = [movies, series, active, ...extras];
     const results = rankStreaming(
-      [
-        ...movies.results,
-        ...series.results,
-        ...extras.flatMap((response) => response.results),
-        ...active.results,
-      ],
-      new Set(
-        active.results
-          .filter((item) => item.mediaType === 'tv')
-          .map((item) => item.id),
-      ),
-      Date.now(),
+      pages.flatMap((page) => page.response.results),
+      {
+        now: Date.now(),
+        onTheAir: new Set(onTheAir),
+        recentEpisodes: new Set(
+          active.response.results.map((item) => identityKey(item)),
+        ),
+        trendingRank: trendingRanks([...trendingSeries, ...trendingMovies]),
+        signals: new Map(pages.flatMap((page) => [...page.signals])),
+        trendingSlots: TRENDING_LIST_SIZE,
+      },
     );
 
     return {
@@ -239,6 +220,42 @@ export class TmdbDiscoveryProvider {
       totalPages: results.length ? 1 : 0,
       totalResults: results.length,
     };
+  }
+
+  /**
+   * Optional current-relevance lists. A failed list leaves its signal absent rather than
+   * failing the whole streaming pool.
+   */
+  private async listTitleKeys(
+    mediaType: 'movie' | 'tv',
+    path: string,
+    operation: string,
+    pages: number,
+  ): Promise<string[]> {
+    const bodies = await Promise.allSettled(
+      Array.from({ length: pages }, (_, index) =>
+        this.transport.request({
+          path,
+          operation,
+          query: { page: String(index + 1) },
+          validateBody: (value) => {
+            searchPage(value);
+          },
+        }),
+      ),
+    );
+
+    return bodies.flatMap((body) =>
+      body.status === 'fulfilled'
+        ? searchPage(body.value).results.flatMap((entry) => {
+            const id = searchRecord(entry)?.id;
+
+            return typeof id === 'number' && Number.isSafeInteger(id) && id > 0
+              ? [`${mediaType}:${id}`]
+              : [];
+          })
+        : [],
+    );
   }
 
   private async loadStreamingProviders(
@@ -403,8 +420,16 @@ export class TmdbDiscoveryProvider {
   private async fetchPage(
     section: DiscoverySection,
     page: number,
-    { path, mediaType, query = {} }: DiscoveryRoute,
+    route: DiscoveryRoute,
   ): Promise<SearchResponse> {
+    return (await this.fetchRawPage(section, page, route)).response;
+  }
+
+  private async fetchRawPage(
+    section: DiscoverySection,
+    page: number,
+    { path, mediaType, query = {} }: DiscoveryRoute,
+  ): Promise<RawPage> {
     const body = await this.transport.request({
       path,
       operation: `discover-${section}`,
@@ -418,77 +443,42 @@ export class TmdbDiscoveryProvider {
       },
     });
 
-    return mapSearch(body, mediaType, this.config.imageBaseUrl);
+    return {
+      response: mapSearch(body, mediaType, this.config.imageBaseUrl),
+      signals: rawSignals(body, mediaType),
+    };
   }
 }
 
-function validateProviderCatalog(value: unknown): void {
-  if (
-    !value ||
-    typeof value !== 'object' ||
-    Array.isArray(value) ||
-    !Array.isArray((value as Record<string, unknown>).results)
-  ) {
-    throw new BadGatewayException('Streaming provider response was invalid');
-  }
+/** Mapped page plus internal ranking metadata keyed by mediaType:id. */
+interface RawPage {
+  response: SearchResponse;
+  signals: Map<string, TitleSignals>;
 }
 
-type CatalogProvider = StreamingProviderInfo & { priority: number };
+function rawSignals(
+  body: unknown,
+  mediaType: DiscoveryRoute['mediaType'],
+): Map<string, TitleSignals> {
+  const signals = new Map<string, TitleSignals>();
 
-function providerCatalogResults(
-  value: unknown,
-  imageBaseUrl: string,
-  region: string,
-): CatalogProvider[] {
-  const results = (value as { results: unknown[] }).results;
+  if (mediaType === 'all') {
+    return signals;
+  }
 
-  return results.flatMap((entry) => {
-    if (!entry || typeof entry !== 'object' || Array.isArray(entry)) {
-      return [];
+  for (const entry of searchPage(body).results) {
+    const id = searchRecord(entry)?.id;
+
+    if (typeof id === 'number') {
+      signals.set(`${mediaType}:${id}`, rankingSignals(entry, mediaType));
     }
+  }
 
-    const provider = entry as Record<string, unknown>;
+  return signals;
+}
 
-    if (
-      !Number.isSafeInteger(provider.provider_id) ||
-      typeof provider.provider_id !== 'number' ||
-      provider.provider_id < 1 ||
-      typeof provider.provider_name !== 'string' ||
-      !provider.provider_name.trim()
-    ) {
-      return [];
-    }
-
-    const logoUrl =
-      typeof provider.logo_path === 'string' &&
-      provider.logo_path.startsWith('/')
-        ? `${imageBaseUrl.replace(/\/t\/p\/[^/]+\/?$/, '/t/p/w92')}${provider.logo_path}`
-        : undefined;
-    const priorities = provider.display_priorities;
-    const regionalPriority =
-      priorities && typeof priorities === 'object' && !Array.isArray(priorities)
-        ? (priorities as Record<string, unknown>)[region]
-        : undefined;
-    const priority =
-      typeof regionalPriority === 'number' &&
-      Number.isFinite(regionalPriority) &&
-      regionalPriority >= 0
-        ? regionalPriority
-        : typeof provider.display_priority === 'number' &&
-            Number.isFinite(provider.display_priority) &&
-            provider.display_priority >= 0
-          ? provider.display_priority
-          : Number.MAX_SAFE_INTEGER;
-
-    return [
-      {
-        id: provider.provider_id,
-        name: provider.provider_name.trim(),
-        priority,
-        ...(logoUrl && { logoUrl }),
-      },
-    ];
-  });
+function trendingRanks(keys: readonly string[]): Map<string, number> {
+  return new Map(keys.map((key, index) => [key, index]));
 }
 
 function discoveryDate(item: SearchResult): string | undefined {

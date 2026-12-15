@@ -1,7 +1,14 @@
 import { TextDecoder, TextEncoder } from 'node:util';
+import { afterEach } from 'vitest';
 import '@testing-library/jest-dom/vitest';
 
 import './i18n';
+import { clearRequestCaches } from './util/requestCache';
+
+// Module-level request caches must not carry responses from one test into the next.
+afterEach(() => {
+  clearRequestCaches();
+});
 
 Object.defineProperties(globalThis, {
   TextDecoder: { value: TextDecoder },

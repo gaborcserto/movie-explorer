@@ -21,14 +21,20 @@ function title(
 function response(
   results: RecommendationTitle[] = [],
   availability: 'available' | 'partial' = 'available',
-): RelatedTitlesResponse {
-  return { results, availability };
+) {
+  return {
+    results,
+    availability,
+    ranks: new Map(results.map((item, rank) => [item.id, rank])),
+  };
 }
 
 describe('Favorites-based recommendations', () => {
   const provider = {
     findRecommendationPool: jest.fn(),
-    findFavoriteSimilar: jest.fn(),
+    findFavoriteCandidates: jest.fn(),
+    findCrossMediaCandidates: jest.fn(),
+    findTitleSignals: jest.fn(),
   };
   const service = new RecommendationsService(provider);
   const preferences: PersonalizedRecommendationRequest = {
@@ -39,14 +45,17 @@ describe('Favorites-based recommendations', () => {
 
   beforeEach(() => {
     jest.resetAllMocks();
-    provider.findFavoriteSimilar.mockResolvedValue(response());
+    provider.findFavoriteCandidates.mockResolvedValue(response());
+    provider.findTitleSignals.mockRejectedValue(
+      new Error('detail unavailable'),
+    );
     provider.findRecommendationPool.mockResolvedValue(response());
   });
 
   it.each(['movie', 'tv'] as const)(
     'uses only the selected %s seeds and Popular pool',
     async (mediaType) => {
-      provider.findFavoriteSimilar.mockResolvedValue(
+      provider.findFavoriteCandidates.mockResolvedValue(
         response([title(8, mediaType)]),
       );
       provider.findRecommendationPool.mockResolvedValue(
@@ -60,7 +69,7 @@ describe('Favorites-based recommendations', () => {
         availability: 'available',
         results: [title(8, mediaType), title(9, mediaType)],
       });
-      expect(provider.findFavoriteSimilar.mock.calls).toEqual([
+      expect(provider.findFavoriteCandidates.mock.calls).toEqual([
         [mediaType, 1],
         [mediaType, 2],
         [mediaType, 3],
@@ -88,11 +97,11 @@ describe('Favorites-based recommendations', () => {
 
     expect(result.results).toEqual([title(5)]);
     expect(result.source).toBe('popular');
-    expect(provider.findFavoriteSimilar).not.toHaveBeenCalled();
+    expect(provider.findFavoriteCandidates).not.toHaveBeenCalled();
   });
 
   it('ranks overlap before mean source position and deterministic IDs, regardless of seed arrival', async () => {
-    provider.findFavoriteSimilar.mockImplementation(
+    provider.findFavoriteCandidates.mockImplementation(
       async (_type: string, id: number) => {
         if (id === 1) {
           await Promise.resolve();
@@ -119,7 +128,7 @@ describe('Favorites-based recommendations', () => {
   });
 
   it('counts each candidate once per seed and excludes seed, saved, invalid and wrong-media titles', async () => {
-    provider.findFavoriteSimilar.mockResolvedValue(
+    provider.findFavoriteCandidates.mockResolvedValue(
       response([
         title(1),
         title(4),
@@ -136,7 +145,7 @@ describe('Favorites-based recommendations', () => {
   });
 
   it('keeps ten personalized results and avoids unnecessary Popular requests', async () => {
-    provider.findFavoriteSimilar.mockResolvedValue(
+    provider.findFavoriteCandidates.mockResolvedValue(
       response(Array.from({ length: 10 }, (_, index) => title(index + 10))),
     );
     const result = await service.personalize(preferences);
@@ -147,7 +156,7 @@ describe('Favorites-based recommendations', () => {
   });
 
   it('fills remaining slots without duplicates or an unlimited refill loop', async () => {
-    provider.findFavoriteSimilar.mockResolvedValue(
+    provider.findFavoriteCandidates.mockResolvedValue(
       response([title(10), title(11)]),
     );
     provider.findRecommendationPool.mockResolvedValue(
@@ -175,7 +184,7 @@ describe('Favorites-based recommendations', () => {
   });
 
   it('ranks fallback by multiple seed genres and quality, preserving exclusions and stable diversity', async () => {
-    provider.findFavoriteSimilar.mockImplementation(
+    provider.findFavoriteCandidates.mockImplementation(
       async (_type: string, id: number) => ({
         ...response([title(10)]),
         sourceSignals: {
@@ -219,24 +228,19 @@ describe('Favorites-based recommendations', () => {
     ]);
   });
 
-  it('uses multi-seed support as a boost while allowing a large quality gap to win', async () => {
-    provider.findFavoriteSimilar.mockImplementation(
-      async (_type: string, id: number) => ({
-        ...response(id === 1 ? [title(10), title(20)] : [title(20)]),
-        scores: new Map([
-          [10, 0.9],
-          [20, 0.2],
-        ]),
-      }),
+  it('ranks a title supported by two Favorites above one supported only by a higher list position', async () => {
+    provider.findFavoriteCandidates.mockImplementation(
+      async (_type: string, id: number) =>
+        id === 1 ? response([title(10), title(20)]) : response([title(20)]),
     );
 
     expect(
       (await service.personalize(preferences)).results.map(({ id }) => id),
-    ).toEqual([10, 20]);
+    ).toEqual([20, 10]);
   });
 
   it('preserves usable partial Similar results and marks a full fallback as degraded', async () => {
-    provider.findFavoriteSimilar
+    provider.findFavoriteCandidates
       .mockResolvedValueOnce(response([title(10)], 'partial'))
       .mockRejectedValueOnce(new BadGatewayException())
       .mockResolvedValueOnce(response([title(11)]));
@@ -251,7 +255,7 @@ describe('Favorites-based recommendations', () => {
   });
 
   it('uses degraded Popular when all seeds fail and retries seeds independently on the next request', async () => {
-    provider.findFavoriteSimilar.mockRejectedValue(
+    provider.findFavoriteCandidates.mockRejectedValue(
       new GatewayTimeoutException(),
     );
     provider.findRecommendationPool.mockResolvedValue(response([title(10)]));
@@ -262,17 +266,17 @@ describe('Favorites-based recommendations', () => {
       results: [title(10)],
     });
 
-    provider.findFavoriteSimilar.mockResolvedValue(response([title(11)]));
+    provider.findFavoriteCandidates.mockResolvedValue(response([title(11)]));
 
     expect(await service.personalize(preferences)).toMatchObject({
       source: 'mixed',
       availability: 'available',
     });
-    expect(provider.findFavoriteSimilar).toHaveBeenCalledTimes(6);
+    expect(provider.findFavoriteCandidates).toHaveBeenCalledTimes(6);
   });
 
   it('retains personalized results if Popular fails', async () => {
-    provider.findFavoriteSimilar.mockResolvedValue(response([title(10)]));
+    provider.findFavoriteCandidates.mockResolvedValue(response([title(10)]));
     provider.findRecommendationPool.mockRejectedValue(
       new BadGatewayException(),
     );
@@ -289,7 +293,7 @@ describe('Favorites-based recommendations', () => {
     new GatewayTimeoutException(),
     new HttpException({ retryAfter: 30 }, 429),
   ])('preserves classified complete failures: %s', async (error) => {
-    provider.findFavoriteSimilar.mockRejectedValue(error);
+    provider.findFavoriteCandidates.mockRejectedValue(error);
     provider.findRecommendationPool.mockRejectedValue(
       new BadGatewayException(),
     );
@@ -316,7 +320,7 @@ describe('Favorites-based recommendations', () => {
 
   it('starts at most three concurrent Similar calls and starts fallback only after they settle', async () => {
     const releases: Array<(value: RelatedTitlesResponse) => void> = [];
-    provider.findFavoriteSimilar.mockImplementation(
+    provider.findFavoriteCandidates.mockImplementation(
       () => new Promise((resolve) => releases.push(resolve)),
     );
     const pending = service.personalize(preferences);
@@ -330,7 +334,41 @@ describe('Favorites-based recommendations', () => {
     const result = await pending;
 
     expect(result.results.map((item) => item.id)).toEqual([10, 11, 12]);
-    expect(provider.findFavoriteSimilar).toHaveBeenCalledTimes(3);
+    expect(provider.findFavoriteCandidates).toHaveBeenCalledTimes(3);
     expect(provider.findRecommendationPool).toHaveBeenCalledTimes(1);
+  });
+
+  it('stops one Favorite from filling the list while the other seed keeps its titles', async () => {
+    const dominant = Array.from({ length: 10 }, (_, index) =>
+      title(10 + index),
+    );
+    const secondary = [title(30), title(31)];
+    provider.findFavoriteCandidates.mockImplementation(
+      async (_type: string, id: number) => {
+        if (id === 1) {
+          return {
+            ...response(dominant),
+            scores: new Map(dominant.map((item) => [item.id, 0.9])),
+          };
+        }
+        if (id === 2) {
+          return {
+            ...response(secondary),
+            scores: new Map(secondary.map((item) => [item.id, 0.5])),
+          };
+        }
+
+        return response();
+      },
+    );
+
+    const result = await service.personalize(preferences);
+
+    // The second Favorite's titles enter the first visible cards; the dominant seed is capped at four.
+    expect(result.results.map((item) => item.id)).toEqual([
+      10, 30, 11, 31, 12, 13, 14, 15, 16, 17,
+    ]);
+    expect(result.source).toBe('favorites');
+    expect(provider.findRecommendationPool).not.toHaveBeenCalled();
   });
 });

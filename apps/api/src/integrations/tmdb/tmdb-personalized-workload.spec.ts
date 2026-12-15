@@ -29,13 +29,15 @@ describe('deployment recommendation workload budgets', () => {
     fetchMock.mockImplementation(async (url: URL) => {
       active += 1;
       peak = Math.max(peak, active);
-      const similar = url.pathname.endsWith('/similar');
+      const seedList =
+        url.pathname.endsWith('/similar') ||
+        url.pathname.endsWith('/recommendations');
       const source = /\/(movie|tv)\/\d+$/.test(url.pathname);
       const page = Number(url.searchParams.get('page'));
 
       // Just under each transport deadline: 6s seeds, then two 8s pool rounds.
       await new Promise((resolve) =>
-        setTimeout(resolve, source ? 1490 : similar ? 5990 : 7990),
+        setTimeout(resolve, source ? 1490 : seedList ? 5990 : 7990),
       );
       active -= 1;
 
@@ -47,11 +49,12 @@ describe('deployment recommendation workload budgets', () => {
         return Response.json({
           id: Number(url.pathname.split('/').pop()),
           genres: [],
+          keywords: { keywords: [] },
         });
       }
 
       const results =
-        similar || mode === 'empty'
+        seedList || mode === 'empty'
           ? []
           : Array.from({ length: 20 }, (_, index) => ({
               id: page * 100 + index,
@@ -101,14 +104,16 @@ describe('deployment recommendation workload budgets', () => {
         result.results.every((title) => title.mediaType === mediaType),
       ).toBe(true);
       expect(result.source).toBe('popular');
-      expect(fetchMock).toHaveBeenCalledTimes(seeds.length * 2 + 5);
-      expect(peak).toBe(Math.max(4, seeds.length * 2));
+      // Per seed: Similar, Recommendations and one shared ranking-metadata lookup.
+      expect(fetchMock).toHaveBeenCalledTimes(seeds.length * 3 + 5);
+      expect(peak).toBe(Math.max(4, seeds.length * 3));
       expect(Date.now() - started).toBe(seeds.length ? 21970 : 15980);
 
       const warm = service.personalize(preferences);
       await jest.runAllTimersAsync();
 
       expect((await warm).results).toHaveLength(10);
+      // Warm: seed lists, metadata and the Popular pool are all cached; no upstream calls.
       expect(fetchMock).toHaveBeenCalledTimes(seeds.length * 3 + 5);
     },
   );
@@ -131,9 +136,11 @@ describe('deployment recommendation workload budgets', () => {
     expect(
       (await pending).every((result) => result.results.length === 10),
     ).toBe(true);
-    expect(fetchMock).toHaveBeenCalledTimes(9 + 5);
-    // Similar limits are per request, not a process-wide semaphore.
-    expect(peak).toBe(9);
+    // Concurrent requests share in-flight seed lists and metadata: three seeds x two lists,
+    // three metadata lookups, and five Popular pages.
+    expect(fetchMock).toHaveBeenCalledTimes(3 * 2 + 3 + 5);
+    // Lists and metadata run together; the shared Popular pool does not add concurrency.
+    expect(peak).toBe(3 * 2 + 3);
   });
 
   it('isolates Movie and Series pools for concurrent mixed-library requests', async () => {
@@ -148,7 +155,7 @@ describe('deployment recommendation workload budgets', () => {
     await jest.runAllTimersAsync();
     const results = await pending;
 
-    expect(fetchMock).toHaveBeenCalledTimes(14);
+    expect(fetchMock).toHaveBeenCalledTimes(16);
     expect(
       results[0].results.every((title) => title.mediaType === 'movie'),
     ).toBe(true);
@@ -180,6 +187,8 @@ describe('deployment recommendation workload budgets', () => {
     await jest.runAllTimersAsync();
 
     expect(await recovered).toMatchObject({ availability: 'available' });
+    // Partial run: two seed lists, metadata, five pool pages. Recovery: only the five pool pages,
+    // because the partial pool was not cached and lists and metadata were.
     expect(fetchMock).toHaveBeenCalledTimes(13);
 
     mode = 'empty';
@@ -212,7 +221,7 @@ describe('deployment recommendation workload budgets', () => {
     await jest.runAllTimersAsync();
     await assertion;
 
-    expect(fetchMock).toHaveBeenCalledTimes(7);
-    expect(peak).toBe(6);
+    expect(fetchMock).toHaveBeenCalledTimes(3 * 2 + 3 + 1);
+    expect(peak).toBe(3 * 2 + 3);
   });
 });

@@ -40,6 +40,7 @@ describe('bounded source metadata enrichment', () => {
         : Response.json({
             id: Number(url.pathname.split('/').pop()),
             genres: [{ id: 80 }, { id: 18 }],
+            keywords: { keywords: [{ id: 9999 }] },
             vote_average: 8.8,
             vote_count: 10000,
           }),
@@ -62,30 +63,45 @@ describe('bounded source metadata enrichment', () => {
     expect(results[0].results[0].id).toBe(21);
     expect(results[0].results).toHaveLength(10);
     expect(results[0].sourceSignals?.genreIds).toEqual([80, 18]);
+    // Two lists and one source shared by both kinds.
     expect(fetchMock).toHaveBeenCalledTimes(3);
 
     await related.find('movie', 1, 'similar');
+    expect(fetchMock).toHaveBeenCalledTimes(3);
+
+    // The list expires after six hours; the source (twelve hours) is still fresh.
+    await jest.advanceTimersByTimeAsync(7 * 60 * 60 * 1000);
+    await related.find('movie', 1, 'similar');
     expect(fetchMock).toHaveBeenCalledTimes(4);
 
-    await jest.advanceTimersByTimeAsync(5 * 60 * 1000);
+    await jest.advanceTimersByTimeAsync(12 * 60 * 60 * 1000);
     await related.find('movie', 1, 'similar');
     expect(fetchMock).toHaveBeenCalledTimes(6);
   });
 
   it('reuses primary details, isolates media identity, and bounds cache retention', async () => {
     const related = create();
-    related.remember('movie', 1, { id: 1, genres: [{ id: 80 }] });
+    related.remember('movie', 1, {
+      id: 1,
+      genres: [{ id: 80 }],
+      keywords: { keywords: [{ id: 9999 }] },
+    });
     await related.find('movie', 1, 'similar');
     expect(fetchMock).toHaveBeenCalledTimes(1);
 
     await related.find('tv', 1, 'similar');
     expect(fetchMock).toHaveBeenCalledTimes(3);
 
-    for (let id = 2; id <= 102; id += 1) {
-      related.remember('movie', id, { id, genres: [] });
+    // 503 entries exceed the 500-entry detail cache, evicting the oldest details first.
+    for (let id = 2; id <= 502; id += 1) {
+      related.remember('movie', id, {
+        id,
+        genres: [],
+        keywords: { keywords: [] },
+      });
     }
     await related.find('movie', 1, 'similar');
-    expect(fetchMock).toHaveBeenCalledTimes(5);
+    expect(fetchMock).toHaveBeenCalledTimes(4);
   });
 
   it('retains candidates on source timeout, discloses degradation and allows recovery', async () => {
@@ -111,11 +127,12 @@ describe('bounded source metadata enrichment', () => {
     expect(result.sourceSignals).toBeUndefined();
     expect(fetchMock).toHaveBeenCalledTimes(2);
 
+    // The list stays cached; only the missing source is requested again.
     fetchMock.mockImplementation(normalFetch);
     expect((await related.find('movie', 1, 'similar')).availability).toBe(
       'available',
     );
-    expect(fetchMock).toHaveBeenCalledTimes(4);
+    expect(fetchMock).toHaveBeenCalledTimes(3);
   });
 
   it('does not cache malformed source bodies', async () => {
@@ -130,6 +147,7 @@ describe('bounded source metadata enrichment', () => {
     expect((await related.find('movie', 1, 'similar')).availability).toBe(
       'partial',
     );
-    expect(fetchMock).toHaveBeenCalledTimes(4);
+    // The empty list is cached; the malformed source is requested on each call.
+    expect(fetchMock).toHaveBeenCalledTimes(3);
   });
 });

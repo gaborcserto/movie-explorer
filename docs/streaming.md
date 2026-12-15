@@ -38,6 +38,69 @@ filter types, not as detail-page categories.
 The homepage shows up to six featured providers. They come from a built-in reference
 list of provider names, and the remaining slots come from the regional provider catalog.
 
+### Provider ranking
+
+A provider feed loads one bounded candidate pool per provider and region. The pool is
+built from the first two TMDB pages of Movies and of Series on the provider
+(`with_watch_monetization_types=flatrate`, popularity order), plus Series with an episode
+in the past year, and the current-relevance lists below. It is cached for five minutes
+and returned in full on the first page. Load more reveals the rest on the client.
+
+Current-relevance lists (one request each, shared by every provider):
+
+- `/tv/on_the_air` (two pages): Series airing now or within the next week.
+- `/trending/tv/week` and `/trending/movie/week`: the weekly trending lists.
+
+A failed current-relevance list only removes its signal. It does not fail the pool.
+
+Movies and Series are ranked separately and then merged.
+
+| Component    | Weight | Basis                                                                                                                                  |
+| ------------ | ------ | -------------------------------------------------------------------------------------------------------------------------------------- |
+| Popularity   | 0.40   | Log scale, saturating at 400. Series values are divided by 4 first (see below).                                                         |
+| Currentness  | 0.25   | Movies: recency of release, two-year decay. Series: 1 when on the air, 0.5 with an episode in the past year, weighted by audience evidence. |
+| Trending     | 0.15   | Linear credit by position in the weekly trending list (20 places). Zero when not listed.                                               |
+| Confidence   | 0.20   | Vote certainty (`votes / (votes + 500)`) times rating divided by 10. Unknown votes or ratings earn nothing.                             |
+
+Missing data earns no credit. A series with an unknown vote count gets no currentness
+credit either, so activity needs audience evidence.
+
+TMDB popularity is not comparable across media types. On the same sort, live Series values
+ran about 3.4 to 4.4 times Movie values, so Series popularity is divided by 4 before
+scoring.
+
+The merge keeps each media type in its own order. It alternates types to balance the mix,
+and it takes the other type's best title only when that title scores at least 85% of the best
+remaining title. The first five cards therefore tend toward two or three of each type, and
+weak titles are not promoted just to reach the balance.
+
+### Measured effect (Netflix, Hungary, live TMDB)
+
+| Measure                                              | Before refinement | After refinement |
+| ---------------------------------------------------- | ----------------- | ---------------- |
+| Top-20 Series with ended or canceled status          | 1 of 10           | 3 of 10          |
+| Top-20 non-scripted, kids, or wrestling Series       | 4 of 10           | 1 of 10          |
+| Law & Order: SVU, top-20 position                     | 2                 | 2                |
+| Raw, top-20 position                                 | 4                 | 16               |
+| Sesame Street, top-20 position                       | 6                 | not in top 20    |
+
+Top 20 is the first page of the pool. Ranking is a judgment on TMDB data, not on viewing
+data. A title that is airing with a large audience (Law & Order: SVU) still ranks high,
+which is intended. Series with thin vote evidence, such as wrestling and daily kids
+programming, lose most of their current-activity credit. Series that are historically
+popular but not current move down. Well-rated ended series such as Outlander can now
+appear where they earlier did not.
+
+### Known limits of this ranking
+
+- Release and first-air dates are not streaming arrival dates.
+- TMDB popularity and trending are not provider viewing data.
+- The on-air and recent-episode lists are TMDB's view of broadcast activity, not
+  availability on the selected provider.
+- Non-scripted content is not excluded. It loses ranking credit only through the vote
+  evidence and currentness rules above.
+- The pool is bounded (about 80 titles). It is not the complete provider catalog.
+
 ## My Services
 
 - **My Services** is a saved list of providers for each region. It is stored as

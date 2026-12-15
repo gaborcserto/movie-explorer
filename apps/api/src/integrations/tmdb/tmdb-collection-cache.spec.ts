@@ -15,6 +15,7 @@ const movie = (id: number, collectionId: number | null = 10) => ({
   title: `Movie ${id}`,
   overview: 'Overview',
   genres: [],
+  keywords: { keywords: [] },
   runtime: 100,
   poster_path: null,
   vote_average: 8,
@@ -122,7 +123,8 @@ describe('bounded collection enrichment', () => {
     expect(fetchMock).toHaveBeenCalledTimes(4);
 
     await expect(service.findRelated(1, 'similar')).resolves.toEqual(first);
-    expect(fetchMock).toHaveBeenCalledTimes(6);
+    // The warm Similar request is served from the list cache: no upstream calls.
+    expect(fetchMock).toHaveBeenCalledTimes(4);
   });
 
   it('remembers confirmed absence from details but does not trust omitted or malformed references', async () => {

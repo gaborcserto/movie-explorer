@@ -28,51 +28,78 @@ const tabs = [
 ] as const;
 type RecommendationTab = (typeof tabs)[number]['value'];
 
+// Seed limits match the API: same-media Favorites first, then up to two cross-media ones.
+const SAME_MEDIA_SEED_LIMIT = 3;
+const CROSS_MEDIA_SEED_LIMIT = 2;
+
+interface LibrarySnapshot {
+  favorites: number[];
+  excluded: number[];
+  crossFavorites: number[];
+}
+
+// Only the Favorites of the other media type feed this tab; its Watched state does not.
 function librarySignature(
   items: Record<string, LibraryItem>,
   mediaType: 'movie' | 'tv'
 ) {
-  const titles = Object.values(items)
-    .filter((item) => item.mediaType === mediaType)
-    .sort((a, b) => a.id - b.id);
+  const titles = Object.values(items).sort((a, b) => a.id - b.id);
+  const ofMedia = titles.filter((item) => item.mediaType === mediaType);
+  const otherFavorites = titles.filter(
+    (item) => item.mediaType !== mediaType && item.collections.favorites
+  );
 
   return JSON.stringify({
-    favorites: titles
+    favorites: ofMedia
       .filter((item) => item.collections.favorites)
       .map((item) => item.id),
-    excluded: titles
+    excluded: ofMedia
       .filter((item) => item.collections.favorites || item.collections.watched)
       .map((item) => item.id),
+    crossFavorites: otherFavorites.map((item) => item.id),
   });
+}
+
+// Spread seeds across sorted IDs, independent of insertion order and snapshot edits.
+function spreadSeeds(ids: number[], limit: number): number[] {
+  const count = Math.min(limit, ids.length);
+
+  return Array.from(
+    { length: count },
+    (_, index) =>
+      ids[
+        count === 1 ? 0 : Math.floor((index * (ids.length - 1)) / (count - 1))
+      ]
+  );
 }
 
 function recommendationSource(
   libraryKey: string,
   mediaType: 'movie' | 'tv'
 ): RecommendationSource {
-  const library: { favorites: number[]; excluded: number[] } =
-    JSON.parse(libraryKey);
-  const count = Math.min(3, library.favorites.length);
-  // Spread seeds across sorted IDs, independent of insertion order and snapshot edits.
-  const favoriteIds = Array.from(
-    { length: count },
-    (_, index) =>
-      library.favorites[
-        count === 1
-          ? 0
-          : Math.floor((index * (library.favorites.length - 1)) / (count - 1))
-      ]
+  const library: LibrarySnapshot = JSON.parse(libraryKey);
+  const favoriteIds = spreadSeeds(library.favorites, SAME_MEDIA_SEED_LIMIT);
+  const crossMediaFavoriteIds = spreadSeeds(
+    library.crossFavorites,
+    CROSS_MEDIA_SEED_LIMIT
   );
+  const personalized =
+    favoriteIds.length > 0 ||
+    crossMediaFavoriteIds.length > 0 ||
+    library.excluded.length > 0;
 
   return {
     category: mediaType === 'movie' ? 'popular-movies' : 'popular-series',
     libraryKey,
-    ...(favoriteIds.length || library.excluded.length
+    ...(personalized
       ? {
           preferences: {
             mediaType,
             favoriteIds,
             excludedIds: library.excluded,
+            ...(crossMediaFavoriteIds.length > 0 && {
+              crossMediaFavoriteIds,
+            }),
           },
         }
       : {}),

@@ -1,10 +1,11 @@
-import { ApiProperty, PickType } from '@nestjs/swagger';
+import { ApiProperty, ApiPropertyOptional, PickType } from '@nestjs/swagger';
 import {
   ArrayMaxSize,
   ArrayUnique,
   IsArray,
   IsIn,
   IsInt,
+  IsOptional,
   Min,
   Max,
 } from 'class-validator';
@@ -88,6 +89,23 @@ export class PersonalizedRecommendationBody implements PersonalizedRecommendatio
   @Min(1, { each: true })
   @Max(Number.MAX_SAFE_INTEGER, { each: true })
   favoriteIds: number[];
+
+  @ApiPropertyOptional({
+    type: 'array',
+    items: { type: 'integer', minimum: 1, maximum: Number.MAX_SAFE_INTEGER },
+    maxItems: 2,
+    uniqueItems: true,
+    description:
+      'Optional. Up to two Favorite IDs of the other media type. They seed this media type through shared thematic keywords and rank below same-media seeds. Omit when there are none.',
+  })
+  @IsOptional()
+  @IsArray()
+  @ArrayMaxSize(2)
+  @ArrayUnique()
+  @IsInt({ each: true })
+  @Min(1, { each: true })
+  @Max(Number.MAX_SAFE_INTEGER, { each: true })
+  crossMediaFavoriteIds?: number[];
 
   @ApiProperty({
     type: 'array',

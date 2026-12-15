@@ -56,7 +56,7 @@ export class RecommendationsController {
   @ApiOperation({
     summary: 'Recommend titles using bounded Favorite IDs',
     description:
-      'At most three seeds, one Similar page each with a six-second ceiling. Each seed also uses cached source metadata or one parallel lookup capped at 1.5 seconds (at most six concurrent upstream calls). Genre, rating confidence and source relevance determine stable ranking. Favorites and Watched are excluded. Popular fills remaining slots using seed relevance. No final response cache or automatic retries. No preference logging or persistence. Unknown body fields and query parameters are rejected.',
+      'At most three same-media seeds, each with TMDB Similar and Recommendations first pages (six-second ceiling). Up to two optional cross-media seeds use a keyword discover query on the requested media type instead, and score below same-media seeds. Seed lists are cached for six hours and title metadata for twelve hours, so an unchanged Favorite is not requested again when the collection changes. Genre, rating confidence and source relevance determine stable ranking, and Favorites and Watched are excluded. Popular fills remaining slots using seed relevance. The personalized response itself is not cached. No preference logging or persistence. Unknown body fields and query parameters are rejected.',
   })
   @ApiOkResponse({ type: PersonalizedRecommendationResponseDto })
   @ApiNotFoundResponse({

@@ -46,11 +46,54 @@ export function rankingSignals(
       ? row.popularity
       : undefined;
 
+  const collectionId = positiveInteger(
+    searchRecord(row.belongs_to_collection)?.id,
+  );
+
   return {
     genreIds: [...new Set(genreIds)],
+    keywordIds: keywordIdsOf(row),
+    collectionId,
     rating,
     voteCount,
     popularity,
     year: date ? Number(date.slice(0, 4)) : undefined,
   };
+}
+
+// Detail responses only: list endpoints omit keywords, so absence stays "unknown".
+function keywordIdsOf(row: Record<string, unknown>): number[] | undefined {
+  // searchRecord requires an id, which the keyword container does not have.
+  const block = plainObject(row.keywords);
+  const entries = Array.isArray(block?.keywords)
+    ? block.keywords
+    : Array.isArray(block?.results)
+      ? block.results
+      : undefined;
+
+  if (!entries) {
+    return undefined;
+  }
+
+  return [
+    ...new Set(
+      entries.flatMap((entry: unknown) => {
+        const id = positiveInteger(searchRecord(entry)?.id);
+
+        return id === undefined ? [] : [id];
+      }),
+    ),
+  ];
+}
+
+function positiveInteger(value: unknown): number | undefined {
+  return typeof value === 'number' && Number.isSafeInteger(value) && value > 0
+    ? value
+    : undefined;
+}
+
+function plainObject(value: unknown): Record<string, unknown> | undefined {
+  return value && typeof value === 'object' && !Array.isArray(value)
+    ? (value as Record<string, unknown>)
+    : undefined;
 }

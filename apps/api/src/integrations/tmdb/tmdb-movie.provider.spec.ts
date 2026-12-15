@@ -477,7 +477,7 @@ describe('TmdbMovieProvider', () => {
       expect.objectContaining({
         pathname: '/3/movie/1',
         search:
-          '?language=en-US&append_to_response=credits%2Cimages%2Cvideos&include_image_language=en%2Cnull&include_video_language=en%2Cnull',
+          '?language=en-US&append_to_response=credits%2Cimages%2Cvideos%2Ckeywords&include_image_language=en%2Cnull&include_video_language=en%2Cnull',
       }),
       expect.any(Object),
     );

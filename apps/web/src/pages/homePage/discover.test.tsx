@@ -73,7 +73,8 @@ describe('Discover page', () => {
     expect(
       screen.getByRole('group', { name: 'Scroll Trending Movies cards' })
     ).toBeInTheDocument();
-    expect(getDiscoverySection).toHaveBeenCalledTimes(3);
+    // Trending is requested once for the featured hero and both Trending rows, then shared.
+    expect(getDiscoverySection).toHaveBeenCalledTimes(1);
     expect(screen.queryByText('Your Library')).not.toBeInTheDocument();
     expect(screen.queryByText('Popular People')).not.toBeInTheDocument();
     expect(getDiscoverySection).toHaveBeenCalledWith(
@@ -235,7 +236,8 @@ describe('Discover page', () => {
     );
     await user.click(await screen.findByRole('button', { name: 'Try again' }));
 
-    expect(getDiscoverySection).toHaveBeenCalledTimes(5);
+    // Initial loads share trending; the retry requests only the failed section again.
+    expect(getDiscoverySection).toHaveBeenCalledTimes(3);
     expect(getDiscoverySection).toHaveBeenLastCalledWith(
       'new-movies',
       expect.any(AbortSignal),

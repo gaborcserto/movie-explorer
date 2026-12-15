@@ -18,7 +18,7 @@ OMDb is optional. When `OMDB_API_KEY` is unset, rating requests return
 
 | Aspect          | Behavior                                                                                                                                                                                                         |
 | --------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Timeout         | `TMDB_REQUEST_TIMEOUT_MS` (default 8000) applies to each TMDB request. Some operations use shorter budgets: related-title ranking metadata 1.5 s, favorite Similar lookups 6 s, collection enrichment 3 s total. |
+| Timeout         | `TMDB_REQUEST_TIMEOUT_MS` (default 8000) applies to each TMDB request. Some operations use shorter budgets: related-title ranking metadata 1.5 s, favorite seed lookups (Similar and Recommendations lists) 6 s, collection enrichment 3 s total. |
 | Retries         | None. The transport does not retry failed requests.                                                                                                                                                              |
 | Concurrency     | Concurrent callers for the same cache key share one in-flight request.                                                                                                                                           |
 | Failure caching | Failed and partial results are not cached. Recommendation pools cache only fully available results.                                                                                                              |
@@ -45,12 +45,14 @@ when the process restarts.
 
 | Cache                                              | Key                                      | TTL                                       | Capacity                              | Notes                                         |
 | -------------------------------------------------- | ---------------------------------------- | ----------------------------------------- | ------------------------------------- | --------------------------------------------- |
-| Recommendation pools (`TmdbRecommendationPools`)   | Category, language, region               | 30 min                                    | 4 pools                               | Only fully available pools are stored         |
+| Popular and top-rated pools (`TmdbRecommendationPools`) | Category, language, region          | 30 min; stale for 30 min on upstream failure | 4 pools                        | Only fully available pools are stored; shared in-flight loads |
 | Discovery feeds, search pages, and streaming pools | Section or query, page, language, region | 5 min                                     | 100 entries                           | Shared in-flight loads                        |
 | Streaming provider list                            | Region                                   | 5 min                                     | 32 entries                            |                                               |
-| Related-title ranking metadata                     | Title, language, region                  | 5 min                                     | Expired entries pruned; no fixed size | Used to rank Similar and Recommendations      |
+| Title detail metadata (`TmdbRelatedTitles`)       | Title, language, region                  | 12 h                                      | 500 entries                           | Includes keywords; keyword-less responses are not stored |
+| Similar and Recommendations lists                  | Title, list kind, language, region       | 6 h                                       | 200 entries                           | Shared by title pages and homepage seeds; available lists only |
+| Cross-media keyword discover                       | Target type, keyword query, language, region | 6 h                                   | 200 entries                           | First page; available pages only              |
 | Movie collections                                  | Collection ID                            | 30 min                                    | 100 collections                       | Collection membership references: 500 entries |
-| Genre lists                                        | Language                                 | 60 min                                    | Single list per language              |                                               |
+| Genre lists                                        | Language                                 | 60 min; stale for 60 min on upstream failure | 4 languages                        | Shared in-flight loads; failures not stored   |
 | OMDb ratings                                       | Title                                    | 1 h when available; 60 s when unavailable | 500 entries                           |                                               |
 
 ## Mapping and contracts

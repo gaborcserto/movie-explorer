@@ -159,7 +159,8 @@ describe('<App />', () => {
       screen.getByRole('navigation', { name: 'Main navigation' })
     ).toBeInTheDocument();
     expect(getMovies).not.toHaveBeenCalled();
-    expect(getDiscoverySection).toHaveBeenCalledTimes(3);
+    // The featured hero and the Trending rows share one request for the same endpoint.
+    expect(getDiscoverySection).toHaveBeenCalledTimes(1);
   });
 
   test('hides homepage discovery when a search or browsing tab is active', async () => {

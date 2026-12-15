@@ -75,10 +75,13 @@ describe('TmdbDiscoveryProvider', () => {
       ).size,
     ).toBe(80);
     expect(fetchMock).toHaveBeenCalledTimes(count);
-    expect(count).toBe(7);
+    // Providers, five discovery pages, and four current-relevance lists (on-air x2, trending x2).
+    expect(count).toBe(11);
     expect(
       fetchMock.mock.calls.every(([url]) =>
-        /\/(discover|watch\/providers)\//.test(new URL(String(url)).pathname),
+        /\/(discover|watch\/providers|tv\/on_the_air|trending)(\/|$)/.test(
+          new URL(String(url)).pathname,
+        ),
       ),
     ).toBe(true);
   });
@@ -107,8 +110,15 @@ describe('TmdbDiscoveryProvider', () => {
       provider.find('popular-movies'),
     ]);
 
+    // The expired popular-series entry is still usable as stale for thirty minutes.
     expect(first).toBe(second);
     expect(fetchMock).toHaveBeenCalledTimes(3);
+    expect(provider['cache'].size).toBe(2);
+
+    now.mockReturnValue(1000 + 36 * 60 * 1000);
+    await provider.find('popular-movies');
+    await new Promise((resolve) => setImmediate(resolve));
+
     expect(provider['cache'].size).toBe(1);
   });
 
@@ -174,6 +184,13 @@ describe('TmdbDiscoveryProvider', () => {
     ]);
 
     expect(fetchMock).toHaveBeenCalledTimes(70);
+    // Expired regions stay bounded at capacity; they are usable as stale for an hour.
+    expect(provider['providerCache'].size).toBe(32);
+
+    now.mockReturnValue(1000 + 70 * 60 * 1000);
+    await provider.findStreamingProviders('0');
+
+    expect(fetchMock).toHaveBeenCalledTimes(72);
     expect(provider['providerCache'].size).toBe(1);
   });
 

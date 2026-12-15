@@ -7,6 +7,10 @@ export interface TitleSignals {
   voteCount?: number;
   year?: number;
   popularity?: number;
+  /** Detail-only: TMDB keyword IDs; undefined when not fetched. */
+  keywordIds?: readonly number[];
+  /** Detail-only: TMDB collection (franchise) ID when the title has one. */
+  collectionId?: number;
 }
 
 function confidence(signals: TitleSignals): number {
@@ -49,11 +53,22 @@ export function genreSimilarity(
   );
 }
 
-export function scoreTitle(
+export interface ScoreBreakdown {
+  genre: number;
+  relevance: number;
+  quality: number;
+  proximity: number;
+  era: number;
+  popularity: number;
+  total: number;
+}
+
+/** Weighted components of one candidate score; exposed for ranking diagnostics. */
+export function scoreBreakdown(
   source: TitleSignals,
   candidate: TitleSignals,
   rank: number,
-): number {
+): ScoreBreakdown {
   const rating = validRating(candidate);
   const sourceRating = validRating(source);
   const certainty = confidence(candidate);
@@ -76,14 +91,28 @@ export function scoreTitle(
       ? candidate.popularity / (candidate.popularity + 100)
       : 0.5;
   const relevance = 1 / (1 + Math.max(0, rank) / 10);
+  const genre = genreSimilarity(source, candidate);
+  const parts = {
+    genre: 0.35 * genre,
+    relevance: 0.3 * relevance,
+    quality: 0.2 * 0.6 * quality,
+    proximity: 0.2 * 0.4 * proximity,
+    era: 0.1 * era,
+    popularity: 0.05 * (0.7 * certainty + 0.3 * popularity),
+  };
 
-  return (
-    0.35 * genreSimilarity(source, candidate) +
-    0.3 * relevance +
-    0.2 * (0.6 * quality + 0.4 * proximity) +
-    0.1 * era +
-    0.05 * (0.7 * certainty + 0.3 * popularity)
-  );
+  return {
+    ...parts,
+    total: Object.values(parts).reduce((sum, value) => sum + value, 0),
+  };
+}
+
+export function scoreTitle(
+  source: TitleSignals,
+  candidate: TitleSignals,
+  rank: number,
+): number {
+  return scoreBreakdown(source, candidate, rank).total;
 }
 
 export function rankTitles(
