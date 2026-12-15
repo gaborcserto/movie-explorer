@@ -5,13 +5,32 @@ export type MovieId = number;
 export type MovieSortField = 'popularity' | 'title' | 'releaseDate' | 'rating';
 export type MovieSortOrder = 'asc' | 'desc';
 
+/** TMDB watch monetization types supported by discover filters. */
+export type WatchMonetizationType =
+  | 'flatrate'
+  | 'free'
+  | 'ads'
+  | 'rent'
+  | 'buy';
+
 export interface MovieQueryParams {
   sort?: MovieSortField;
   sortOrder?: MovieSortOrder;
   search?: string;
   genre?: string | string[];
+  /** Legacy single release year; equivalent to releaseYearFrom and releaseYearTo. */
   releaseYear?: number;
+  releaseYearFrom?: number;
+  releaseYearTo?: number;
   minimumRating?: number;
+  maximumRating?: number;
+  runtimeMin?: number;
+  runtimeMax?: number;
+  /** Streaming provider IDs; any selected provider matches (OR). */
+  providers?: number[];
+  /** Region for provider and monetization filters. */
+  watchRegion?: string;
+  monetization?: WatchMonetizationType[];
   page?: number;
 }
 

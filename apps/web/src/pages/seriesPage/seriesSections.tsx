@@ -1,12 +1,14 @@
 import { useTranslation } from 'react-i18next';
 import { useId, useState } from 'react';
 import { Link } from 'react-router';
+
 import type {
   SeriesCastMember,
   SeriesDetails,
   SectionAvailability,
 } from '@movie-explorer/contracts';
 
+import { scrollToTopState } from '../../util/navigationState';
 import { i18n } from '../../i18n';
 import DetailRecommendations from '../../components/detailRecommendations';
 import CastPreview, { useCrewPreview } from '../../components/details/credits';
@@ -217,6 +219,7 @@ export default function SeriesSections({
                           {person.id ? (
                             <Link
                               to={`/person/${person.id}`}
+                              state={scrollToTopState}
                               className="person-credit-link text-link"
                             >
                               {person.name}

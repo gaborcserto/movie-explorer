@@ -15,6 +15,7 @@ import type {
 import { MOVIE_PROVIDER, MovieProvider } from './movie-provider';
 import { RatingsService } from '../ratings/ratings.service';
 import { ratingFailureReason } from '../ratings/rating-failure-reason';
+import { assertDiscoveryFilters } from '../validation/discovery-filters.dto';
 
 @Injectable()
 export class MoviesService {
@@ -104,6 +105,8 @@ export class MoviesService {
   }
 
   public findAll(query: MovieQueryParams): Promise<MovieListResponse> {
+    assertDiscoveryFilters(query);
+
     return this.movieProvider.findAll(query);
   }
 

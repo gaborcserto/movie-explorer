@@ -78,6 +78,18 @@ beforeEach(() => {
 
 afterEach(() => vi.restoreAllMocks());
 
+function inDrawerSection(heading: string) {
+  const element = screen
+    .getByRole('heading', { name: heading })
+    .closest('section');
+
+  if (!element) {
+    throw new Error(`No drawer section named ${heading}`);
+  }
+
+  return within(element);
+}
+
 test('homepage navigation reuses the Home, Movies, Series and Library links', () => {
   setup('/');
 
@@ -288,11 +300,13 @@ test('filter editing makes no requests, Apply refreshes once, and normalization 
   expect(getMovies).toHaveBeenCalledTimes(1);
 
   fireEvent.click(screen.getByRole('button', { name: /Filters & Sort/ }));
-  fireEvent.click(screen.getByRole('button', { name: 'Select drama genre' }));
-  fireEvent.change(screen.getByLabelText('Release Year'), {
+  fireEvent.click(
+    screen.getByRole('button', { name: 'drama', pressed: false })
+  );
+  fireEvent.change(inDrawerSection('Release Year').getByLabelText('From'), {
     target: { value: '2000' },
   });
-  fireEvent.change(screen.getByLabelText('Minimum TMDB rating'), {
+  fireEvent.change(inDrawerSection('TMDB rating').getByLabelText('From'), {
     target: { value: '8' },
   });
 
@@ -311,13 +325,13 @@ test('filter editing makes no requests, Apply refreshes once, and normalization 
   expect(getMovies).toHaveBeenLastCalledWith(
     expect.objectContaining({
       genres: 'drama',
-      releaseYear: '2000',
+      releaseYearFrom: '2000',
       minimumRating: '8',
     }),
     expect.any(AbortSignal)
   );
   expect(router.state.location.search).toBe(
-    '?extra=keep&filter=drama&year=2000&rating=8'
+    '?extra=keep&filter=drama&yearFrom=2000&rating=8'
   );
   expect(
     screen.getByRole('button', { name: 'Remove Drama genre filter' })

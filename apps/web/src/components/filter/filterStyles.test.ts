@@ -12,7 +12,7 @@ const stylesheet = postcss.parse(
   compile(fileURLToPath(new URL('./filter.scss', import.meta.url))).css
 );
 
-test('rounds the Sort By group and only the active button without a local minimum height', () => {
+test('Sort By is text navigation whose active option has a coral underline', () => {
   const group = declarationsForSelector(stylesheet, '.filter-sort-options');
   const buttons = declarationsForSelector(
     stylesheet,
@@ -22,23 +22,31 @@ test('rounds the Sort By group and only the active button without a local minimu
     stylesheet,
     '.filter-sort-options button[aria-pressed=true]'
   );
+  const underline = declarationsForSelector(
+    stylesheet,
+    '.filter-sort-options button:after'
+  );
 
-  expect(group).toMatchObject({ 'border-radius': '10px' });
-  expect(group).not.toHaveProperty('min-height');
-  expect(buttons).toMatchObject({ 'border-radius': '0' });
-  expect(buttons).not.toHaveProperty('min-height');
-  expect(activeButton).toMatchObject({
-    'border-radius': '8px',
-    background: '#d32f3f',
-    color: '#ffffff',
+  expect(group).not.toHaveProperty('border');
+  expect(group).not.toHaveProperty('background');
+  expect(buttons).toMatchObject({
+    background: 'transparent',
+    border: '0',
+    'border-radius': '0',
+  });
+  expect(activeButton).toMatchObject({ color: '#ffffff' });
+  expect(underline).toMatchObject({
+    background: '#f65261',
+    height: '2px',
+    transform: 'scaleX(0)',
   });
 });
 
-test('transitions Sort By selection and disables it for reduced motion', () => {
+test('transitions Sort By text color and underline, and disables both for reduced motion', () => {
   expect(
     declarationsForSelector(stylesheet, '.filter-sort-options button')
       .transition
-  ).toBe('background-color 220ms ease, color 220ms ease');
+  ).toBe('color 200ms ease');
   expect(
     declarationsForMedia(
       stylesheet,
@@ -46,21 +54,18 @@ test('transitions Sort By selection and disables it for reduced motion', () => {
       '(prefers-reduced-motion: reduce)'
     ).transition
   ).toBe('none');
+  expect(
+    declarationsForMedia(
+      stylesheet,
+      '.filter-sort-options button:after',
+      '(prefers-reduced-motion: reduce)'
+    ).transition
+  ).toBe('none');
 });
 
-test('rounds Year Picker and Minimum Rating inputs without changing the slider', () => {
+test('rounds the release year and range inputs with the shared input radius', () => {
   expect(
     declarationsForSelector(stylesheet, '.filter-panel input[type=text]')[
-      'border-radius'
-    ]
-  ).toBe('10px');
-  expect(
-    declarationsForSelector(stylesheet, '.filter-year-picker__trigger')[
-      'border-radius'
-    ]
-  ).toBe('0 10px 10px 0');
-  expect(
-    declarationsForSelector(stylesheet, '.filter-rating__input')[
       'border-radius'
     ]
   ).toBe('10px');
@@ -69,42 +74,29 @@ test('rounds Year Picker and Minimum Rating inputs without changing the slider',
   ).not.toHaveProperty('border-radius');
 });
 
-test('animates the Release Year picker in both directions and respects reduced motion', () => {
-  const dropdown = declarationsForSelector(
-    stylesheet,
-    '.filter-year-picker__list'
-  );
-
-  expect(dropdown).toMatchObject({
-    'border-radius': '10px',
-    opacity: '0',
-    transform: 'translateY(-8px)',
-    visibility: 'hidden',
-    transition: expect.stringContaining('opacity 220ms ease'),
-  });
+test('renders Use my services and availability as pressable toggles with coral selection', () => {
   expect(
-    declarationsForSelector(
-      stylesheet,
-      '.filter-year-picker__list[data-placement=top]'
-    )
-  ).toMatchObject({ transform: 'translateY(8px)' });
-  expect(
-    declarationsForSelector(
-      stylesheet,
-      '.filter-year-picker__list[data-open=true]'
-    )
+    declarationsForSelector(stylesheet, 'button.filter-option')
   ).toMatchObject({
-    opacity: '1',
-    transform: 'translateY(0)',
-    visibility: 'visible',
+    background: 'transparent',
+    border: '1px solid #555555',
+    'border-radius': '4px',
   });
   expect(
-    declarationsForMedia(
+    declarationsForSelector(
       stylesheet,
-      '.filter-year-picker__list',
-      '(prefers-reduced-motion: reduce)'
-    ).transition
-  ).toBe('none');
+      'button.filter-option[aria-pressed=true]'
+    )
+  ).toMatchObject({ background: '#d32f3f', 'border-color': '#f65261' });
+  expect(
+    declarationsForSelector(stylesheet, 'button.filter-panel__toggle')
+  ).toMatchObject({ 'border-radius': '5px', border: '1px solid #555555' });
+  expect(
+    declarationsForSelector(
+      stylesheet,
+      'button.filter-panel__toggle[aria-pressed=true]'
+    )
+  ).toMatchObject({ background: '#d32f3f', 'border-color': '#d32f3f' });
 });
 
 test('mobile trigger centers its flex children at full width', () => {
@@ -126,11 +118,11 @@ test('mobile trigger centers its flex children at full width', () => {
   });
 });
 
-test('genre hover changes color without underlining and keeps visible focus', () => {
+test('genre and availability toggles share a neutral outline, coral selection and visible focus', () => {
   const hover: Record<string, string> = {};
   const focus: Record<string, string> = {};
 
-  stylesheet.walkRules('.filter-genres__available button:hover', (rule) => {
+  stylesheet.walkRules('button.filter-option:hover', (rule) => {
     rule.walkDecls((decl) => {
       hover[decl.prop] = decl.value;
     });
@@ -141,8 +133,57 @@ test('genre hover changes color without underlining and keeps visible focus', ()
     });
   });
 
-  expect(hover['text-decoration']).toBe('none');
-  expect(hover.color).toBe('#f65261');
+  expect(hover['border-color']).toBe('#f65261');
   expect(focus.outline).toBe('2px solid #f65261');
   expect(focus['outline-offset']).toBe('3px');
+  expect(
+    declarationsForSelector(stylesheet, '.filter-genres .filter-option')
+  ).toMatchObject({ 'text-transform': 'capitalize' });
+});
+
+test('separates Use my services from the logo grid by the shared 16px rhythm', () => {
+  expect(
+    declarationsForSelector(stylesheet, 'button.filter-panel__toggle')
+  ).toMatchObject({ 'margin-block': '8px 16px' });
+});
+
+test('keeps the sort options and the borderless direction arrow on one row', () => {
+  expect(declarationsForSelector(stylesheet, '.filter-sort-row')).toMatchObject(
+    {
+      display: 'flex',
+      'align-items': 'center',
+    }
+  );
+  expect(
+    declarationsForSelector(stylesheet, '.filter-sort-options')
+  ).toMatchObject({
+    'flex-wrap': 'nowrap',
+    'min-width': '0',
+  });
+  expect(
+    declarationsForSelector(stylesheet, 'button.filter-sort-direction')
+  ).toMatchObject({
+    background: 'transparent',
+    border: '0',
+    color: '#f65261',
+  });
+  expect(
+    declarationsForSelector(
+      stylesheet,
+      'button.filter-sort-direction.is-ascending svg'
+    )
+  ).toMatchObject({ transform: 'rotate(180deg)' });
+});
+
+test('animates the direction arrow and disables that motion for reduced-motion users', () => {
+  expect(
+    declarationsForSelector(stylesheet, 'button.filter-sort-direction svg')
+  ).toMatchObject({ transition: 'transform 200ms ease-in-out' });
+  expect(
+    declarationsForMedia(
+      stylesheet,
+      'button.filter-sort-direction svg',
+      '(prefers-reduced-motion: reduce)'
+    ).transition
+  ).toBe('none');
 });

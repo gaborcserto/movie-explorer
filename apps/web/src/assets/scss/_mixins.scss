@@ -1,5 +1,6 @@
 @use 'sass:color';
 @use './breakpoints' as *;
+@use './colors' as *;
 
 $page-header-height: 100px;
 $page-header-content-gap: 42px;
@@ -57,4 +58,29 @@ $page-header-content-gap-mobile: 24px;
     0 14px 20px -4px rgb(0 0 0 / 0.42),
     0 5px 8px -2px rgb(0 0 0 / 0.3),
     0 18px 28px -12px rgba(220, 228, 238, $light-opacity);
+}
+
+// Dark, thin scrollbar shared by drawer bodies and animated-select menus.
+@mixin themed-scrollbar {
+  scrollbar-color: $grey-1 $grey-3;
+  scrollbar-width: thin;
+
+  &::-webkit-scrollbar {
+    width: 6px;
+  }
+
+  &::-webkit-scrollbar-track {
+    background: $grey-3;
+    border-radius: 10px;
+  }
+
+  &::-webkit-scrollbar-thumb {
+    background: $grey-1;
+    border: 1px solid $grey-3;
+    border-radius: 10px;
+  }
+
+  &::-webkit-scrollbar-thumb:hover {
+    background: $red-action;
+  }
 }

@@ -5,7 +5,8 @@ import {
   useLayoutEffect,
   useState,
 } from 'react';
-import { useLocation } from 'react-router';
+
+import { useLocation, useNavigationType } from 'react-router';
 import type {
   MovieListResponse,
   MovieSummary,
@@ -17,6 +18,7 @@ import type {
 
 import usePreferencesStore from '../../features/preferences/preferencesStore';
 import { readFilters } from '../filter/filterState';
+import { startsAtTop } from '../../util/navigationState';
 
 export type MovieSnapshot = {
   data: MovieListResponse;
@@ -93,21 +95,93 @@ export function useResultHistory<T>(
   return { restored, save };
 }
 
-export function useSearchScroll() {
+// Detail content can finish loading after the entry mounts, and an early restore is clamped
+// to the shorter page. Re-apply the target while the page grows, until it is reached, the
+// reader interacts, or a short settle window ends.
+const RESTORE_SETTLE_MS = 3000;
+const INTERACTION_EVENTS = [
+  'wheel',
+  'touchstart',
+  'keydown',
+  'pointerdown',
+] as const;
+
+function restoreScrollWhenPageGrows(top: number): () => void {
+  const reached = () => Math.abs(window.scrollY - top) <= 1;
+
+  const restoreTo = () => window.scrollTo({ top, behavior: 'instant' });
+  let observer: ResizeObserver | undefined;
+  let timeout: number | undefined;
+
+  function stop() {
+    observer?.disconnect();
+    window.clearTimeout(timeout);
+    INTERACTION_EVENTS.forEach((event) =>
+      window.removeEventListener(event, stop)
+    );
+  }
+
+  // Growth re-applies only while the position is off target; a settled reader is left alone.
+  if (typeof ResizeObserver !== 'undefined') {
+    observer = new ResizeObserver(() => {
+      if (!reached()) {
+        restoreTo();
+      }
+      if (reached()) {
+        stop();
+      }
+    });
+    // body and html are fixed to the viewport height, so observe the growing app root.
+    observer.observe(document.getElementById('root') ?? document.body);
+  }
+
+  timeout = window.setTimeout(stop, RESTORE_SETTLE_MS);
+  INTERACTION_EVENTS.forEach((event) =>
+    window.addEventListener(event, stop, { passive: true })
+  );
+  restoreTo();
+
+  return stop;
+}
+
+// Restores the scroll position of a history entry, and remembers it while the entry is
+// active. Entries opened from a title page with scrollToTopState start at the top instead.
+export function useHistoryScroll() {
   const history = useSearchHistory();
   const location = useLocation();
+  const navigationType = useNavigationType();
 
   useLayoutEffect(() => {
     const saved = history?.scroll.get(location.key);
+    let stopRestoring: (() => void) | undefined;
 
-    if (saved !== undefined) {
-      window.scrollTo({ top: saved, behavior: 'instant' });
+    if (navigationType === 'PUSH' && startsAtTop(location.state)) {
+      window.scrollTo({ top: 0, behavior: 'instant' });
+    } else if (saved !== undefined) {
+      stopRestoring = restoreScrollWhenPageGrows(saved);
     }
 
+    // Once a link is clicked the entry is leaving. The page then shrinks, and the browser
+    // clamps scroll events that would overwrite the position the reader left from.
+    let leaving = false;
+
     const save = () => {
-      if (history) {
+      if (history && !leaving) {
         remember(history.scroll, location.key, window.scrollY);
       }
+    };
+
+    const saveBeforeLeaving = (event: Event) => {
+      if (event.target instanceof Element && event.target.closest('a[href]')) {
+        leaving = true;
+        if (history) {
+          remember(history.scroll, location.key, window.scrollY);
+        }
+
+        return;
+      }
+
+      save();
     };
 
     if (saved === undefined) {
@@ -116,7 +190,7 @@ export function useSearchScroll() {
     window.addEventListener('scroll', save, { passive: true });
     // Capture departure before routing changes the document's height, including
     // a position change whose scroll event has not been delivered yet.
-    document.addEventListener('click', save, true);
+    document.addEventListener('click', saveBeforeLeaving, true);
     document.addEventListener('submit', save, true);
     window.addEventListener('popstate', save, true);
 
@@ -124,9 +198,10 @@ export function useSearchScroll() {
       // The destination layout may already have clamped scrollY during unmount.
       // Preserve the last scroll event recorded while this Search entry was active.
       window.removeEventListener('scroll', save);
-      document.removeEventListener('click', save, true);
+      document.removeEventListener('click', saveBeforeLeaving, true);
       document.removeEventListener('submit', save, true);
       window.removeEventListener('popstate', save, true);
+      stopRestoring?.();
     };
-  }, [history, location.key]);
+  }, [history, location.key, location.state, navigationType]);
 }

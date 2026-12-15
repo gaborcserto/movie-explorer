@@ -10,7 +10,9 @@ import {
 import Filter from '../../filter';
 import PrimaryNavigation from '../../navigation';
 import {
+  FILTER_PARAM_KEYS,
   normalizeSearchFilters,
+  readFilters,
   readSearchView,
 } from '../../filter/filterState';
 import CardList from '../list';
@@ -21,7 +23,7 @@ import './searchResults.scss';
 import {
   movieHistorySignature,
   useSearchHistory,
-  useSearchScroll,
+  useHistoryScroll,
 } from '../useSearchHistory';
 
 function ResultViews({
@@ -31,7 +33,7 @@ function ResultViews({
   query: string;
   children?: ReactNode;
 }) {
-  useSearchScroll();
+  useHistoryScroll();
   const [params] = useSearchParams();
   const location = useLocation();
 
@@ -82,9 +84,7 @@ function ResultViews({
       <div hidden={view !== 'movies'}>
         {visited.movies && (view === 'movies' || people) && (
           <CardList
-            key={['filter', 'year', 'rating', 'sorting', 'order']
-              .map((key) => params.get(key))
-              .join(':')}
+            key={FILTER_PARAM_KEYS.map((key) => params.get(key)).join(':')}
             headingLevel={2}
           />
         )}
@@ -95,17 +95,10 @@ function ResultViews({
       {view === 'all' && <GroupedList query={query} />}
       {view === 'tv' && (
         <UnifiedList
-          key={['seriesGenre', 'year', 'rating', 'sorting', 'order']
-            .map((key) => params.get(key))
-            .join(':')}
+          key={FILTER_PARAM_KEYS.map((key) => params.get(key)).join(':')}
           query={query}
-          type="tv"
+          filters={readFilters(params, Boolean(query))}
           headingLevel={2}
-          genre={!query ? (params.get('seriesGenre') ?? undefined) : undefined}
-          year={params.get('year') ?? undefined}
-          rating={!query ? (params.get('rating') ?? undefined) : undefined}
-          sorting={!query ? (params.get('sorting') ?? undefined) : undefined}
-          order={!query ? (params.get('order') ?? undefined) : undefined}
         />
       )}
     </>

@@ -7,6 +7,7 @@ import type {
   SeasonDetails,
   EpisodeDetails,
   EpisodeCredits,
+  WatchMonetizationType,
 } from '@movie-explorer/contracts';
 
 import {
@@ -78,15 +79,22 @@ export async function getEpisodeCredits(
   );
 }
 
+export interface SeriesBrowseFilters {
+  genre?: string;
+  yearFrom?: string;
+  yearTo?: string;
+  rating?: string;
+  ratingMax?: string;
+  providers?: number[];
+  monetization?: WatchMonetizationType[];
+  watchRegion?: string;
+  sorting?: string;
+  order?: string;
+}
+
 export async function getPopularSeries(
   page: number,
-  filters: {
-    genre?: string;
-    year?: string;
-    rating?: string;
-    sorting?: string;
-    order?: string;
-  },
+  filters: SeriesBrowseFilters,
   signal?: AbortSignal
 ): Promise<SearchResponse> {
   const params = new URLSearchParams({ page: String(page) });
@@ -94,11 +102,25 @@ export async function getPopularSeries(
   if (filters.genre) {
     params.set('genre', filters.genre);
   }
-  if (filters.year) {
-    params.set('year', filters.year);
+  if (filters.yearFrom) {
+    params.set('releaseYearFrom', filters.yearFrom);
+  }
+  if (filters.yearTo) {
+    params.set('releaseYearTo', filters.yearTo);
   }
   if (filters.rating) {
     params.set('minimumRating', filters.rating);
+  }
+  if (filters.ratingMax) {
+    params.set('maximumRating', filters.ratingMax);
+  }
+  if (filters.watchRegion && filters.providers?.length) {
+    params.set('watchRegion', filters.watchRegion);
+    params.set('providers', filters.providers.join(','));
+  }
+  if (filters.watchRegion && filters.monetization?.length) {
+    params.set('watchRegion', filters.watchRegion);
+    params.set('monetization', filters.monetization.join(','));
   }
   if (filters.sorting) {
     params.set(

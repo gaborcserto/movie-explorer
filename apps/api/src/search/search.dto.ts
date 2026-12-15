@@ -15,7 +15,7 @@ export class SearchQuery extends GetPeopleQuery {
   type: SearchType = 'all';
 
   @ApiPropertyOptional({
-    minimum: 1874,
+    minimum: 1870,
     maximum: 9999,
     description:
       'Movie release year or Series first-air year. Rejected for All and Persons.',
@@ -23,7 +23,7 @@ export class SearchQuery extends GetPeopleQuery {
   @IsOptional()
   @Type(() => Number)
   @IsInt()
-  @Min(1874)
+  @Min(1870)
   @Max(9999)
   year?: number;
 }

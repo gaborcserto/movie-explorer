@@ -181,6 +181,26 @@ export function sortOrderParams(
   return defaultSortOrder(sort);
 }
 
+function integerParam(
+  value: string | null | undefined,
+  min: number,
+  max: number
+): number | undefined {
+  const number = Number(value);
+
+  return value && Number.isInteger(number) && number >= min && number <= max
+    ? number
+    : undefined;
+}
+
+function ratingParam(value: string | null | undefined): number | undefined {
+  const rating = Number(value);
+
+  return value && Number.isFinite(rating) && rating >= 0 && rating <= 10
+    ? rating
+    : undefined;
+}
+
 export const getMovies = async (
   urlParams: URLParams,
   signal?: AbortSignal
@@ -201,21 +221,32 @@ export const getMovies = async (
     params.genre = urlParams.genres;
   }
 
-  const releaseYear = Number(urlParams.releaseYear);
+  const releaseYear = integerParam(urlParams.releaseYear, 1870, 9999);
 
-  if (Number.isInteger(releaseYear) && releaseYear >= 1874) {
+  if (releaseYear !== undefined) {
     params.releaseYear = releaseYear;
   }
 
-  const minimumRating = Number(urlParams.minimumRating);
+  const releaseYearFrom = integerParam(urlParams.releaseYearFrom, 1870, 9999);
+  const releaseYearTo = integerParam(urlParams.releaseYearTo, 1870, 9999);
+  const runtimeMin = integerParam(urlParams.runtimeMin, 1, 1000);
+  const runtimeMax = integerParam(urlParams.runtimeMax, 1, 1000);
 
-  if (
-    urlParams.minimumRating &&
-    Number.isFinite(minimumRating) &&
-    minimumRating >= 0 &&
-    minimumRating <= 10
-  ) {
-    params.minimumRating = minimumRating;
+  params.releaseYearFrom = releaseYearFrom;
+  params.releaseYearTo = releaseYearTo;
+  params.runtimeMin = runtimeMin;
+  params.runtimeMax = runtimeMax;
+  params.minimumRating = ratingParam(urlParams.minimumRating);
+  params.maximumRating = ratingParam(urlParams.maximumRating);
+
+  if (urlParams.providers?.length && urlParams.watchRegion) {
+    params.providers = urlParams.providers;
+    params.watchRegion = urlParams.watchRegion;
+  }
+
+  if (urlParams.monetization?.length && urlParams.watchRegion) {
+    params.monetization = urlParams.monetization;
+    params.watchRegion = urlParams.watchRegion;
   }
 
   if (urlParams.page && urlParams.page > 1) {

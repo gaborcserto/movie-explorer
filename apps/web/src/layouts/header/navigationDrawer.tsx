@@ -10,7 +10,7 @@ import usePreferencesStore from '../../features/preferences/preferencesStore';
 import useBrowsingPreferences from '../../features/preferences/browsingPreferences';
 import { resolveSelectedServiceIds } from '../../features/streaming/featuredStreamingProviders';
 import { useStreamingProviderCatalog } from '../../features/streaming/useStreamingProviderCatalog';
-import ServiceChooser from './serviceChooser';
+import ServiceChooser from '../../components/serviceChooser';
 import './navigationDrawer.scss';
 
 function activeView(pathname: string, search: string) {
@@ -100,6 +100,7 @@ export default function NavigationDrawer({
           )}
           <ServiceChooser
             key={region}
+            label={t('settings.myServices')}
             providers={providers}
             selectedIds={resolveSelectedServiceIds(
               servicesByRegion[region],

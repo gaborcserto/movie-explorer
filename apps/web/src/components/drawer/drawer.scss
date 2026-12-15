@@ -84,6 +84,8 @@
     min-height: 0;
     overflow-y: auto;
     overscroll-behavior: contain;
+
+    @include themed-scrollbar;
   }
 
   &__footer {

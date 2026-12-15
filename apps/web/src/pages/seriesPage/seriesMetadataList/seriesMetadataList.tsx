@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 
+import { scrollToTopState } from '../../../util/navigationState';
 import { i18n } from '../../../i18n';
 
 // Native disclosures keep long organization/person lists out of the hero flow.
@@ -20,7 +21,11 @@ export default function SeriesMetadataList({
       {people.map((person) => (
         <li key={`${person.id ?? 'unknown'}-${person.name}`}>
           {linked && person.id ? (
-            <Link className="text-link" to={`/person/${person.id}`}>
+            <Link
+              className="text-link"
+              to={`/person/${person.id}`}
+              state={scrollToTopState}
+            >
               {person.name}
             </Link>
           ) : (

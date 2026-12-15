@@ -8,6 +8,12 @@ import type {
 
 import type { TmdbMovieMapper } from './tmdb-movie.mapper';
 import { normalizeGenreFilter, TmdbMovieGenres } from './tmdb-movie-genres';
+import {
+  hasDiscoverFilters,
+  ratingAndRuntimeParams,
+  releaseDateParams,
+  watchParams,
+} from './tmdb-discover-filters';
 import { tmdbRecord } from './tmdb-record';
 import { searchPage } from './tmdb-search.mapper';
 import type { TmdbMovieListItem } from './tmdb.types';
@@ -153,7 +159,8 @@ export class TmdbMovieList {
       !query.genre &&
       !query.releaseYear &&
       query.minimumRating === undefined &&
-      !query.sort
+      !query.sort &&
+      !hasDiscoverFilters(query)
     ) {
       return this.request('/movie/popular', { page: String(page) });
     }
@@ -164,14 +171,18 @@ export class TmdbMovieList {
       return { page, results: [], total_pages: 0, total_results: 0 };
     }
 
+    const today = new Date().toISOString().slice(0, 10);
+
     return this.request('/discover/movie', {
       include_adult: 'false',
       include_video: 'false',
       page: String(page),
-      'primary_release_date.lte':
-        query.sort === 'releaseDate'
-          ? new Date().toISOString().slice(0, 10)
-          : undefined,
+      ...releaseDateParams(
+        'primary_release_date',
+        query.releaseYearFrom,
+        query.releaseYearTo,
+        query.sort === 'releaseDate' ? today : undefined,
+      ),
       sort_by: tmdbSort(query.sort, query.sortOrder),
       with_genres: genreIds.join(',') || undefined,
       primary_release_year: query.releaseYear
@@ -181,6 +192,8 @@ export class TmdbMovieList {
         query.minimumRating !== undefined
           ? String(query.minimumRating)
           : undefined,
+      ...ratingAndRuntimeParams(query),
+      ...watchParams(query),
     });
   }
 

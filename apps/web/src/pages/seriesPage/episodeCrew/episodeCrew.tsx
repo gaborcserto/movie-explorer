@@ -1,7 +1,9 @@
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
+
 import type { CreditPerson } from '@movie-explorer/contracts';
 
+import { scrollToTopState } from '../../../util/navigationState';
 import { i18n } from '../../../i18n';
 
 export default function EpisodeCrew({
@@ -41,6 +43,7 @@ export default function EpisodeCrew({
                 {person.id ? (
                   <Link
                     to={`/person/${person.id}`}
+                    state={scrollToTopState}
                     className="person-credit-link text-link"
                   >
                     {person.name}

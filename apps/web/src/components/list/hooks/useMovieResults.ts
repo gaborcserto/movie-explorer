@@ -1,5 +1,6 @@
 import {
   useCallback,
+  useMemo,
   useRef,
   useState,
   useEffect,
@@ -36,7 +37,8 @@ function hasPoster(movie: MovieSummary) {
 export default function useMovieResults(
   params: Omit<URLParams, 'page'>,
   signature: string,
-  cache: Map<string, MovieSnapshot> | undefined
+  cache: Map<string, MovieSnapshot> | undefined,
+  isHidden: (movie: MovieSummary) => boolean
 ) {
   const guestPreferences = usePreferencesStore((state) => state.preferences);
 
@@ -56,6 +58,11 @@ export default function useMovieResults(
   const loadingMoreRef = useRef(false);
   const queryGenerationRef = useRef(0);
   const requestControllerRef = useRef<AbortController | null>(null);
+  // Watched exclusion is applied after loading; raw pages stay in the snapshot.
+  const shownMovies = useMemo(
+    () => movies.filter((movie) => !isHidden(movie)),
+    [movies, isHidden]
+  );
 
   const [requestPreferences, setRequestPreferences] =
     useState(guestPreferences);
@@ -170,15 +177,15 @@ export default function useMovieResults(
       loadingData ||
       !moviesData ||
       loadingMoreRef.current ||
-      (visibleMovieCount >= movies.length &&
+      (visibleMovieCount >= shownMovies.length &&
         moviesData.page >= Math.min(moviesData.totalPages, 500))
     ) {
       return;
     }
 
-    if (visibleMovieCount < movies.length) {
+    if (visibleMovieCount < shownMovies.length) {
       setVisibleMovieCount(
-        (current) => Math.min(current, movies.length) + MOVIE_BATCH_SIZE
+        (current) => Math.min(current, shownMovies.length) + MOVIE_BATCH_SIZE
       );
       setLoadMoreError(null);
 
@@ -213,7 +220,7 @@ export default function useMovieResults(
         )
       );
       setVisibleMovieCount(
-        (current) => Math.min(current, movies.length) + MOVIE_BATCH_SIZE
+        (current) => Math.min(current, shownMovies.length) + MOVIE_BATCH_SIZE
       );
     } catch (error: unknown) {
       if (!isCurrentRequest() || isCancelledError(error)) {
@@ -231,7 +238,7 @@ export default function useMovieResults(
 
   return {
     moviesData,
-    movies,
+    movies: shownMovies,
     visibleMovieCount,
     loadingData,
     loadingMore,

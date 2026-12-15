@@ -127,6 +127,56 @@ describe('TmdbSeriesProvider', () => {
     });
   });
 
+  it('maps series release ranges, rating bounds and watch filters', async () => {
+    fetchMock.mockResolvedValue(
+      Response.json({ page: 1, results: [], total_pages: 1, total_results: 0 }),
+    );
+
+    await provider.findPopular({
+      page: 1,
+      releaseYearFrom: 2010,
+      releaseYearTo: 2015,
+      minimumRating: 6,
+      maximumRating: 9,
+      providers: [8, 337],
+      watchRegion: 'HU',
+      monetization: ['flatrate', 'free'],
+      sort: 'popularity',
+      order: 'desc',
+    });
+
+    const url: URL = fetchMock.mock.calls[0][0];
+
+    expect(Object.fromEntries(url.searchParams)).toMatchObject({
+      'first_air_date.gte': '2010-01-01',
+      'first_air_date.lte': '2015-12-31',
+      'vote_average.gte': '6',
+      'vote_average.lte': '9',
+      watch_region: 'HU',
+      with_watch_providers: '8|337',
+      with_watch_monetization_types: 'flatrate|free',
+    });
+    expect(url.searchParams.has('with_runtime.gte')).toBe(false);
+  });
+
+  it('keeps the legacy single series year as a one-year range', async () => {
+    fetchMock.mockResolvedValue(
+      Response.json({ page: 1, results: [], total_pages: 1, total_results: 0 }),
+    );
+
+    await provider.findPopular({
+      page: 1,
+      year: 2005,
+      sort: 'popularity',
+      order: 'desc',
+    });
+
+    const url: URL = fetchMock.mock.calls[0][0];
+
+    expect(url.searchParams.get('first_air_date.gte')).toBe('2005-01-01');
+    expect(url.searchParams.get('first_air_date.lte')).toBe('2005-12-31');
+  });
+
   it.each([
     { page: 2, results: [], total_pages: 2, total_results: 0 },
     { results: [] },

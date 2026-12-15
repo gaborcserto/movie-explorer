@@ -12,7 +12,11 @@ import {
   Min,
   MinLength,
 } from 'class-validator';
-import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+import {
+  ApiProperty,
+  ApiPropertyOptional,
+  IntersectionType,
+} from '@nestjs/swagger';
 import type {
   MovieDetails as MovieDetailsContract,
   MovieListResponse as MovieListResponseContract,
@@ -30,6 +34,10 @@ import type {
 } from '@movie-explorer/contracts';
 
 import { LocalizationQuery } from '../localization.dto';
+import {
+  DiscoveryFilterQuery,
+  MovieRuntimeQuery,
+} from '../validation/discovery-filters.dto';
 
 const MOVIE_SORT_FIELDS = [
   'popularity',
@@ -42,7 +50,10 @@ const MOVIE_SORT_ORDERS = [
   'desc',
 ] as const satisfies readonly MovieSortOrder[];
 
-export class GetMoviesQuery implements MovieQueryParams {
+export class GetMoviesQuery
+  extends IntersectionType(DiscoveryFilterQuery, MovieRuntimeQuery)
+  implements MovieQueryParams
+{
   @ApiPropertyOptional({
     enum: MOVIE_SORT_FIELDS,
     description: 'Field to sort by',
@@ -76,7 +87,7 @@ export class GetMoviesQuery implements MovieQueryParams {
   @IsOptional()
   @Type(() => Number)
   @IsInt()
-  @Min(1874)
+  @Min(1870)
   @Max(9999)
   releaseYear?: number;
 

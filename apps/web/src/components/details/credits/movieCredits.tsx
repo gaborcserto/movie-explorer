@@ -1,8 +1,10 @@
 import { useTranslation } from 'react-i18next';
 import { Fragment, useLayoutEffect, useRef, useState } from 'react';
 import { Link } from 'react-router';
+
 import type { MovieDetails } from '@movie-explorer/contracts';
 
+import { scrollToTopState } from '../../../util/navigationState';
 import { i18n } from '../../../i18n';
 import { SectionRecovery } from '../recovery';
 import CastPreview from './castPreview';
@@ -21,6 +23,7 @@ function CreditNames({ people }: { people: MoviePersonCredit[] }) {
       {hasPersonId(person.id) ? (
         <Link
           to={`/person/${person.id}`}
+          state={scrollToTopState}
           className="person-credit-link text-link"
         >
           {person.name}

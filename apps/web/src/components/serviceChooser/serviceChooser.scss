@@ -1,0 +1,67 @@
+@use '../../assets/scss' as *;
+
+// Shared streaming-service picker for My Services and the Filters & Sort drawer.
+// Rules sit under the wrapper so they outrank the generic drawer button reset.
+.service-chooser {
+  display: flex;
+  flex-direction: column;
+
+  .service-chooser__services {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .service-chooser__service {
+    align-items: center;
+    background: transparent;
+    border: 2px solid transparent;
+    border-radius: 8px;
+    color: $white;
+    display: inline-flex;
+    font-size: 12px;
+    justify-content: center;
+    min-height: 44px;
+    min-width: 44px;
+    padding: 0;
+    transition:
+      border-color 200ms ease,
+      opacity 200ms ease;
+
+    img {
+      border-radius: 8px;
+      height: 38px;
+      object-fit: contain;
+      width: 42px;
+    }
+
+    &[aria-pressed='true'] {
+      border-color: $red-1;
+    }
+
+    &[aria-pressed='false'] {
+      opacity: 0.6;
+    }
+
+    &:hover {
+      background: transparent;
+      opacity: 1;
+    }
+
+    &:focus-visible {
+      outline: 2px solid $red-1;
+      outline-offset: 3px;
+    }
+
+    // Read-only saved selection: keeps the state without inviting changes.
+    &:disabled {
+      cursor: default;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .service-chooser__service {
+      transition: none;
+    }
+  }
+}

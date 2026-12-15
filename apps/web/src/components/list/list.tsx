@@ -1,11 +1,12 @@
 import { useTranslation } from 'react-i18next';
-import { useMemo } from 'react';
+import { useCallback, useMemo } from 'react';
+import type { MovieSummary } from '@movie-explorer/contracts';
 
 import './list.scss';
 import { useParams, useSearchParams } from 'react-router';
 import { FaXmark } from 'react-icons/fa6';
 
-import { genreLabel, sortLabel } from '../../i18n/labels';
+import { availabilityLabel, genreLabel, sortLabel } from '../../i18n/labels';
 import { i18n } from '../../i18n';
 import presentApiError from '../../util/errorPresentation';
 import Card from '../card';
@@ -13,43 +14,163 @@ import type { CardHeadingLevel } from '../card';
 import Error from '../../layouts/error';
 import { ResultsSkeleton, CardSkeletons } from '../skeleton';
 import { defaultSortOrder, sortParams } from '../../util/apiUtils';
+import type { URLParams } from '../../types';
+import usePreferencesStore from '../../features/preferences/preferencesStore';
+import useWatchedVisibility from '../../features/library/watchedVisibility';
 import { movieHistorySignature, useSearchHistory } from './useSearchHistory';
 import useMovieResults from './hooks/useMovieResults';
-import { readFilters } from '../filter/filterState';
+import useWatchedBackfill from './hooks/useWatchedBackfill';
+import SavedServicesGate from './savedServicesGate';
+import {
+  FILTER_PARAM_KEYS,
+  manualProviderIds,
+  readFilters,
+} from '../filter/filterState';
+import type { FilterValues } from '../filter/filterState';
 
-function List({ headingLevel }: { headingLevel?: CardHeadingLevel }) {
+const BADGE_PARAMS: Record<string, readonly string[]> = {
+  year: ['year', 'yearFrom', 'yearTo'],
+  rating: ['rating', 'ratingMax'],
+  runtime: ['runtimeMin', 'runtimeMax'],
+  providers: ['providers', 'providerRegion'],
+  services: ['services'],
+  availability: ['availability'],
+};
+
+// Parameters for the movie list request. Unset browse filters are omitted so the
+// request reflects only active constraints; text search keeps its single year.
+function movieQueryParams(
+  filters: FilterValues,
+  providerIds: number[],
+  region: string,
+  searchQuery: string | undefined
+): URLParams {
+  const isSearch = Boolean(searchQuery);
+  const genres = filters.filter;
+  const params: URLParams = {
+    search: searchQuery,
+    sort: isSearch ? null : filters.sorting,
+    sortOrder: isSearch ? null : filters.order,
+    genres: genres.length > 1 ? genres : (genres[0] ?? null),
+    releaseYear: isSearch ? filters.yearFrom || null : null,
+    minimumRating: filters.rating || null,
+  };
+
+  if (isSearch) {
+    return params;
+  }
+
+  const usesWatchFilters =
+    providerIds.length > 0 || filters.availability.length > 0;
+
+  return {
+    ...params,
+    ...(filters.yearFrom !== '' && { releaseYearFrom: filters.yearFrom }),
+    ...(filters.yearTo !== '' && { releaseYearTo: filters.yearTo }),
+    ...(filters.ratingMax !== '' && { maximumRating: filters.ratingMax }),
+    ...(filters.runtimeMin !== '' && { runtimeMin: filters.runtimeMin }),
+    ...(filters.runtimeMax !== '' && { runtimeMax: filters.runtimeMax }),
+    ...(providerIds.length > 0 && { providers: providerIds }),
+    ...(filters.availability.length > 0 && {
+      monetization: filters.availability,
+    }),
+    ...(usesWatchFilters && { watchRegion: region }),
+  };
+}
+
+function filterParamsOf(params: URLSearchParams) {
+  const filterParams = new URLSearchParams();
+
+  FILTER_PARAM_KEYS.forEach((key) =>
+    params.getAll(key).forEach((value) => filterParams.append(key, value))
+  );
+
+  return filterParams;
+}
+
+function providerIdsFromKey(key: string) {
+  return key ? key.split(',').map(Number) : [];
+}
+
+function filterYearLabel(from: string, to: string) {
+  if (from && to) {
+    return from === to ? from : i18n.t('messages.rangeBadge', { from, to });
+  }
+
+  if (from) {
+    return i18n.t('messages.fromBadge', { value: from });
+  }
+
+  return to ? i18n.t('messages.upToBadge', { value: to }) : '';
+}
+
+function filterRatingLabel(minimum: string, maximum: string) {
+  if (minimum && maximum) {
+    return i18n.t('messages.rangeBadge', { from: minimum, to: maximum });
+  }
+
+  if (minimum) {
+    return i18n.t('messages.ratingBadge', { rating: minimum });
+  }
+
+  return maximum ? i18n.t('messages.upToBadge', { value: maximum }) : '';
+}
+
+function filterRuntimeLabel(minimum: string, maximum: string) {
+  if (minimum && maximum) {
+    return i18n.t('messages.runtimeRangeBadge', { from: minimum, to: maximum });
+  }
+
+  if (minimum) {
+    return i18n.t('messages.runtimeFromBadge', { minutes: minimum });
+  }
+
+  return maximum
+    ? i18n.t('messages.runtimeUpToBadge', { minutes: maximum })
+    : '';
+}
+
+function MovieResults({
+  headingLevel,
+  filters,
+  providerIds,
+  region,
+}: {
+  headingLevel?: CardHeadingLevel;
+  filters: FilterValues;
+  providerIds: number[];
+  region: string;
+}) {
   useTranslation();
 
   const history = useSearchHistory();
   const { searchQuery } = useParams();
-  const [searchParams] = useSearchParams();
+  const [searchParams, setSearchParams] = useSearchParams();
+  const { hideWatched, isHidden } = useWatchedVisibility();
 
-  const signature = movieHistorySignature(searchQuery, searchParams);
-  const filters = readFilters(searchParams, Boolean(searchQuery));
-  const filterValue = filters.filter.join(',');
-
-  const filter = useMemo(
-    () => (filterValue ? filterValue.split(',') : []),
-    [filterValue]
+  const isHiddenMovie = useCallback(
+    (movie: MovieSummary) => isHidden('movie', movie.id),
+    [isHidden]
   );
-  const {
-    year: releaseYear,
-    rating: minimumRating,
-    sorting: sort,
-    order: sortOrder,
-  } = filters;
-  const [, setSearchParams] = useSearchParams();
 
+  const filterKey = filterParamsOf(searchParams).toString();
+  const providerKey = providerIds.join(',');
+  const signature = JSON.stringify([
+    movieHistorySignature(searchQuery, searchParams),
+    providerKey,
+  ]);
+
+  // Keyed by filter parameters only: switching view or other unrelated URL state
+  // must not produce a new request object and refetch the list.
   const params = useMemo(
-    () => ({
-      sort: searchQuery ? null : sort,
-      sortOrder: searchQuery ? null : sortOrder,
-      search: searchQuery,
-      genres: filter.length > 1 ? filter : (filter[0] ?? null),
-      releaseYear: releaseYear || null,
-      minimumRating: minimumRating || null,
-    }),
-    [sort, sortOrder, searchQuery, filter, releaseYear, minimumRating]
+    () =>
+      movieQueryParams(
+        readFilters(new URLSearchParams(filterKey), Boolean(searchQuery)),
+        providerIdsFromKey(providerKey),
+        region,
+        searchQuery
+      ),
+    [filterKey, providerKey, region, searchQuery]
   );
 
   const {
@@ -62,15 +183,28 @@ function List({ headingLevel }: { headingLevel?: CardHeadingLevel }) {
     loadMoreError,
     loadInitialMovies,
     loadMore,
-  } = useMovieResults(params, signature, history?.movies);
+  } = useMovieResults(params, signature, history?.movies, isHiddenMovie);
+
+  const remainingPages = Boolean(
+    moviesData && moviesData.page < Math.min(moviesData.totalPages, 500)
+  );
+
+  useWatchedBackfill({
+    needsMore:
+      hideWatched && movies.length < visibleMovieCount && remainingPages,
+    progressKey: `${moviesData?.page ?? 0}:${movies.length}`,
+    loadMore,
+  });
 
   const capitalizeFirstLetter = (data: string) =>
     genreLabel(data.charAt(0).toUpperCase() + data.slice(1));
 
+  const genreValues = filters.filter;
+
   const getEmptyMessage = () => {
     if (
       searchQuery &&
-      (filter.length || minimumRating) &&
+      (genreValues.length || filters.rating) &&
       moviesData?.totalResults
     ) {
       return moviesData.page < Math.min(moviesData.totalPages, 500)
@@ -78,8 +212,8 @@ function List({ headingLevel }: { headingLevel?: CardHeadingLevel }) {
         : i18n.t('ui.no_matching_movies_found');
     }
 
-    const genre = filter.length
-      ? filter.map(capitalizeFirstLetter).join(i18n.t('ui.or'))
+    const genre = genreValues.length
+      ? genreValues.map(capitalizeFirstLetter).join(i18n.t('ui.or'))
       : null;
 
     if (searchQuery && genre) {
@@ -125,21 +259,42 @@ function List({ headingLevel }: { headingLevel?: CardHeadingLevel }) {
 
   const visibleMovies = movies.slice(0, visibleMovieCount);
 
-  const sorting = sortParams(sort);
+  const sorting = sortParams(filters.sorting);
+  const yearLabel = filterYearLabel(filters.yearFrom, filters.yearTo);
+  const ratingLabel = filterRatingLabel(filters.rating, filters.ratingMax);
+  const runtimeLabel = filterRuntimeLabel(
+    filters.runtimeMin,
+    filters.runtimeMax
+  );
   const badges = [
-    ...(filter.length
-      ? filter.map((value) => ({
+    ...(genreValues.length
+      ? genreValues.map((value) => ({
           key: `filter:${value}`,
           filter: value,
           label: capitalizeFirstLetter(value),
         }))
       : []),
-    ...(releaseYear ? [{ key: 'year', label: releaseYear }] : []),
-    ...(minimumRating
+    ...(yearLabel ? [{ key: 'year', label: yearLabel }] : []),
+    ...(ratingLabel ? [{ key: 'rating', label: ratingLabel }] : []),
+    ...(runtimeLabel ? [{ key: 'runtime', label: runtimeLabel }] : []),
+    ...(filters.myServices
+      ? [{ key: 'services', label: i18n.t('ui.use_my_services') }]
+      : []),
+    ...(!filters.myServices && providerIds.length
       ? [
           {
-            key: 'rating',
-            label: i18n.t('messages.ratingBadge', { rating: minimumRating }),
+            key: 'providers',
+            label: i18n.t('messages.servicesBadge', {
+              count: providerIds.length,
+            }),
+          },
+        ]
+      : []),
+    ...(filters.availability.length
+      ? [
+          {
+            key: 'availability',
+            label: filters.availability.map(availabilityLabel).join(', '),
           },
         ]
       : []),
@@ -153,14 +308,14 @@ function List({ headingLevel }: { headingLevel?: CardHeadingLevel }) {
       : []),
     ...(!searchQuery &&
     sorting &&
-    sortOrder &&
-    sortOrder !== defaultSortOrder(sorting)
+    filters.order &&
+    filters.order !== defaultSortOrder(sorting)
       ? [
           {
             key: 'order',
             label: i18n.t('messages.orderBadge', {
               order:
-                sortOrder === 'asc'
+                filters.order === 'asc'
                   ? i18n.t('ui.ascending')
                   : i18n.t('ui.descending'),
             }),
@@ -173,7 +328,7 @@ function List({ headingLevel }: { headingLevel?: CardHeadingLevel }) {
     const next = new URLSearchParams(searchParams);
 
     if (genreValue) {
-      const remaining = filter.filter((value) => value !== genreValue);
+      const remaining = genreValues.filter((value) => value !== genreValue);
       next.delete('filter');
 
       if (remaining.length) {
@@ -182,7 +337,7 @@ function List({ headingLevel }: { headingLevel?: CardHeadingLevel }) {
     } else if (key === 'sorting') {
       next.set('sorting', 'popularity');
     } else {
-      next.delete(key);
+      (BADGE_PARAMS[key] ?? [key]).forEach((param) => next.delete(param));
     }
 
     setSearchParams(next);
@@ -191,9 +346,7 @@ function List({ headingLevel }: { headingLevel?: CardHeadingLevel }) {
   const handleClearFilters = () => {
     const next = new URLSearchParams(searchParams);
 
-    ['filter', 'year', 'rating', 'sorting', 'order'].forEach((key) =>
-      next.delete(key)
-    );
+    FILTER_PARAM_KEYS.forEach((key) => next.delete(key));
     setSearchParams(next);
   };
 
@@ -244,7 +397,7 @@ function List({ headingLevel }: { headingLevel?: CardHeadingLevel }) {
       <div className="list__summary" aria-live="polite">
         <p className="list__loaded">
           {i18n.t(
-            searchQuery && (filter.length > 0 || minimumRating)
+            searchQuery && (genreValues.length > 0 || filters.rating)
               ? 'messages.matchingLoaded'
               : 'messages.loadedCount',
             {
@@ -302,6 +455,39 @@ function List({ headingLevel }: { headingLevel?: CardHeadingLevel }) {
         </div>
       )}
     </section>
+  );
+}
+
+function List({ headingLevel }: { headingLevel?: CardHeadingLevel }) {
+  useTranslation();
+
+  const { searchQuery } = useParams();
+  const [searchParams] = useSearchParams();
+  const region = usePreferencesStore((state) => state.preferences.region);
+  const filters = readFilters(searchParams, Boolean(searchQuery));
+
+  if (filters.myServices) {
+    return (
+      <SavedServicesGate region={region}>
+        {(savedIds) => (
+          <MovieResults
+            headingLevel={headingLevel}
+            filters={filters}
+            providerIds={savedIds}
+            region={region}
+          />
+        )}
+      </SavedServicesGate>
+    );
+  }
+
+  return (
+    <MovieResults
+      headingLevel={headingLevel}
+      filters={filters}
+      providerIds={manualProviderIds(filters, region)}
+      region={region}
+    />
   );
 }
 

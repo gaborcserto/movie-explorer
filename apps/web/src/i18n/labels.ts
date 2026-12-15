@@ -1,4 +1,5 @@
 import type { ParseKeys } from 'i18next';
+import type { WatchMonetizationType } from '@movie-explorer/contracts';
 
 import { i18n } from './index';
 import en from '../locales/en.json';
@@ -99,4 +100,21 @@ export function statusLabel(value: string | null | undefined) {
   const key = value ? statusKeys[value] : undefined;
 
   return key ? i18n.t(key) : value;
+}
+
+export function availabilityLabel(value: WatchMonetizationType) {
+  switch (value) {
+    case 'flatrate':
+      return i18n.t('ui.availability_subscription');
+    case 'free':
+      return i18n.t('ui.availability_free');
+    case 'ads':
+      return i18n.t('ui.availability_ads');
+    case 'rent':
+      return i18n.t('ui.availability_rent');
+    case 'buy':
+      return i18n.t('ui.availability_buy');
+    default:
+      return value;
+  }
 }

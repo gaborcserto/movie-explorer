@@ -1,3 +1,5 @@
+@use './colors' as *;
+
 // Shared drawer rhythm for the Filters & Sort panel and the Navigation drawer.
 $drawer-inset: 24px;
 $drawer-inset-compact: 18px;
@@ -10,5 +12,57 @@ $drawer-header-height: 69px;
 
   @media (width < 420px) {
     #{$property}-inline: $drawer-inset-compact;
+  }
+}
+
+// Selectable control shared by the drawers (Watched, Use my services): a neutral
+// outline that turns to the accent when pressed.
+@mixin drawer-toggle {
+  align-items: center;
+  background: transparent;
+  border: 1px solid $grey-1;
+  border-radius: 5px;
+  color: $white;
+  cursor: pointer;
+  display: flex;
+  font: inherit;
+  gap: 8px;
+  justify-content: center;
+  min-height: 44px;
+  padding: 8px 12px;
+  transition:
+    background-color 200ms ease,
+    border-color 200ms ease,
+    color 200ms ease;
+
+  svg {
+    flex: none;
+    font-size: 18px;
+  }
+
+  &:hover {
+    border-color: $red-1;
+    color: $red-1;
+  }
+
+  &[aria-pressed='true'] {
+    background: $red-action;
+    border-color: $red-action;
+    color: $white;
+  }
+
+  &[aria-pressed='true']:hover {
+    background: $red-action;
+    border-color: $red-action;
+    color: $white;
+  }
+
+  &:focus-visible {
+    outline: 2px solid $red-1;
+    outline-offset: 3px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
   }
 }

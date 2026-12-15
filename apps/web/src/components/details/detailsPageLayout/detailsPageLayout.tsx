@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 
 import useDetailPage from '../../../hooks/useDetailPage';
+import { useHistoryScroll } from '../../list/useSearchHistory';
 import '../details.scss';
 import '../media/media.scss';
 
@@ -22,6 +23,7 @@ export default function DetailsPageLayout({
   heroContainerClassName?: string;
 }) {
   const mainRef = useDetailPage(title);
+  useHistoryScroll();
 
   return (
     <div className={className ?? 'detail-page'}>

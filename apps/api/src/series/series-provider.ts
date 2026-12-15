@@ -12,6 +12,7 @@ import type {
   SeriesVideos,
   WatchProviders,
   RatingResult,
+  WatchMonetizationType,
 } from '@movie-explorer/contracts';
 
 export const SERIES_PROVIDER = Symbol('SERIES_PROVIDER');
@@ -19,8 +20,15 @@ export const SERIES_PROVIDER = Symbol('SERIES_PROVIDER');
 export interface SeriesProviderQuery {
   genre?: SeriesGenre[];
   page?: number;
+  /** Legacy single first-air year; equivalent to releaseYearFrom and releaseYearTo. */
   year?: number;
+  releaseYearFrom?: number;
+  releaseYearTo?: number;
   minimumRating?: number;
+  maximumRating?: number;
+  providers?: number[];
+  watchRegion?: string;
+  monetization?: WatchMonetizationType[];
   sort: 'popularity' | 'firstAirDate' | 'rating' | 'title';
   order: 'asc' | 'desc';
 }

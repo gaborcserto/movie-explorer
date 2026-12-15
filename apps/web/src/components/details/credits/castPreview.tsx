@@ -1,8 +1,10 @@
 import { useTranslation } from 'react-i18next';
 import { useEffect, useId, useRef, useState } from 'react';
 import { Link } from 'react-router';
+
 import type { MovieDirector } from '@movie-explorer/contracts';
 
+import { scrollToTopState } from '../../../util/navigationState';
 import { i18n } from '../../../i18n';
 import MovieImage from '../../utility/customImage';
 import { getDisplaySrcSet } from '../../../util/imageSizing';
@@ -143,6 +145,7 @@ export default function CastPreview({
                 member.id > 0 ? (
                   <Link
                     to={`/person/${member.id}`}
+                    state={scrollToTopState}
                     className="cast-member__link"
                   >
                     {content}

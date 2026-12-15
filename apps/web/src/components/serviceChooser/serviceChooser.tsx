@@ -1,31 +1,34 @@
 import { useId, useState } from 'react';
-import { useTranslation } from 'react-i18next';
 import type { StreamingProviderInfo } from '@movie-explorer/contracts';
-import { FaChevronDown } from 'react-icons/fa6';
 
-import ProviderImage from '../../components/providerImage';
+import ProviderImage from '../providerImage';
+import Disclosure from '../disclosure';
 import {
   orderStreamingProviders,
   selectFeaturedStreamingProviders,
 } from '../../features/streaming/featuredStreamingProviders';
+import './serviceChooser.scss';
 
 function Service({
   provider,
   selected,
+  disabled,
   onToggle,
 }: {
   provider: StreamingProviderInfo;
   selected: boolean;
-  onToggle: () => void;
+  disabled: boolean;
+  onToggle?: () => void;
 }) {
   return (
     <button
       type="button"
-      className="navigation-drawer__service"
+      className="service-chooser__service"
       aria-label={provider.name}
       aria-pressed={selected}
       title={provider.name}
-      onClick={onToggle}
+      disabled={disabled}
+      onClick={() => onToggle?.()}
     >
       <ProviderImage provider={provider} />
     </button>
@@ -34,16 +37,20 @@ function Service({
 
 // Compact view: the shared featured providers plus any selected service outside
 // that list. Expanding reveals the full regional catalog without new requests.
+// Disabled shows the selection read-only, for saved preferences.
 export default function ServiceChooser({
+  label,
   providers,
   selectedIds,
+  disabled = false,
   onToggle,
 }: {
+  label: string;
   providers: StreamingProviderInfo[];
   selectedIds: number[];
-  onToggle: (providerId: number) => void;
+  disabled?: boolean;
+  onToggle?: (providerId: number) => void;
 }) {
-  const { t } = useTranslation();
   const groupId = useId();
   const [expanded, setExpanded] = useState(false);
 
@@ -58,38 +65,30 @@ export default function ServiceChooser({
   const canExpand = ordered.length > compact.length;
 
   return (
-    <>
+    <div className="service-chooser">
       <div
         id={groupId}
-        className="navigation-drawer__services"
+        className="service-chooser__services"
         role="group"
-        aria-label={t('settings.myServices')}
+        aria-label={label}
       >
         {(expanded ? ordered : compact).map((provider) => (
           <Service
             key={provider.id}
             provider={provider}
             selected={selectedIds.includes(provider.id)}
-            onToggle={() => onToggle(provider.id)}
+            disabled={disabled}
+            onToggle={onToggle ? () => onToggle(provider.id) : undefined}
           />
         ))}
       </div>
       {(canExpand || expanded) && (
-        <button
-          type="button"
-          className="navigation-drawer__disclosure"
-          aria-expanded={expanded}
-          aria-controls={groupId}
-          onClick={() => setExpanded((value) => !value)}
-        >
-          <span>{expanded ? t('ui.show_less') : t('ui.load_more')}</span>
-          <FaChevronDown
-            className="navigation-drawer__chevron"
-            aria-hidden="true"
-            focusable="false"
-          />
-        </button>
+        <Disclosure
+          expanded={expanded}
+          controls={groupId}
+          onToggle={() => setExpanded((value) => !value)}
+        />
       )}
-    </>
+    </div>
   );
 }

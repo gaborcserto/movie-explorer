@@ -1,0 +1,51 @@
+@use '../../assets/scss' as *;
+
+// Borderless and transparent. The label and chevron use the coral accent in every
+// state; hover lightens it. Rules sit under the wrapper so they outrank the generic
+// drawer button reset without !important.
+.disclosure {
+  display: flex;
+  justify-content: center;
+
+  .disclosure__button {
+    align-items: center;
+    background: transparent;
+    border: 0;
+    color: $red-1;
+    cursor: pointer;
+    display: inline-flex;
+    font: inherit;
+    font-size: 14px;
+    gap: 6px;
+    min-height: 44px;
+    padding: 0 8px;
+    transition: color 200ms ease;
+
+    &:hover {
+      background: transparent;
+      color: $red-soft;
+    }
+
+    &:focus-visible {
+      outline: 2px solid $red-1;
+      outline-offset: 3px;
+    }
+  }
+
+  .disclosure__chevron {
+    flex: none;
+    color: inherit;
+    transition: transform 200ms ease-in-out;
+  }
+
+  .disclosure__button[aria-expanded='true'] .disclosure__chevron {
+    transform: rotate(180deg);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .disclosure__button,
+    .disclosure__chevron {
+      transition: none;
+    }
+  }
+}

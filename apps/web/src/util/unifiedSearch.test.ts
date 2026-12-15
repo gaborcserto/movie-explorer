@@ -129,7 +129,8 @@ test('forwards an encoded Series genre alongside browse filters and cancellation
       1,
       {
         genre: 'sci-fi & fantasy',
-        year: '2005',
+        yearFrom: '2005',
+        yearTo: '2005',
         rating: '8',
         sorting: 'releaseDate',
         order: 'asc',
@@ -139,7 +140,7 @@ test('forwards an encoded Series genre alongside browse filters and cancellation
   ).resolves.toEqual(envelope);
 
   expect(fetchMock).toHaveBeenCalledWith(
-    'http://localhost:4000/api/v1/series?page=1&genre=sci-fi+%26+fantasy&year=2005&minimumRating=8&sort=firstAirDate&order=asc',
+    'http://localhost:4000/api/v1/series?page=1&genre=sci-fi+%26+fantasy&releaseYearFrom=2005&releaseYearTo=2005&minimumRating=8&sort=firstAirDate&order=asc',
     expect.objectContaining({ signal: expect.any(AbortSignal) })
   );
 });

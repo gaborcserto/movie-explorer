@@ -27,6 +27,7 @@ export type {
   MovieVideo,
   MovieSuggestion,
   MovieSuggestionsResponse,
+  WatchMonetizationType,
 } from './movies';
 export type {
   PersonDetails,

@@ -1,6 +1,7 @@
 import { useLocation, useParams, useSearchParams } from 'react-router';
 
 import SearchResults from '../../components/list/searchResults';
+import { FILTER_PARAM_KEYS } from '../../components/filter/filterState';
 import Details from '../../components/details';
 import Search from '../../components/search';
 import DiscoverPage from './discover';
@@ -15,9 +16,10 @@ function HomePage() {
   }
 
   const hasBrowseState =
-    Boolean(searchParams.get('filter')) ||
-    Boolean(searchParams.get('year')) ||
-    Boolean(searchParams.get('rating')) ||
+    FILTER_PARAM_KEYS.some(
+      (key) =>
+        key !== 'sorting' && key !== 'order' && Boolean(searchParams.get(key))
+    ) ||
     Boolean(searchParams.get('page')) ||
     Boolean(
       searchParams.get('view') &&

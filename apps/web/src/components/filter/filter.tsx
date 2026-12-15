@@ -7,7 +7,12 @@ import { useLocation, useParams, useSearchParams } from 'react-router';
 import { FaSliders } from 'react-icons/fa6';
 
 import { i18n } from '../../i18n';
-import { normalizeFilters, readFilters, writeFilters } from './filterState';
+import {
+  countActiveFilters,
+  normalizeFilters,
+  readFilters,
+  writeFilters,
+} from './filterState';
 import FilterPanel from './filterPanel';
 
 export default function Filter() {
@@ -25,17 +30,7 @@ export default function Filter() {
 
   const committed = readFilters(params, isSearch);
   const open = openAt === location.key;
-  const count =
-    series && isSearch
-      ? Number(Boolean(committed.year))
-      : (!series ? committed.filter.length : committed.seriesGenre.length) +
-        Number(Boolean(committed.year)) +
-        Number(Boolean(committed.rating)) +
-        Number(!isSearch && committed.sorting !== 'popularity') +
-        Number(
-          !isSearch &&
-            committed.order !== (committed.sorting === 'title' ? 'asc' : 'desc')
-        );
+  const count = countActiveFilters(committed, { series, isSearch });
 
   const closePanel = useCallback(() => {
     if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {

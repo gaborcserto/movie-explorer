@@ -1,0 +1,128 @@
+@use 'sass:math';
+@use '../../assets/scss' as *;
+
+// Two overlapping native range inputs share one rail. Only the thumbs take
+// pointer input, so each handle moves independently. THUMB_SIZE matches the
+// inset used in rangeControl.tsx.
+$thumb-size: 20px;
+$track-height: 24px;
+$rail-height: 4px;
+
+.range-control {
+  display: grid;
+  gap: 14px;
+
+  &__track {
+    position: relative;
+    height: $track-height;
+  }
+
+  &__rail,
+  &__selected {
+    position: absolute;
+    top: 50%;
+    height: $rail-height;
+    transform: translateY(-50%);
+    border-radius: $rail-height;
+  }
+
+  &__rail {
+    right: math.div($thumb-size, 2);
+    left: math.div($thumb-size, 2);
+    background: $grey-1;
+  }
+
+  &__selected {
+    background: $red-1;
+  }
+
+  &__thumb {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: $track-height;
+    margin: 0;
+    background: transparent;
+    appearance: none;
+    pointer-events: none;
+
+    &::-webkit-slider-runnable-track {
+      height: $track-height;
+      background: transparent;
+    }
+
+    &::-webkit-slider-thumb {
+      width: $thumb-size;
+      height: $thumb-size;
+      margin-top: math.div($track-height - $thumb-size, 2);
+      border: 2px solid $red-1;
+      border-radius: 50%;
+      background: $white;
+      cursor: grab;
+      appearance: none;
+      pointer-events: auto;
+    }
+
+    &::-moz-range-track {
+      height: $track-height;
+      background: transparent;
+    }
+
+    &::-moz-range-thumb {
+      width: $thumb-size;
+      height: $thumb-size;
+      border: 2px solid $red-1;
+      border-radius: 50%;
+      background: $white;
+      cursor: grab;
+      pointer-events: auto;
+    }
+
+    &:active::-webkit-slider-thumb {
+      cursor: grabbing;
+    }
+
+    &:active::-moz-range-thumb {
+      cursor: grabbing;
+    }
+  }
+
+  &__inputs {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  &__field {
+    min-width: 0;
+
+    label {
+      display: block;
+      color: rgb(255 255 255 / 0.72);
+      font-size: 13px;
+    }
+  }
+
+  &__error {
+    margin: 0;
+    color: $red-1;
+    font-size: 13px;
+    line-height: 1.5;
+  }
+}
+
+// Focus shows on the thumb only. The selectors are qualified so they outrank the
+// generic drawer rule that outlines focused inputs.
+.range-control .range-control__thumb:focus-visible {
+  outline: none;
+}
+
+.range-control .range-control__thumb:focus-visible::-webkit-slider-thumb {
+  outline: 2px solid $red-1;
+  outline-offset: 3px;
+}
+
+.range-control .range-control__thumb:focus-visible::-moz-range-thumb {
+  outline: 2px solid $red-1;
+  outline-offset: 3px;
+}

@@ -10,6 +10,7 @@ import type { SeriesProviderQuery } from './series-provider';
 import { SERIES_PROVIDER, SeriesProvider } from './series-provider';
 import { RatingsService } from '../ratings/ratings.service';
 import { ratingFailureReason } from '../ratings/rating-failure-reason';
+import { assertDiscoveryFilters } from '../validation/discovery-filters.dto';
 
 @Injectable()
 export class SeriesService {
@@ -23,6 +24,8 @@ export class SeriesService {
   }
 
   findPopular(query: SeriesProviderQuery) {
+    assertDiscoveryFilters(query);
+
     return this.provider.findPopular(query);
   }
 

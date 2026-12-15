@@ -6,6 +6,8 @@ import type { SearchResponse, SearchResult } from '@movie-explorer/contracts';
 
 import SearchResults from '../searchResults';
 import SearchHistoryProvider from '../searchHistory';
+import useBrowsingPreferences from '../../../features/preferences/browsingPreferences';
+import { useLibraryStore } from '../../../features/library/libraryStore';
 import {
   ApiRequestError,
   getMovies,
@@ -95,6 +97,18 @@ beforeEach(() => {
 });
 
 afterEach(() => vi.restoreAllMocks());
+
+function inDrawerSection(heading: string) {
+  const element = screen
+    .getByRole('heading', { name: heading })
+    .closest('section');
+
+  if (!element) {
+    throw new Error(`No drawer section named ${heading}`);
+  }
+
+  return within(element);
+}
 
 test('groups category previews with independent available counts, stable identities and no global pagination', async () => {
   api.mockImplementation(async (_query, type) => ({
@@ -618,7 +632,13 @@ test('Series default filters use discover, preserve movie genre and restore on B
 
   expect(getPopularSeries).toHaveBeenCalledWith(
     1,
-    { year: '2005', rating: '8', sorting: 'title', order: 'asc' },
+    {
+      yearFrom: '2005',
+      yearTo: '2005',
+      rating: '8',
+      sorting: 'title',
+      order: 'asc',
+    },
     expect.any(AbortSignal)
   );
 
@@ -626,7 +646,7 @@ test('Series default filters use discover, preserve movie genre and restore on B
 
   expect(screen.queryByRole('group', { name: 'Genre' })).toBeNull();
 
-  fireEvent.change(screen.getByLabelText('Minimum TMDB rating'), {
+  fireEvent.change(inDrawerSection('TMDB rating').getByLabelText('From'), {
     target: { value: '7' },
   });
   fireEvent.click(screen.getByRole('button', { name: 'Apply' }));
@@ -700,4 +720,30 @@ test('keeps unfinished grouped searches visible as skeletons after another categ
 
   expect(screen.getByRole('link', { name: 'Series 1' })).toBeVisible();
   expect(screen.queryByLabelText('Loading series')).toBeNull();
+});
+
+test('TV browse hides watched series and requests the next page when they leave a short result', async () => {
+  vi.mocked(getPopularSeries).mockReset();
+  useLibraryStore.setState({ items: {}, persistenceWarning: null });
+  for (let id = 1; id <= 15; id += 1) {
+    useLibraryStore
+      .getState()
+      .add({ mediaType: 'tv', id, title: `Series ${id}` }, 'watched');
+  }
+  useBrowsingPreferences.setState({ hideWatched: true });
+  vi.mocked(getPopularSeries).mockImplementation(async (requested) =>
+    requested === 2 ? page(2, 2) : page(1, 2)
+  );
+
+  setup('/search?view=tv');
+
+  expect(await screen.findByRole('link', { name: 'Series 21' })).toBeVisible();
+  expect(screen.queryByRole('link', { name: 'Series 1' })).toBeNull();
+  expect(getPopularSeries).toHaveBeenCalledWith(
+    2,
+    expect.any(Object),
+    expect.any(AbortSignal)
+  );
+
+  useBrowsingPreferences.setState({ hideWatched: false });
 });

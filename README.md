@@ -12,12 +12,35 @@ Movie Explorer is a full-stack application for discovering and exploring movies,
 ## Features
 
 - Discover movies, series, and people; search with autocomplete and filter results.
+- Filter browse lists by genre, release year, rating, runtime, streaming provider, and availability type.
 - Open movie, series, person, season, and episode details, including cast, crew, and person filmographies.
 - Browse photo galleries in a zoomable lightbox, watch available videos, and explore related, similar, and recommended titles.
 - View regional streaming availability and optional IMDb ratings.
 - Save movies and series to a guest Library (Favorites, Watched, and Watchlist), stored in browser local storage.
 - Choose English or Hungarian and a separate streaming region.
 - Use responsive layouts with loading, empty, and error states.
+
+## Browse filters
+
+Filters & Sort applies to the Movies and Series browse lists. Text search keeps its own filters.
+
+| Filter | Movies | Series | Text search |
+| --- | --- | --- | --- |
+| Genre (multi-select) | Yes, all selected genres must match (TMDB AND) | Yes, all selected genres must match (TMDB AND) | Movies only; any selected genre matches (local OR) |
+| Release year range | Yes, by primary release date | Yes, by first air date | Single year only |
+| TMDB rating range | Yes | Yes | Minimum only (movies) |
+| Runtime range (minutes) | Yes | No: episode runtime is not comparable to movie runtime | No |
+| Streaming providers | Yes, any selected provider (TMDB OR) in the header region | Yes | No |
+| Availability (subscription, free, ads, rent, buy) | Yes, in the header region | Yes | No |
+| My services | Yes, uses saved services for the header region | Yes | No |
+| Sort by and direction | Yes, TMDB sorts the full result set | Yes, TMDB sorts the full result set | Relevance only |
+
+Limitations:
+
+- TMDB discover endpoints accept no search text, so advanced filters are not applied to text search results; the API rejects that combination.
+- Provider selections are tied to the streaming region they were chosen in. A selection from another region is ignored rather than reused.
+- Age certification, country of origin, and original language filters are not available yet.
+- Watched titles can be hidden with the Navigation Drawer Watched control. Hiding happens on the client after TMDB pages load, so the list fetches further pages (up to three automatically) when hidden titles leave a short page. Homepage sections, recommendations, and streaming discovery are not yet filtered.
 
 ## Technology
 

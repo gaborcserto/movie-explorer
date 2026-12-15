@@ -363,6 +363,59 @@ describe('TmdbMovieProvider', () => {
     );
   });
 
+  it('maps movie ranges, runtime and watch filters to discover parameters', async () => {
+    fetchMock
+      .mockResolvedValueOnce(moviePage(1, 1, [movieListItem(1, [18])], 1))
+      .mockResolvedValueOnce(jsonResponse(genreResponse));
+
+    const provider = new TmdbMovieProvider(config);
+
+    await provider.findAll({
+      sort: 'releaseDate',
+      sortOrder: 'desc',
+      releaseYearFrom: 2010,
+      releaseYearTo: 2015,
+      minimumRating: 5,
+      maximumRating: 8,
+      runtimeMin: 90,
+      runtimeMax: 120,
+      providers: [8, 337],
+      watchRegion: 'HU',
+      monetization: ['ads', 'free'],
+    });
+
+    const url: URL = fetchMock.mock.calls[0][0];
+
+    expect(url.pathname).toBe('/3/discover/movie');
+    expect(Object.fromEntries(url.searchParams)).toMatchObject({
+      'primary_release_date.gte': '2010-01-01',
+      'primary_release_date.lte': '2015-12-31',
+      'vote_average.gte': '5',
+      'vote_average.lte': '8',
+      'with_runtime.gte': '90',
+      'with_runtime.lte': '120',
+      watch_region: 'HU',
+      with_watch_providers: '8|337',
+      with_watch_monetization_types: 'ads|free',
+      sort_by: 'primary_release_date.desc',
+    });
+  });
+
+  it('uses discover for an unrestricted rating-only request', async () => {
+    fetchMock
+      .mockResolvedValueOnce(moviePage(1, 1, [movieListItem(1, [18])], 1))
+      .mockResolvedValueOnce(jsonResponse(genreResponse));
+
+    const provider = new TmdbMovieProvider(config);
+
+    await provider.findAll({ maximumRating: 7 });
+
+    const url: URL = fetchMock.mock.calls[0][0];
+
+    expect(url.pathname).toBe('/3/discover/movie');
+    expect(url.searchParams.get('vote_average.lte')).toBe('7');
+  });
+
   it('returns compact suggestions with small poster images', async () => {
     fetchMock.mockResolvedValueOnce(moviePage(1, 1, [movieListItem(1, [18])]));
 

@@ -6,6 +6,7 @@ import {
   render,
   screen,
   waitFor,
+  within,
 } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { createMemoryRouter } from 'react-router';
@@ -42,6 +43,18 @@ const open = async () => {
 const apply = async () =>
   userEvent.click(screen.getByRole('button', { name: 'Apply' }));
 
+const section = (heading: string) => {
+  const element = screen
+    .getByRole('heading', { name: heading })
+    .closest('section');
+
+  if (!element) {
+    throw new Error(`No drawer section named ${heading}`);
+  }
+
+  return within(element);
+};
+
 const closed = async () =>
   waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
 
@@ -55,42 +68,35 @@ test('drafts multiple filters, applies atomically, and displays only committed a
 
   await open();
 
-  expect(screen.queryByText('Selected', { exact: true })).toBeNull();
-  expect(screen.queryByText('Available', { exact: true })).toBeNull();
-  expect(screen.queryByText('All Genres', { exact: true })).toBeNull();
-  expect(screen.getByRole('group', { name: 'Selected genres' })).toBeVisible();
-  expect(screen.getByRole('group', { name: 'Available genres' })).toBeVisible();
+  expect(screen.getByRole('list', { name: 'Genre' })).toBeVisible();
 
   await userEvent.click(
-    screen.getByRole('button', { name: 'Select science fiction genre' })
+    screen.getByRole('button', { name: 'science fiction', pressed: false })
   );
 
-  expect(screen.getByRole('heading', { name: 'Genre' })).toBeVisible();
   expect(
-    screen.getByRole('button', { name: 'Remove science fiction genre' })
+    screen.getByRole('button', { name: 'science fiction', pressed: true })
   ).toBeVisible();
 
-  await userEvent.type(screen.getByLabelText('Release Year'), '1979');
-  fireEvent.change(screen.getByLabelText('Minimum TMDB rating slider'), {
-    target: { value: '8' },
-  });
+  await userEvent.type(section('Release Year').getByLabelText('From'), '1979');
+  await userEvent.type(section('TMDB rating').getByLabelText('From'), '8');
 
   expect(router.state.location.search).toBe('?extra=keep');
   expect(screen.queryByLabelText(/active filters/)).toBeNull();
-  expect(screen.getByLabelText('Release Year')).toHaveValue('1979');
+  expect(section('Release Year').getByLabelText('From')).toHaveValue('1979');
 
   await apply();
   await closed();
 
   expect(router.state.location.search).toBe(
-    '?extra=keep&filter=science+fiction&year=1979&rating=8'
+    '?extra=keep&filter=science+fiction&yearFrom=1979&rating=8'
   );
   expect(screen.getByLabelText('3 active filters')).toBeVisible();
 
   await open();
 
-  expect(screen.getByLabelText('Release Year')).toHaveValue('1979');
-  expect(screen.getByLabelText('Minimum TMDB rating slider')).toHaveValue('8');
+  expect(section('Release Year').getByLabelText('From')).toHaveValue('1979');
+  expect(section('TMDB rating').getByLabelText('From')).toHaveValue('8');
 });
 
 test('counts each applied genre while excluding default sorting and draft changes', async () => {
@@ -100,7 +106,7 @@ test('counts each applied genre while excluding default sorting and draft change
 
   await open();
   await userEvent.click(
-    screen.getByRole('button', { name: 'Select drama genre' })
+    screen.getByRole('button', { name: 'drama', pressed: false })
   );
 
   expect(screen.getByLabelText('3 active filters')).toBeVisible();
@@ -120,7 +126,7 @@ test('Reset only changes the draft; Escape discards it and restores focus', asyn
   await userEvent.click(screen.getByRole('button', { name: 'Reset' }));
 
   expect(router.state.location.search).toContain('filter=drama');
-  expect(screen.getByLabelText('Release Year')).toHaveValue('');
+  expect(section('Release Year').getByLabelText('From')).toHaveValue('');
   expect(screen.getByLabelText('3 active filters')).toBeVisible();
 
   await userEvent.keyboard('{Escape}');
@@ -131,9 +137,9 @@ test('Reset only changes the draft; Escape discards it and restores focus', asyn
 
   await open();
 
-  expect(screen.getByLabelText('Release Year')).toHaveValue('2000');
+  expect(section('Release Year').getByLabelText('From')).toHaveValue('2000');
   expect(
-    screen.getByRole('button', { name: 'Remove drama genre' })
+    screen.getByRole('button', { name: 'drama', pressed: true })
   ).toBeVisible();
 
   await userEvent.click(screen.getByRole('button', { name: 'Reset' }));
@@ -147,7 +153,7 @@ test('backdrop dismissal discards edits; close control also restores focus', asy
 
   await open();
   await userEvent.click(
-    screen.getByRole('button', { name: 'Select drama genre' })
+    screen.getByRole('button', { name: 'drama', pressed: false })
   );
 
   fireEvent.click(
@@ -157,7 +163,7 @@ test('backdrop dismissal discards edits; close control also restores focus', asy
   await open();
 
   expect(
-    screen.getByRole('button', { name: 'Select drama genre' })
+    screen.getByRole('button', { name: 'drama', pressed: false })
   ).toBeVisible();
 
   await userEvent.click(
@@ -175,17 +181,17 @@ test('genre multi-selection uses OR filter values and leaves the selected group 
 
   await open();
   await userEvent.click(
-    screen.getByRole('button', { name: 'Select drama genre' })
+    screen.getByRole('button', { name: 'drama', pressed: false })
   );
   await userEvent.click(
-    screen.getByRole('button', { name: 'Select comedy genre' })
+    screen.getByRole('button', { name: 'comedy', pressed: false })
   );
 
   expect(
-    screen.getByRole('button', { name: 'Remove drama genre' })
+    screen.getByRole('button', { name: 'drama', pressed: true })
   ).toBeVisible();
   expect(
-    screen.getByRole('button', { name: 'Remove comedy genre' })
+    screen.getByRole('button', { name: 'comedy', pressed: true })
   ).toBeVisible();
 
   await apply();
@@ -203,22 +209,38 @@ test('genre multi-selection uses OR filter values and leaves the selected group 
 
   await open();
   await userEvent.click(
-    screen.getByRole('button', { name: 'Remove drama genre' })
+    screen.getByRole('button', { name: 'drama', pressed: true })
   );
   await userEvent.click(
-    screen.getByRole('button', { name: 'Remove comedy genre' })
+    screen.getByRole('button', { name: 'comedy', pressed: true })
   );
 
   expect(screen.queryByText('All Genres', { exact: true })).toBeNull();
   expect(
-    screen.getByRole('group', { name: 'Selected genres' })
-  ).toBeEmptyDOMElement();
-  expect(screen.getByRole('group', { name: 'Available genres' })).toBeVisible();
+    within(screen.getByRole('list', { name: 'Genre' })).queryAllByRole(
+      'button',
+      {
+        pressed: true,
+      }
+    )
+  ).toHaveLength(0);
 
   await apply();
 
   expect(router.state.location.search).toBe('');
 });
+
+// The URL omits the default order: Popularity in descending order.
+const orderParam = (ascending: boolean, field: string) => {
+  if (ascending) {
+    return 'asc';
+  }
+
+  return field === 'Popularity' ? null : 'desc';
+};
+
+const sortDirection = () =>
+  screen.getByRole('button', { name: /^Sort direction: / });
 
 test.each([
   ['Popularity', 'Popularity'],
@@ -226,23 +248,22 @@ test.each([
   ['Date', 'Release Date'],
   ['Rating', 'Rating'],
 ])(
-  'preserves supported %s sorting and explicit direction',
+  'preserves supported %s sorting and toggles the direction arrow',
   async (field, sortValue) => {
     const router = setup();
 
     await open();
     await userEvent.click(screen.getByRole('button', { name: field }));
 
-    expect(
-      screen.getByRole('heading', { name: 'Sort Direction' })
-    ).toBeVisible();
+    const before = sortDirection().getAttribute('aria-label');
 
-    await userEvent.click(screen.getByRole('button', { name: 'Ascending' }));
+    await userEvent.click(sortDirection());
 
-    expect(screen.getByRole('button', { name: 'Ascending' })).toHaveAttribute(
-      'aria-pressed',
-      'true'
-    );
+    const after = sortDirection().getAttribute('aria-label');
+    const ascending = after === 'Sort direction: Ascending';
+
+    expect(after).not.toBe(before);
+    expect(sortDirection().classList.contains('is-ascending')).toBe(ascending);
     expect(router.state.location.search).toBe('');
 
     await apply();
@@ -256,7 +277,8 @@ test.each([
         Rating: 'rating',
       }[sortValue]
     );
-    expect(params.get('order')).toBe('asc');
+    // Popularity in descending order is the default, so the URL omits it.
+    expect(params.get('order')).toBe(orderParam(ascending, field));
 
     await open();
 
@@ -264,21 +286,16 @@ test.each([
       'aria-pressed',
       'true'
     );
-    expect(screen.getByRole('button', { name: 'Ascending' })).toHaveAttribute(
-      'aria-pressed',
-      'true'
-    );
+    expect(sortDirection()).toHaveAccessibleName(after ?? '');
 
-    const descending = screen.getByRole('button', { name: 'Descending' });
-    descending.focus();
-    await userEvent.keyboard('{Enter}');
-
-    expect(descending).toHaveAttribute('aria-pressed', 'true');
-
+    // A second click returns to the starting direction, which decides the URL.
+    await userEvent.click(sortDirection());
     await apply();
 
+    const startedAscending = before === 'Sort direction: Ascending';
+
     expect(new URLSearchParams(router.state.location.search).get('order')).toBe(
-      field === 'Popularity' ? null : 'desc'
+      orderParam(startedAscending, field)
     );
   }
 );
@@ -289,12 +306,14 @@ test('Series year filtering is labeled as Date and Year while keeping URL semant
   await open();
 
   expect(screen.getByRole('heading', { name: 'Date' })).toBeVisible();
-  expect(screen.getByLabelText('Year')).toHaveValue('2001');
+  expect(section('Date').getByLabelText('From')).toHaveValue('2001');
+  expect(section('Date').getByLabelText('To')).toHaveValue('2001');
   expect(screen.queryByText('First-air Year')).toBeNull();
-  expect(screen.queryByLabelText('First-air year')).toBeNull();
 
-  await userEvent.clear(screen.getByLabelText('Year'));
-  await userEvent.type(screen.getByLabelText('Year'), '2012');
+  await userEvent.clear(section('Date').getByLabelText('From'));
+  await userEvent.type(section('Date').getByLabelText('From'), '2012');
+  await userEvent.clear(section('Date').getByLabelText('To'));
+  await userEvent.type(section('Date').getByLabelText('To'), '2012');
   await userEvent.click(screen.getByRole('button', { name: 'Date' }));
 
   expect(screen.getByRole('button', { name: 'Date' })).toHaveAttribute(
@@ -307,7 +326,9 @@ test('Series year filtering is labeled as Date and Year while keeping URL semant
   const params = new URLSearchParams(router.state.location.search);
 
   expect(params.get('view')).toBe('tv');
-  expect(params.get('year')).toBe('2012');
+  expect(params.get('yearFrom')).toBe('2012');
+  expect(params.get('yearTo')).toBe('2012');
+  expect(params.get('year')).toBeNull();
   expect(params.get('sorting')).toBe('releaseDate');
 });
 
@@ -335,15 +356,11 @@ test('validates single-year bounds, supports arrows and Any Year', async () => {
 
   expect(screen.getByRole('heading', { name: 'Release Year' })).toBeVisible();
 
-  const input = screen.getByLabelText('Release Year');
+  const input = section('Release Year').getByLabelText('From');
 
-  expect(input).toHaveAttribute('placeholder', 'Any Year');
+  expect(input).toHaveAttribute('placeholder', 'Any');
   expect(input).toHaveAttribute('inputmode', 'numeric');
-  expect(
-    screen.queryByText('Leave empty for Any Year.', { exact: true })
-  ).toBeNull();
   expect(input).toHaveAttribute('type', 'text');
-  expect(input).toHaveAttribute('inputmode', 'numeric');
 
   await userEvent.type(input, '199');
 
@@ -364,162 +381,85 @@ test('validates single-year bounds, supports arrows and Any Year', async () => {
 
   expect(input).toHaveValue('');
 
-  await userEvent.type(input, '1873');
+  await userEvent.type(input, '1869');
 
+  expect(input).toHaveAttribute('aria-invalid', 'true');
   expect(screen.getByRole('button', { name: 'Apply' })).toBeDisabled();
 });
 
-test('rating input and slider stay synchronized for Any, half steps, and 10', async () => {
+test('reversed release year ranges disable Apply until the To year is not before From', async () => {
+  setup();
+
+  await open();
+
+  const from = section('Release Year').getByLabelText('From');
+  const to = section('Release Year').getByLabelText('To');
+
+  await userEvent.type(from, '2000');
+  await userEvent.type(to, '1990');
+
+  expect(to).toHaveAttribute('aria-invalid', 'true');
+  expect(
+    screen.getByText('The To year must not be before the From year.')
+  ).toBeVisible();
+  expect(screen.getByRole('button', { name: 'Apply' })).toBeDisabled();
+
+  await userEvent.clear(to);
+  await userEvent.type(to, '2005');
+
+  expect(to).toHaveAttribute('aria-invalid', 'false');
+  expect(screen.getByRole('button', { name: 'Apply' })).toBeEnabled();
+});
+
+test('rating range keeps From and To ordered and clears each bound to Any', async () => {
   const router = setup('/search?rating=7.5');
 
   await open();
-  const slider = screen.getByLabelText('Minimum TMDB rating slider');
-  const ratingInput = screen.getByLabelText('Minimum TMDB rating');
+  const from = section('TMDB rating').getByLabelText('From');
+  const to = section('TMDB rating').getByLabelText('To');
 
-  expect(
-    screen.getByRole('heading', { name: 'Minimum Rating' }).parentElement
-  ).toContainElement(ratingInput);
-  expect(screen.queryByLabelText('Maximum rating 10')).toBeNull();
-  expect(slider).toHaveValue('7.5');
-  expect(slider).toHaveAttribute('step', '0.5');
-  expect(ratingInput).toHaveValue('7.5');
+  expect(from).toHaveValue('7.5');
+  expect(to).toHaveValue('');
 
-  await userEvent.clear(ratingInput);
+  await userEvent.clear(from);
+  await userEvent.type(from, '5.5');
+  await userEvent.type(to, '8');
 
-  expect(slider).toHaveValue('0');
-
-  await userEvent.type(ratingInput, '5.5');
-
-  expect(slider).toHaveValue('5.5');
-  expect(ratingInput).toHaveValue('5.5');
   expect(router.state.location.search).toBe('?rating=7.5');
 
   await apply();
   await closed();
 
+  expect(router.state.location.search).toBe('?rating=5.5&ratingMax=8');
+
+  await open();
+  await userEvent.clear(section('TMDB rating').getByLabelText('To'));
+
+  await apply();
+
   expect(router.state.location.search).toBe('?rating=5.5');
-
-  await open();
-  const reopenedRatingInput = screen.getByLabelText('Minimum TMDB rating');
-  const reopenedSlider = screen.getByLabelText('Minimum TMDB rating slider');
-  fireEvent.change(reopenedSlider, { target: { value: '10' } });
-
-  expect(reopenedRatingInput).toHaveValue('10');
-
-  await apply();
-  await closed();
-
-  expect(router.state.location.search).toBe('?rating=10');
-
-  await open();
-  const anyRatingInput = screen.getByLabelText('Minimum TMDB rating');
-  const anyRatingSlider = screen.getByLabelText('Minimum TMDB rating slider');
-
-  expect(anyRatingSlider).toHaveValue('10');
-
-  await userEvent.clear(anyRatingInput);
-
-  expect(anyRatingSlider).toHaveValue('0');
-
-  await apply();
-
-  expect(new URLSearchParams(router.state.location.search).has('rating')).toBe(
-    false
-  );
 });
 
-test('year picker selects recent and older years, closes with Escape, and restores focus', async () => {
-  setup();
+test('reversed rating ranges disable Apply and explain the error', async () => {
+  setup('/search?rating=6');
+
   await open();
-  const input = screen.getByLabelText('Release Year');
-  const trigger = screen.getByRole('button', { name: 'Choose a year' });
 
-  await userEvent.click(trigger);
+  const to = section('TMDB rating').getByLabelText('To');
 
-  expect(trigger).toHaveAttribute('aria-expanded', 'true');
+  await userEvent.type(to, '4');
 
-  const recentYear = String(new Date().getFullYear() - 1);
-  await userEvent.click(screen.getByRole('button', { name: recentYear }));
-
-  expect(input).toHaveValue(recentYear);
-  expect(input).toHaveFocus();
-  expect(trigger).toHaveAttribute('aria-expanded', 'false');
-
-  await userEvent.click(trigger);
-  await userEvent.click(screen.getByRole('button', { name: 'Earlier years' }));
-  const olderYear = String(new Date().getFullYear() - 12);
-  await userEvent.click(screen.getByRole('button', { name: olderYear }));
-
-  expect(input).toHaveValue(olderYear);
-
-  await userEvent.click(trigger);
-  await userEvent.tab();
-  await userEvent.keyboard('{Escape}');
-
-  expect(trigger).toHaveFocus();
-  expect(trigger).toHaveAttribute('aria-expanded', 'false');
-});
-
-test('year picker opens downward by default, flips upward near the viewport bottom, and closes outside', async () => {
-  setup();
-  await open();
-  const trigger = screen.getByRole('button', { name: 'Choose a year' });
-
-  await userEvent.click(trigger);
-  const yearList = document.querySelector<HTMLDivElement>(
-    '.filter-year-picker__list'
-  );
-
-  if (!yearList) {
-    throw new Error('The year picker list was not rendered.');
-  }
-
-  expect(yearList).toHaveAttribute('data-placement', 'bottom');
-  expect(yearList).toHaveAttribute('data-open', 'true');
-
-  const originalHeight = Object.getOwnPropertyDescriptor(window, 'innerHeight');
-  Object.defineProperty(window, 'innerHeight', {
-    configurable: true,
-    value: 420,
-  });
-  vi.spyOn(trigger, 'getBoundingClientRect').mockReturnValue({
-    top: 350,
-    bottom: 394,
-    left: 100,
-    right: 300,
-    width: 200,
-    height: 44,
-    x: 100,
-    y: 350,
-    toJSON: () => ({}),
-  });
-  Object.defineProperty(yearList, 'scrollHeight', {
-    configurable: true,
-    value: 180,
-  });
-
-  try {
-    fireEvent(window, new Event('resize'));
-    await waitFor(() =>
-      expect(yearList).toHaveAttribute('data-placement', 'top')
-    );
-
-    await userEvent.click(
-      screen.getByRole('heading', { name: 'Minimum Rating' })
-    );
-
-    expect(yearList).toHaveAttribute('data-open', 'false');
-  } finally {
-    if (originalHeight) {
-      Object.defineProperty(window, 'innerHeight', originalHeight);
-    }
-  }
+  expect(to).toHaveAttribute('aria-invalid', 'true');
+  expect(
+    screen.getByText('The minimum rating must not exceed the maximum.')
+  ).toBeVisible();
+  expect(screen.getByRole('button', { name: 'Apply' })).toBeDisabled();
 });
 
 test('rating rejects invalid manual values and Date keeps the existing sort value', async () => {
   setup();
   await open();
-  const ratingInput = screen.getByLabelText('Minimum TMDB rating');
+  const ratingInput = section('TMDB rating').getByLabelText('From');
   await userEvent.type(ratingInput, '7.2');
 
   expect(ratingInput).toHaveAttribute('aria-invalid', 'true');
@@ -528,9 +468,7 @@ test('rating rejects invalid manual values and Date keeps the existing sort valu
   await userEvent.clear(ratingInput);
   await userEvent.type(ratingInput, '7.5');
 
-  expect(screen.getByLabelText('Minimum TMDB rating slider')).toHaveValue(
-    '7.5'
-  );
+  expect(ratingInput).toHaveValue('7.5');
 
   await userEvent.click(screen.getByRole('button', { name: 'Date' }));
 
@@ -544,29 +482,24 @@ test('rating input arrows adjust by half steps, clamp at bounds, and preserve in
   const router = setup();
 
   await open();
-  const ratingInput = screen.getByLabelText('Minimum TMDB rating');
-  const slider = screen.getByLabelText('Minimum TMDB rating slider');
+  const ratingInput = section('TMDB rating').getByLabelText('From');
   ratingInput.focus();
 
   await userEvent.keyboard('{ArrowUp}');
 
   expect(ratingInput).toHaveValue('0.5');
-  expect(slider).toHaveValue('0.5');
 
   await userEvent.keyboard('{ArrowUp}');
 
   expect(ratingInput).toHaveValue('1');
-  expect(slider).toHaveValue('1');
 
   await userEvent.keyboard('{ArrowDown}');
 
   expect(ratingInput).toHaveValue('0.5');
-  expect(slider).toHaveValue('0.5');
 
   await userEvent.keyboard('{ArrowDown}');
 
   expect(ratingInput).toHaveValue('');
-  expect(slider).toHaveValue('0');
 
   await userEvent.keyboard('{ArrowDown}');
 
@@ -576,12 +509,10 @@ test('rating input arrows adjust by half steps, clamp at bounds, and preserve in
   await userEvent.keyboard('{ArrowUp}');
 
   expect(ratingInput).toHaveValue('10');
-  expect(slider).toHaveValue('10');
 
   await userEvent.keyboard('{ArrowDown}');
 
   expect(ratingInput).toHaveValue('9.5');
-  expect(slider).toHaveValue('9.5');
 
   await userEvent.clear(ratingInput);
   await userEvent.type(ratingInput, '7.2');
@@ -589,17 +520,18 @@ test('rating input arrows adjust by half steps, clamp at bounds, and preserve in
 
   expect(ratingInput).toHaveValue('7.2');
   expect(ratingInput).toHaveAttribute('aria-invalid', 'true');
-  expect(slider).toHaveValue('0');
   expect(router.state.location.search).toBe('');
 });
 
 test('Back/Forward closes open drafts and reopening uses committed state', async () => {
-  const router = setup('/search?year=2000');
+  const router = setup('/search?yearFrom=2000&yearTo=2000');
 
   await open();
 
-  await userEvent.clear(screen.getByLabelText('Release Year'));
-  await userEvent.type(screen.getByLabelText('Release Year'), '2024');
+  await userEvent.clear(section('Release Year').getByLabelText('From'));
+  await userEvent.type(section('Release Year').getByLabelText('From'), '2024');
+  await userEvent.clear(section('Release Year').getByLabelText('To'));
+  await userEvent.type(section('Release Year').getByLabelText('To'), '2024');
 
   await apply();
   await open();
@@ -611,7 +543,7 @@ test('Back/Forward closes open drafts and reopening uses committed state', async
   await closed();
   await open();
 
-  expect(screen.getByLabelText('Release Year')).toHaveValue('2000');
+  expect(section('Release Year').getByLabelText('From')).toHaveValue('2000');
 
   await act(async () => {
     await router.navigate(1);
@@ -620,7 +552,7 @@ test('Back/Forward closes open drafts and reopening uses committed state', async
   await closed();
   await open();
 
-  expect(screen.getByLabelText('Release Year')).toHaveValue('2024');
+  expect(section('Release Year').getByLabelText('From')).toHaveValue('2024');
 });
 
 test('drawer traps keyboard focus, locks scrolling, dismisses via backdrop and restores focus', async () => {
@@ -748,15 +680,14 @@ test('applies Series browse genre independently of dormant Movie genres and rest
 
   await open();
   await userEvent.click(
-    screen.getByRole('button', { name: 'Select sci-fi & fantasy genre' })
+    screen.getByRole('button', { name: 'sci-fi & fantasy', pressed: false })
   );
   await userEvent.click(
-    screen.getByRole('button', { name: 'Select drama genre' })
+    screen.getByRole('button', { name: 'drama', pressed: false })
   );
-  expect(screen.getByText('sci-fi & fantasy')).toHaveClass(
-    'filter-genre-chip',
-    'is-selected'
-  );
+  expect(
+    screen.getByRole('button', { name: 'sci-fi & fantasy', pressed: true })
+  ).toBeVisible();
   await apply();
   await closed();
 
@@ -773,7 +704,7 @@ test('applies Series browse genre independently of dormant Movie genres and rest
   await open();
 
   expect(
-    screen.queryByRole('button', { name: 'Remove sci-fi & fantasy genre' })
+    screen.queryByRole('button', { name: 'sci-fi & fantasy', pressed: true })
   ).toBeNull();
 });
 
@@ -782,14 +713,14 @@ test('Series chips support removal, reset and Back/Forward restoration', async (
 
   await open();
   expect(
-    screen.getByRole('button', { name: 'Remove drama genre' })
+    screen.getByRole('button', { name: 'drama', pressed: true })
   ).toBeVisible();
   expect(
-    screen.getByRole('button', { name: 'Remove comedy genre' })
+    screen.getByRole('button', { name: 'comedy', pressed: true })
   ).toBeVisible();
 
   await userEvent.click(
-    screen.getByRole('button', { name: 'Remove drama genre' })
+    screen.getByRole('button', { name: 'drama', pressed: true })
   );
   await apply();
   await closed();
@@ -802,7 +733,7 @@ test('Series chips support removal, reset and Back/Forward restoration', async (
   });
   await open();
   expect(
-    screen.getByRole('button', { name: 'Remove drama genre' })
+    screen.getByRole('button', { name: 'drama', pressed: true })
   ).toBeVisible();
   await userEvent.click(
     screen.getByRole('button', { name: 'Close Filters & Sort' })
@@ -814,14 +745,14 @@ test('Series chips support removal, reset and Back/Forward restoration', async (
   });
   await open();
   expect(
-    screen.queryByRole('button', { name: 'Remove drama genre' })
+    screen.queryByRole('button', { name: 'drama', pressed: true })
   ).toBeNull();
   expect(
-    screen.getByRole('button', { name: 'Remove comedy genre' })
+    screen.getByRole('button', { name: 'comedy', pressed: true })
   ).toBeVisible();
   await userEvent.click(screen.getByRole('button', { name: 'Reset' }));
   expect(
-    screen.queryByRole('button', { name: 'Remove comedy genre' })
+    screen.queryByRole('button', { name: 'comedy', pressed: true })
   ).toBeNull();
   expect(
     new URLSearchParams(router.state.location.search).get('seriesGenre')

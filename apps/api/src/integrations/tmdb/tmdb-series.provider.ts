@@ -5,6 +5,7 @@ import type {
   SeriesDetails,
 } from '@movie-explorer/contracts';
 
+import { releaseDateParams, watchParams } from './tmdb-discover-filters';
 import { requireTmdbRecord, tmdbRecord } from './tmdb-record';
 import { TmdbRelatedTitles } from './tmdb-related-titles';
 import { TmdbExternalIds } from './tmdb-external-ids';
@@ -92,13 +93,18 @@ export class TmdbSeriesProvider implements SeriesProvider {
             .join(','),
         }),
         sort_by: `${sortFields[query.sort]}.${query.order}`,
-        ...(query.year !== undefined && {
-          'first_air_date.gte': `${query.year}-01-01`,
-          'first_air_date.lte': `${query.year}-12-31`,
-        }),
+        ...releaseDateParams(
+          'first_air_date',
+          query.releaseYearFrom ?? query.year,
+          query.releaseYearTo ?? query.year,
+        ),
         ...(query.minimumRating !== undefined && {
           'vote_average.gte': String(query.minimumRating),
         }),
+        ...(query.maximumRating !== undefined && {
+          'vote_average.lte': String(query.maximumRating),
+        }),
+        ...watchParams(query),
       },
       validateBody: (value) => {
         if (searchPage(value).page !== query.page) {

@@ -80,141 +80,22 @@
     min-height: 44px;
   }
 
-  &__services {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-
+  // The shared service chooser follows the drawer rhythm inside Menu.
+  &__settings .service-chooser {
     @include drawer-inset(margin);
   }
 
-  &__disclosure {
-    align-items: center;
-    align-self: center;
-    background: transparent;
-    border: 0;
-    color: rgb(255 255 255 / 0.72);
-    cursor: pointer;
-    display: flex;
-    font: inherit;
-    font-size: 14px;
-    gap: 6px;
-    justify-content: center;
-    margin-block: 8px 0;
-    min-height: 44px;
-    padding: 0 8px;
-    transition: color 200ms ease;
-
-    &:hover {
-      color: $red-1;
-    }
-
-    &:focus-visible {
-      outline: 2px solid $red-1;
-      outline-offset: 3px;
-    }
-  }
-
-  &__chevron {
-    flex: none;
-    transition: transform 200ms ease-in-out;
-  }
-
-  &__disclosure[aria-expanded='true'] .navigation-drawer__chevron {
-    transform: rotate(180deg);
-  }
-
-  &__service {
-    align-items: center;
-    background: transparent;
-    border: 2px solid transparent;
-    border-radius: 8px;
-    color: $white;
-    display: inline-flex;
-    font-size: 12px;
-    justify-content: center;
-    min-height: 44px;
-    min-width: 44px;
-    padding: 0;
-    transition:
-      border-color 200ms ease,
-      opacity 200ms ease;
-
-    img {
-      border-radius: 8px;
-      height: 38px;
-      object-fit: contain;
-      width: 42px;
-    }
-
-    &[aria-pressed='true'] {
-      border-color: $red-1;
-    }
-
-    &[aria-pressed='false'] {
-      opacity: 0.6;
-    }
-
-    &:hover {
-      opacity: 1;
-    }
-  }
-
-  // Shares the Filters & Sort Apply button: a solid accent when watched titles are hidden.
+  // Shares the drawer toggle control with Use my services in Filters & Sort.
   &__watched {
-    align-items: center;
-    background: transparent;
-    border: 1px solid $grey-1;
-    border-radius: 5px;
-    color: $white;
-    cursor: pointer;
-    display: flex;
-    font: inherit;
-    gap: 8px;
-    justify-content: center;
+    @include drawer-toggle;
+
     margin-block: 16px 20px;
-    min-height: 44px;
-    padding: 8px 12px;
-    transition:
-      background-color 200ms ease,
-      border-color 200ms ease,
-      color 200ms ease;
 
     @include drawer-inset(margin);
-
-    svg {
-      flex: none;
-      font-size: 18px;
-    }
-
-    &:hover {
-      border-color: $red-1;
-      color: $red-1;
-    }
-
-    &[aria-pressed='true'] {
-      background: $red-action;
-      border-color: $red-action;
-      color: $white;
-    }
-
-    &[aria-pressed='true']:hover {
-      background: $red-action;
-      border-color: $red-action;
-      color: $white;
-    }
-
-    &:focus-visible {
-      outline: 2px solid $red-1;
-      outline-offset: 3px;
-    }
   }
 
   @media (prefers-reduced-motion: reduce) {
-    &__service,
-    &__watched,
-    &__disclosure,
-    &__chevron {
+    &__watched {
       transition: none;
     }
   }

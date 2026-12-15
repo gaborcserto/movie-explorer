@@ -336,6 +336,55 @@ describe('Movies API (e2e)', () => {
     );
   });
 
+  it('/api/v1/movies (GET) maps discovery range, rating, runtime and watch filters', async () => {
+    await request(app.getHttpServer())
+      .get('/api/v1/movies')
+      .query({
+        releaseYearFrom: 2010,
+        releaseYearTo: 2015,
+        maximumRating: 8,
+        runtimeMin: 90,
+        runtimeMax: 120,
+        providers: '8,337',
+        watchRegion: 'HU',
+        monetization: 'flatrate,free',
+      })
+      .expect(200);
+
+    expect(movieProvider.findAll).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        releaseYearFrom: 2010,
+        releaseYearTo: 2015,
+        maximumRating: 8,
+        runtimeMin: 90,
+        runtimeMax: 120,
+        providers: [8, 337],
+        watchRegion: 'HU',
+        monetization: ['flatrate', 'free'],
+      }),
+    );
+  });
+
+  it.each([
+    ['reversed release years', { releaseYearFrom: 2016, releaseYearTo: 2010 }],
+    ['malformed provider IDs', { providers: '8,abc', watchRegion: 'HU' }],
+    [
+      'unknown availability types',
+      { monetization: 'subscription', watchRegion: 'HU' },
+    ],
+    ['provider filters without a region', { providers: '8' }],
+    [
+      'advanced filters with text search',
+      { search: 'Zootopia', runtimeMin: 90 },
+    ],
+    ['runtime above the supported limit', { runtimeMax: 1001 }],
+  ])('/api/v1/movies (GET) rejects %s', (_name, query) => {
+    return request(app.getHttpServer())
+      .get('/api/v1/movies')
+      .query(query)
+      .expect(400);
+  });
+
   it('/api/v1/movies (GET) rejects invalid query parameters', () => {
     return request(app.getHttpServer())
       .get('/api/v1/movies')

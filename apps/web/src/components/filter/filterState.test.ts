@@ -1,5 +1,8 @@
 import { movieHistorySignature } from '../list/useSearchHistory';
 import {
+  countActiveFilters,
+  manualProviderIds,
+  normalizeFilters,
   normalizeSearchFilters,
   readFilters,
   readSearchView,
@@ -45,7 +48,7 @@ test('Series year changes preserve dormant Movie selections and unrelated repeat
   );
   const next = writeFilters(
     params,
-    { ...readFilters(params, true), year: '2010' },
+    { ...readFilters(params, true), yearFrom: '2010', yearTo: '2010' },
     true
   );
 
@@ -134,4 +137,180 @@ test('normalizes invalid and repeated Series genres deterministically', () => {
       false
     ).has('seriesGenre')
   ).toBe(false);
+});
+
+test('reads legacy single-year URLs as one-year browse ranges', () => {
+  const values = readFilters(new URLSearchParams('year=2005'), false);
+
+  expect(values).toMatchObject({ yearFrom: '2005', yearTo: '2005' });
+  expect(
+    normalizeFilters(new URLSearchParams('year=2005'), false).toString()
+  ).toBe('yearFrom=2005&yearTo=2005');
+});
+
+test('keeps text search on its single-year parameter and drops advanced filters', () => {
+  const params = new URLSearchParams(
+    'year=2005&yearFrom=1990&runtimeMin=90&ratingMax=8&providers=8&providerRegion=US&services=mine&availability=free'
+  );
+
+  expect(readFilters(params, true)).toMatchObject({
+    yearFrom: '2005',
+    yearTo: '2005',
+    ratingMax: '',
+    runtimeMin: '',
+    runtimeMax: '',
+    providers: [],
+    providerRegion: '',
+    myServices: false,
+    availability: [],
+  });
+  expect(normalizeFilters(params, true).toString()).toBe('year=2005');
+});
+
+test('drops reversed or invalid ranges as a unit so the URL never carries a contradiction', () => {
+  expect(
+    readFilters(new URLSearchParams('yearFrom=2010&yearTo=2000'), false)
+  ).toMatchObject({ yearFrom: '', yearTo: '' });
+  expect(
+    readFilters(new URLSearchParams('rating=8&ratingMax=6'), false)
+  ).toMatchObject({ rating: '', ratingMax: '' });
+  expect(
+    readFilters(new URLSearchParams('runtimeMin=120&runtimeMax=60'), false)
+  ).toMatchObject({ runtimeMin: '', runtimeMax: '' });
+  expect(
+    readFilters(new URLSearchParams('yearFrom=2010&yearTo=20x0'), false)
+  ).toMatchObject({ yearFrom: '2010', yearTo: '' });
+});
+
+test('keeps only valid, unique provider IDs and canonical availability types', () => {
+  const values = readFilters(
+    new URLSearchParams(
+      'providers=337,8,8,abc,0&providerRegion=HU&availability=ads,subscription,flatrate,free,free'
+    ),
+    false
+  );
+
+  expect(values.providers).toEqual([8, 337]);
+  expect(values.availability).toEqual(['flatrate', 'free', 'ads']);
+});
+
+test('rejects malformed provider region codes and runtime bounds outside TMDB limits', () => {
+  expect(
+    readFilters(
+      new URLSearchParams('providers=8&providerRegion=hungary'),
+      false
+    ).providerRegion
+  ).toBe('');
+  expect(
+    readFilters(new URLSearchParams('runtimeMin=0&runtimeMax=1001'), false)
+  ).toMatchObject({ runtimeMin: '', runtimeMax: '' });
+});
+
+test('My Services is a flag in the URL and never stores provider IDs', () => {
+  const values = readFilters(
+    new URLSearchParams('services=mine&providers=8&providerRegion=US'),
+    false
+  );
+  const next = writeFilters(
+    new URLSearchParams(),
+    { ...values, providers: [], providerRegion: '' },
+    false
+  );
+
+  expect(values.myServices).toBe(true);
+  expect(next.toString()).toBe('services=mine');
+});
+
+test('series browse drops runtime because episode runtime is not comparable to movies', () => {
+  const values = readFilters(
+    new URLSearchParams('view=tv&runtimeMin=90&runtimeMax=120'),
+    false
+  );
+
+  expect(values).toMatchObject({ runtimeMin: '', runtimeMax: '' });
+  expect(
+    normalizeFilters(
+      new URLSearchParams('view=tv&runtimeMin=90'),
+      false
+    ).toString()
+  ).toBe('view=tv');
+});
+
+test('writes ranges, providers and availability and omits default and empty values', () => {
+  const params = new URLSearchParams('extra=keep');
+  const next = writeFilters(
+    params,
+    {
+      ...readFilters(new URLSearchParams(), false),
+      yearFrom: '1990',
+      yearTo: '2000',
+      ratingMax: '8',
+      runtimeMin: '90',
+      runtimeMax: '120',
+      providers: [8, 337],
+      providerRegion: 'HU',
+      availability: ['free', 'buy'],
+      sorting: 'rating',
+      order: 'desc',
+    },
+    false
+  );
+
+  expect(next.toString()).toBe(
+    'extra=keep&yearFrom=1990&yearTo=2000&ratingMax=8&runtimeMin=90&runtimeMax=120&providers=8%2C337&providerRegion=HU&availability=free%2Cbuy&sorting=rating&order=desc'
+  );
+});
+
+test('omits the provider region when no provider is selected', () => {
+  const next = writeFilters(
+    new URLSearchParams('providerRegion=HU'),
+    {
+      ...readFilters(new URLSearchParams(), false),
+      providerRegion: 'HU',
+      providers: [],
+    },
+    false
+  );
+
+  expect(next.toString()).toBe('');
+});
+
+test('manual provider picks apply only in the region they were chosen for', () => {
+  const values = readFilters(
+    new URLSearchParams('providers=8&providerRegion=HU'),
+    false
+  );
+
+  expect(manualProviderIds(values, 'HU')).toEqual([8]);
+  expect(manualProviderIds(values, 'US')).toEqual([]);
+});
+
+test('counts provider and availability selections in the trigger badge', () => {
+  const manual = readFilters(
+    new URLSearchParams(
+      'providers=8,337&providerRegion=HU&availability=free&yearFrom=2000'
+    ),
+    false
+  );
+  const mine = readFilters(
+    new URLSearchParams('services=mine&runtimeMin=90'),
+    false
+  );
+
+  expect(countActiveFilters(manual, { series: false, isSearch: false })).toBe(
+    4
+  );
+  expect(countActiveFilters(mine, { series: false, isSearch: false })).toBe(2);
+});
+
+test('normalization is idempotent for the full browse filter set', () => {
+  const once = normalizeFilters(
+    new URLSearchParams(
+      'year=2005&rating=7.5&ratingMax=9&runtimeMin=60&providers=8,8&providerRegion=US&services=mine&availability=ads,free&sorting=title&order=asc'
+    ),
+    false
+  );
+  const twice = normalizeFilters(once, false);
+
+  expect(twice.toString()).toBe(once.toString());
 });

@@ -10,12 +10,17 @@ import {
   Max,
   Min,
 } from 'class-validator';
-import { ApiPropertyOptional, PickType } from '@nestjs/swagger';
+import {
+  ApiPropertyOptional,
+  IntersectionType,
+  PickType,
+} from '@nestjs/swagger';
 
 import type { SeriesGenre } from '@movie-explorer/contracts';
 
 import type { SeriesProviderQuery } from './series-provider';
 import { GetPeopleQuery } from '../persons/people.dto';
+import { DiscoveryFilterQuery } from '../validation/discovery-filters.dto';
 
 const seriesGenres = [
   'action & adventure',
@@ -37,7 +42,10 @@ const seriesGenres = [
 ] satisfies SeriesGenre[];
 
 export class SeriesListQuery
-  extends PickType(GetPeopleQuery, ['page'])
+  extends IntersectionType(
+    PickType(GetPeopleQuery, ['page']),
+    DiscoveryFilterQuery,
+  )
   implements SeriesProviderQuery
 {
   @ApiPropertyOptional({
@@ -61,11 +69,11 @@ export class SeriesListQuery
   @IsIn(seriesGenres, { each: true })
   genre?: SeriesGenre[];
 
-  @ApiPropertyOptional({ minimum: 1874, maximum: 9999 })
+  @ApiPropertyOptional({ minimum: 1870, maximum: 9999 })
   @IsOptional()
   @Type(() => Number)
   @IsInt()
-  @Min(1874)
+  @Min(1870)
   @Max(9999)
   year?: number;
 
