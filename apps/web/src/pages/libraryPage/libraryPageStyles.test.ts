@@ -37,7 +37,7 @@ test('keeps Search card grid tracks and centers cards through the shared grid', 
   expect(declarations(listStyles, '.list__items')).toMatchObject({
     display: 'grid',
     'grid-template-columns': 'repeat(auto-fit, minmax(min(100%, 230px), 1fr))',
-    'grid-gap': '36px 32px',
+    'grid-gap': '24px 32px',
     'justify-items': 'center',
   });
   expect(declarations(cardStyles, '.card')).not.toHaveProperty('justify-self');

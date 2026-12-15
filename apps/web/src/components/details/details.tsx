@@ -118,6 +118,7 @@ function MovieDetailsPage({ movieIdStr }: { movieIdStr: string }) {
         title: movieData.title,
         posterUrl: movieData.posterUrl,
         releaseDate: movieData.releaseDate,
+        rating: movieData.rating,
       });
     }
   }, [detailsState, movieData, updateSnapshot, guestPreferences]);

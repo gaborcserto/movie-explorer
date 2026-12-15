@@ -46,6 +46,16 @@ function renderRecentlyViewed() {
   );
 }
 
+function cardOf(name: string) {
+  const card = screen.getByRole('link', { name }).closest('article');
+
+  if (!card) {
+    throw new Error(`No card rendered for ${name}`);
+  }
+
+  return card;
+}
+
 function recentlyViewedRegion() {
   return screen.getByRole('region', { name: 'Scroll Recently Viewed cards' });
 }
@@ -124,6 +134,19 @@ describe('<RecentlyViewed />', () => {
       screen.getByRole('link', { name: 'Person Thirty Three' })
     ).toHaveAttribute('href', '/person/33');
     expect(screen.getByText('Person / Directing')).toBeVisible();
+  });
+
+  it('leaves the metadata row empty on Person cards while Movies keep their Library actions', () => {
+    renderRecentlyViewed();
+
+    const personRow = cardOf('Person Thirty Three').querySelector(
+      '.card__metadata-row'
+    );
+
+    expect(personRow).toBeEmptyDOMElement();
+    expect(
+      within(cardOf('Movie Eleven')).getAllByRole('button').length
+    ).toBeGreaterThan(0);
   });
 
   it('ties the previous and next controls to the scrolling cards', () => {

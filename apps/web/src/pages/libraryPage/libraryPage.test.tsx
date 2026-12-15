@@ -1,5 +1,6 @@
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { vi } from 'vitest';
 import {
   MemoryRouter,
   Route,
@@ -10,6 +11,18 @@ import {
 
 import LibraryPage from './libraryPage';
 import { useLibraryStore } from '../../features/library/libraryStore';
+import { mockData } from '../../testUtils/movieDetailsSetup';
+import { getMovie } from '../../util/movieApi';
+
+// Library visits fill in missing metadata; tests here control those answers.
+vi.mock('../../util/movieApi', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('../../util/movieApi')>()),
+  getMovie: vi.fn(() => Promise.reject(new Error('offline'))),
+}));
+vi.mock('../../util/seriesApi', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('../../util/seriesApi')>()),
+  getSeries: vi.fn(() => Promise.reject(new Error('offline'))),
+}));
 
 function RouteControls() {
   const location = useLocation();
@@ -43,6 +56,7 @@ function renderLibrary(path = '/library') {
 
 beforeEach(() => {
   useLibraryStore.setState({ items: {}, persistenceWarning: null });
+  vi.mocked(getMovie).mockClear();
 });
 
 describe('Personal Library page', () => {
@@ -281,5 +295,84 @@ describe('Personal Library page', () => {
     ).toBeInTheDocument();
     expect(useLibraryStore.getState().has('tv:9', 'favorites')).toBe(true);
     expect(useLibraryStore.getState().has('tv:9', 'watched')).toBe(false);
+  });
+
+  it('fills in a missing rating for legacy entries on open, without repeating the request on later visits', async () => {
+    useLibraryStore.setState({
+      items: {
+        'movie:5': {
+          mediaType: 'movie',
+          id: 5,
+          title: 'Legacy film',
+          collections: { watched: true, favorites: false, watchlist: false },
+        },
+      },
+    });
+    vi.mocked(getMovie).mockResolvedValueOnce({
+      ...mockData,
+      id: 5,
+      rating: 7.5,
+    });
+
+    const first = renderLibrary('/library?collection=watched');
+
+    expect(await screen.findByText('7.5')).toBeInTheDocument();
+    expect(getMovie).toHaveBeenCalledTimes(1);
+    first.unmount();
+
+    renderLibrary('/library?collection=watched');
+
+    expect(await screen.findByText('7.5')).toBeInTheDocument();
+    expect(getMovie).toHaveBeenCalledTimes(1);
+  });
+
+  it('shows saved ratings on cards and leaves unknown ratings out', () => {
+    useLibraryStore
+      .getState()
+      .add(
+        { mediaType: 'movie', id: 5, title: 'Rated film', rating: 7.5 },
+        'watched'
+      );
+    useLibraryStore
+      .getState()
+      .add({ mediaType: 'tv', id: 6, title: 'Unrated series' }, 'watched');
+    renderLibrary('/library?collection=watched');
+
+    const rated = screen
+      .getByRole('link', { name: 'Rated film' })
+      .closest('article');
+    const unrated = screen
+      .getByRole('link', { name: 'Unrated series' })
+      .closest('article');
+
+    expect(rated).toHaveTextContent('7.5');
+    expect(unrated?.querySelector('.tmdb-rating')).toBeNull();
+  });
+  it('labels Movie and Series in a collection that mixes both', () => {
+    useLibraryStore
+      .getState()
+      .add({ mediaType: 'movie', id: 7, title: 'Mixed film' }, 'watched');
+    useLibraryStore
+      .getState()
+      .add({ mediaType: 'tv', id: 8, title: 'Mixed show' }, 'watched');
+    renderLibrary('/library?collection=watched');
+
+    expect(
+      screen.getByText('Movie', { selector: '.card__subtitle' })
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText('Series', { selector: '.card__subtitle' })
+    ).toBeInTheDocument();
+  });
+
+  it('omits type labels when a collection holds one media type', () => {
+    useLibraryStore
+      .getState()
+      .add({ mediaType: 'movie', id: 7, title: 'Only film' }, 'watched');
+    renderLibrary('/library?collection=watched');
+
+    expect(
+      screen.queryByText('Movie', { selector: '.card__subtitle' })
+    ).toBeNull();
   });
 });

@@ -18,8 +18,15 @@
 
   // The title link stretches over the whole card, so the card stays fully
   // clickable while the Library actions and genre links sit above it.
+  // Titles show at most two lines. The clamp sits on the inline link, where the
+  // text lives; the full title stays in the DOM for assistive technology.
   &__link {
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
     color: inherit;
+    display: -webkit-box;
+    line-clamp: 2;
+    overflow: hidden;
     text-decoration: none;
 
     &:after {
@@ -40,30 +47,57 @@
     }
   }
 
-  // Source order puts the title first for keyboard users; the Library row is
-  // visually placed above it, and the rating keeps its original spacing.
+  // DOM order is the visual order: Library row, rating and metadata, title.
   &__footer {
     display: flex;
     flex-direction: column;
     padding: 14px 0 0;
-
-    &__part {
-      min-width: 0;
-    }
-
-    > .card__rating {
-      margin-top: 14px;
-    }
   }
 
+  // Row and line heights are reserved per collection; see the rules below.
   &__metadata-row {
     align-items: center;
     display: flex;
     justify-content: space-between;
-    margin-bottom: 6px;
-    min-height: 36px;
-    order: -1;
     width: 100%;
+  }
+
+  // Rating and secondary metadata share one line. Missing values add no
+  // separator.
+  &__details {
+    align-items: center;
+    display: flex;
+    font-size: 14px;
+    line-height: 1.5;
+    min-width: 0;
+
+    > * {
+      flex: 0 1 auto;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    > .card__rating {
+      flex: 0 0 auto;
+      overflow: visible;
+      width: auto;
+    }
+
+    .card__subtitle {
+      margin-top: 0;
+    }
+
+    > * + *:before {
+      background: rgb(255 255 255 / 0.3);
+      content: '';
+      display: inline-block;
+      height: 0.9em;
+      margin-inline: 8px;
+      vertical-align: middle;
+      width: 1px;
+    }
   }
 
   &__title {
@@ -72,7 +106,6 @@
     line-height: 22px;
     display: block;
     opacity: 0.86;
-    padding-bottom: 8px;
     color: $white;
     overflow-wrap: anywhere;
     text-align: left;
@@ -92,34 +125,6 @@
   &:has(.card__link:focus-visible) .card__title {
     color: $red-1;
     opacity: 1;
-  }
-
-  &__type {
-    color: rgb(255 255 255 / 0.5);
-    overflow-wrap: anywhere;
-    line-height: 1.35;
-    position: relative;
-    z-index: 2;
-
-    &--static {
-      pointer-events: none;
-    }
-
-    &__link {
-      font-size: 14px;
-      line-height: 17px;
-      opacity: 0.5;
-      color: $white;
-      text-decoration: none;
-      transition:
-        color 0.2s ease,
-        opacity 0.2s ease;
-
-      &:hover {
-        color: $red-1;
-        opacity: 1;
-      }
-    }
   }
 
   &__date {
@@ -191,6 +196,19 @@
   &:has(.card__link:focus-visible) .card__image__wrapper {
     @include elevation.card-elevation-hover;
   }
+}
+
+// Reserve a row's height only where some card in the same collection shows that
+// content. Lists without ratings or library actions stay compact, while mixed
+// lists keep titles level even when a card has no rating.
+.list__items:has(.card__metadata-row:not(:empty)) .card__metadata-row {
+  margin-bottom: 6px;
+  min-height: 44px; // the Library action touch target sets this height
+}
+
+.list__items:has(.card__details:not(:empty)) .card__details {
+  margin-bottom: 8px;
+  min-height: 1lh;
 }
 
 @media (prefers-reduced-motion: reduce) {

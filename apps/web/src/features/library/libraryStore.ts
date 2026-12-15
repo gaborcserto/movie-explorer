@@ -9,6 +9,7 @@ import {
   LIBRARY_COLLECTIONS,
   LIBRARY_STORAGE_VERSION,
   mediaKey,
+  optionalRating,
   readItems,
   toItem,
 } from './libraryItems';
@@ -36,6 +37,12 @@ interface LibraryState extends PersistedLibrary {
   toggle: (media: LibraryMedia, collection: LibraryCollection) => boolean;
   has: (key: string, collection: LibraryCollection) => boolean;
   updateSnapshot: (media: LibraryMedia) => boolean;
+  recordMetadata: (key: string, metadata: MetadataAnswer) => boolean;
+}
+
+// The detail endpoints answer with a rating; a null rating means none.
+export interface MetadataAnswer {
+  rating?: number | null;
 }
 
 export const LIBRARY_STORAGE_KEY = 'movie-explorer.personal-library';
@@ -140,13 +147,35 @@ export const useLibraryStore = create<LibraryState>()(
           current.title === snapshot.title &&
           (snapshot.posterUrl === undefined ||
             current.posterUrl === snapshot.posterUrl) &&
-          (snapshot.year === undefined || current.year === snapshot.year);
+          (snapshot.year === undefined || current.year === snapshot.year) &&
+          (snapshot.rating === undefined || current.rating === snapshot.rating);
 
         if (snapshotIsUnchanged) {
           return true;
         }
 
         set({ items: { ...get().items, [key]: { ...current, ...snapshot } } });
+
+        return true;
+      },
+      recordMetadata(key, metadata) {
+        const current = isMediaKey(key) ? get().items[key] : undefined;
+
+        if (!current) {
+          return false;
+        }
+
+        // TMDB's answer replaces what was stored, so a field it no longer has is cleared.
+        set({
+          items: {
+            ...get().items,
+            [key]: {
+              ...current,
+              rating: optionalRating(metadata.rating),
+              metadataCheckedAt: new Date().toISOString(),
+            },
+          },
+        });
 
         return true;
       },

@@ -529,4 +529,59 @@ describe('Personal Library snapshots', () => {
     ).toBe(false);
     expect(useLibraryStore.getState().items['tv:88']).toBeUndefined();
   });
+
+  it('stores a rating only when it is a real value', async () => {
+    const { useLibraryStore } = await loadStore();
+
+    useLibraryStore.getState().add({ ...movie, rating: 7.5 }, 'watched');
+    useLibraryStore.getState().add({ ...series, id: 43, rating: 0 }, 'watched');
+
+    expect(useLibraryStore.getState().items['movie:42']).toMatchObject({
+      rating: 7.5,
+    });
+    expect(useLibraryStore.getState().items['tv:43']).not.toHaveProperty(
+      'rating'
+    );
+  });
+
+  it('keeps saved entries without a rating and drops an invalid rating only', async () => {
+    const { readItems } = await import('./libraryItems');
+    const collections = { watched: true, favorites: false, watchlist: false };
+
+    const items = readItems({
+      version: 3,
+      items: {
+        'movie:1': { mediaType: 'movie', id: 1, title: 'Older', collections },
+        'movie:2': {
+          mediaType: 'movie',
+          id: 2,
+          title: 'Damaged rating',
+          rating: 'high',
+          collections,
+        },
+      },
+    });
+
+    expect(items['movie:1']).toMatchObject({ title: 'Older' });
+    expect(items['movie:1'].rating).toBeUndefined();
+    expect(items['movie:2']).toMatchObject({ title: 'Damaged rating' });
+    expect(items['movie:2'].rating).toBeUndefined();
+  });
+
+  it('records a metadata answer as checked and clears a rating TMDB no longer has', async () => {
+    const { useLibraryStore } = await loadStore();
+    useLibraryStore.getState().add({ ...movie, rating: 5 }, 'watched');
+
+    expect(
+      useLibraryStore.getState().recordMetadata('movie:42', { rating: null })
+    ).toBe(true);
+
+    const stored = useLibraryStore.getState().items['movie:42'];
+    expect(stored.metadataCheckedAt).toEqual(expect.any(String));
+    expect(stored.rating).toBeUndefined();
+    expect(stored.collections.watched).toBe(true);
+    expect(
+      useLibraryStore.getState().recordMetadata('movie:404', { rating: 7 })
+    ).toBe(false);
+  });
 });

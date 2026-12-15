@@ -43,7 +43,7 @@
     display: grid;
     isolation: isolate;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr));
-    grid-gap: 36px 32px;
+    grid-gap: 24px 32px;
     justify-items: center;
   }
 
@@ -89,7 +89,7 @@
     align-items: center;
     display: flex;
     justify-content: center;
-    padding-top: 36px;
+    padding-top: 20px;
   }
 
   @media (width <= 480px) {
@@ -114,7 +114,7 @@
     }
 
     &__items {
-      grid-gap: 24px 20px;
+      grid-gap: 20px 20px;
     }
   }
 }

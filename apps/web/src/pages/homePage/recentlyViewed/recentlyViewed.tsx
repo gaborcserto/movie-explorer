@@ -3,7 +3,9 @@ import { useId } from 'react';
 import { FaClockRotateLeft } from 'react-icons/fa6';
 
 import { i18n } from '../../../i18n';
-import SearchResultCard from '../../../components/list/searchResultCard';
+import SearchResultCard, {
+  hasMixedMovieAndSeries,
+} from '../../../components/list/searchResultCard';
 import {
   CardCarouselControls,
   CardCarouselViewport,
@@ -17,6 +19,7 @@ export default function RecentlyViewed() {
   const headingId = useId();
   const viewportId = useId();
   const items = useRecentlyViewedStore((state) => state.items);
+  const showMediaType = hasMixedMovieAndSeries(items);
   const { viewportRef, overflowing, edges, measure, scroll } =
     useCardCarousel();
 
@@ -57,7 +60,7 @@ export default function RecentlyViewed() {
               key={`${item.mediaType}:${item.id}`}
               className="discover-row__card"
             >
-              <SearchResultCard item={item} showMediaType />
+              <SearchResultCard item={item} showMediaType={showMediaType} />
             </div>
           ))}
         </CardCarouselViewport>

@@ -116,6 +116,7 @@ export function DetailsHero({
           title={title}
           posterUrl={posterUrl}
           releaseDate={releaseDate}
+          rating={movieData.rating}
           presentation="expanded"
         />
       </div>

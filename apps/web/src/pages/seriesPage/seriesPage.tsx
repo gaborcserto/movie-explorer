@@ -92,6 +92,7 @@ function SeriesDetails({ idText }: { idText: string }) {
         title: series.title,
         posterUrl: series.posterUrl,
         firstAirDate: series.firstAirDate,
+        rating: series.rating,
       });
     }
   }, [series, updateSnapshot]);
@@ -169,6 +170,7 @@ function SeriesDetails({ idText }: { idText: string }) {
                   title={series.title}
                   posterUrl={series.posterUrl}
                   firstAirDate={series.firstAirDate}
+                  rating={series.rating}
                   presentation="expanded"
                 />
               </div>

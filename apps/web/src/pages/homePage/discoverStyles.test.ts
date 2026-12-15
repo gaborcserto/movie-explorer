@@ -279,7 +279,7 @@ test('reuses the Movies responsive results grid for discovery posters', () => {
       display: 'grid',
       'grid-template-columns':
         'repeat(auto-fit, minmax(min(100%, 230px), 1fr))',
-      'grid-gap': '36px 32px',
+      'grid-gap': '24px 32px',
     }
   );
   expect(
@@ -288,7 +288,7 @@ test('reuses the Movies responsive results grid for discovery posters', () => {
       '.list__items',
       '(max-width: 991.98px)'
     )['grid-gap']
-  ).toBe('24px 20px');
+  ).toBe('20px 20px');
 });
 
 test('matches the navigation divider gutters without adding another width constraint', () => {

@@ -27,7 +27,7 @@ function posterImage(title: string) {
 }
 
 describe('<Card />', () => {
-  it('preserves search context and genre navigation by default', () => {
+  it('preserves search context in the title link and shows no genre labels', () => {
     render(
       <MemoryRouter initialEntries={['/search?sorting=title&filter=comedy']}>
         <Card movie={mockMovie} />
@@ -38,25 +38,17 @@ describe('<Card />', () => {
       'href',
       '/movie/1234?sorting=title&filter=comedy'
     );
-    expect(screen.getByRole('link', { name: 'Documentary' })).toHaveAttribute(
-      'href',
-      '/search?sorting=title&filter=documentary'
-    );
+    expect(screen.queryByText('Documentary')).toBeNull();
   });
 
-  it('accepts an explicit destination, subtitle, and static genres', () => {
+  it('accepts an explicit destination and subtitle without genre labels', () => {
     render(
       <MemoryRouter
         initialEntries={[
           '/person/42?personView=crew&personRole=job%3ADirector',
         ]}
       >
-        <Card
-          movie={mockMovie}
-          destination="/movie/1234"
-          subtitle="Director"
-          genreNavigation={false}
-        />
+        <Card movie={mockMovie} destination="/movie/1234" subtitle="Director" />
       </MemoryRouter>
     );
 
@@ -65,14 +57,11 @@ describe('<Card />', () => {
       '/movie/1234'
     );
     expect(screen.getByText('Director')).toBeVisible();
-    expect(screen.getByText('Documentary, Comedy')).toBeVisible();
-    expect(screen.getByText('Documentary, Comedy')).toHaveClass(
-      'card__type--static'
-    );
+    expect(screen.queryByText('Documentary, Comedy')).toBeNull();
     expect(screen.getAllByRole('link')).toHaveLength(1);
   });
 
-  it('renders long titles, year, and genres without mutation actions', () => {
+  it('renders long titles and year without mutation actions', () => {
     render(
       <MemoryRouter>
         <Card movie={mockMovie} />
@@ -84,8 +73,7 @@ describe('<Card />', () => {
     expect(movieLink).toBeVisible();
     expect(movieLink).toHaveAttribute('href', '/movie/1234');
     expect(screen.getByText('1894')).toBeVisible();
-    expect(screen.getByText('Documentary')).toBeVisible();
-    expect(screen.getByText('Comedy')).toBeVisible();
+    expect(screen.queryByText('Documentary')).toBeNull();
     expect(screen.queryByRole('button')).toBeNull();
     expect(posterImage(mockMovie.title)).toHaveAttribute(
       'srcset',

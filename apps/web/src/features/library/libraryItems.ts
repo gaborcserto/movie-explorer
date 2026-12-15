@@ -7,6 +7,7 @@ export type LibraryMedia = {
   id: number;
   title: string;
   posterUrl?: string | null;
+  rating?: number | null;
 } & (
   | { mediaType: 'movie'; releaseDate?: string }
   | { mediaType: 'tv'; firstAirDate?: string | null }
@@ -18,6 +19,11 @@ export interface LibraryItem {
   title: string;
   posterUrl?: string;
   year?: number;
+  // Captured from data the app already loaded; absent for older entries.
+  rating?: number;
+  // Set once TMDB answered for this title, even when it has no rating.
+  // Absent means the metadata has not been retrieved yet.
+  metadataCheckedAt?: string;
   collections: Record<LibraryCollection, boolean>;
 }
 
@@ -87,11 +93,19 @@ function yearFromDate(date: string | null | undefined): number | undefined {
   return year && year >= 1000 ? year : undefined;
 }
 
+// TMDB reports 0 for unrated titles, so only positive scores are metadata.
+export function optionalRating(value: unknown): number | undefined {
+  return typeof value === 'number' && value > 0 && value <= 10
+    ? value
+    : undefined;
+}
+
 export function toItem(media: LibraryMedia): Omit<LibraryItem, 'collections'> {
   const year =
     media.mediaType === 'movie'
       ? yearFromDate(media.releaseDate)
       : yearFromDate(media.firstAirDate);
+  const rating = optionalRating(media.rating);
 
   return {
     mediaType: media.mediaType,
@@ -101,7 +115,13 @@ export function toItem(media: LibraryMedia): Omit<LibraryItem, 'collections'> {
       ? { posterUrl: media.posterUrl }
       : {}),
     ...(year === undefined ? {} : { year }),
+    ...(rating === undefined ? {} : { rating }),
   };
+}
+
+// An entry saved from a card that already carried a rating is complete.
+export function needsMetadata(item: LibraryItem): boolean {
+  return item.metadataCheckedAt === undefined && item.rating === undefined;
 }
 
 function isValidStoredItem(
@@ -163,6 +183,12 @@ export function readItems(
     if (isValidStoredItem(item, key, version)) {
       items[key] = {
         ...item,
+        // Invalid optional metadata is dropped; the saved entry itself still loads.
+        rating: optionalRating(item.rating),
+        metadataCheckedAt:
+          typeof item.metadataCheckedAt === 'string'
+            ? item.metadataCheckedAt
+            : undefined,
         collections: {
           favorites:
             item.collections.favorites ||

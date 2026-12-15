@@ -108,11 +108,9 @@ export default function PeopleList({
               id: person.id,
               title: person.name,
               posterUrl: person.profileUrl ?? '',
-              genres: [],
             }}
             destination={`/person/${person.id}`}
             subtitle={person.knownForDepartment}
-            genreNavigation={false}
             headingLevel={headingLevel}
           />
         ))}

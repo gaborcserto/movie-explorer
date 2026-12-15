@@ -3,7 +3,9 @@ import { useEffect, useId } from 'react';
 import type { MovieCollectionResponse } from '@movie-explorer/contracts';
 
 import { i18n } from '../../i18n';
-import SearchResultCard from '../list/searchResultCard';
+import SearchResultCard, {
+  hasMixedMovieAndSeries,
+} from '../list/searchResultCard';
 import { CardSkeletons } from '../skeleton';
 import presentApiError from '../../util/errorPresentation';
 import useRecommendationResource from './useRecommendationResource';
@@ -63,6 +65,7 @@ function RecommendationRowContent({
 
       return true;
     }) ?? [];
+  const showMediaType = hasMixedMovieAndSeries(results);
   const { viewportRef, overflowing, edges, measure, scroll } =
     useCardCarousel();
 
@@ -184,7 +187,11 @@ function RecommendationRowContent({
                 key={`${item.mediaType}:${item.id}`}
                 className="discover-row__card"
               >
-                <SearchResultCard item={item} headingLevel={home ? 4 : 3} />
+                <SearchResultCard
+                  item={item}
+                  headingLevel={home ? 4 : 3}
+                  showMediaType={showMediaType}
+                />
               </div>
             ))
           )}

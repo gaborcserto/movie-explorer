@@ -5,6 +5,10 @@ import { useStore } from 'zustand';
 
 import { i18n } from '../../i18n';
 import Card from '../../components/card';
+import {
+  hasMixedMovieAndSeries,
+  mediaTypeLabel,
+} from '../../components/list/searchResultCard';
 import '../../components/list/list.scss';
 import PrimaryNavigation from '../../components/navigation';
 import useStablePanelHeight from '../../hooks/useStablePanelHeight';
@@ -12,6 +16,7 @@ import {
   selectLibraryCollection,
   useLibraryStore,
 } from '../../features/library/libraryStore';
+import { useLibraryMetadataSync } from '../../features/library/libraryMetadataSync';
 import type { LibraryCollection } from '../../features/library/libraryItems';
 import './libraryPage.scss';
 
@@ -68,6 +73,8 @@ export default function LibraryPage() {
     selectLibraryCollection(activeCollection)
   );
   const allItems = useLibraryStore((state) => state.items);
+  const showMediaType = hasMixedMovieAndSeries(items);
+  useLibraryMetadataSync();
 
   const focusActiveCollection = () => {
     activeCollectionLink.current?.focus();
@@ -133,11 +140,13 @@ export default function LibraryPage() {
                     title: item.title,
                     posterUrl: item.posterUrl ?? '',
                     releaseDate: item.year ? `${item.year}` : undefined,
-                    genres: [],
                   }}
                   destination={`/${item.mediaType === 'tv' ? 'series' : 'movie'}/${item.id}`}
                   displayDate={item.year ? `${item.year}` : undefined}
-                  genreNavigation={false}
+                  rating={item.rating ?? null}
+                  subtitle={
+                    showMediaType ? mediaTypeLabel(item.mediaType) : undefined
+                  }
                   libraryMedia={{
                     mediaType: item.mediaType,
                     firstAirDate:

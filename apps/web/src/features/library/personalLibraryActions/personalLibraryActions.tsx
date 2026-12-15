@@ -93,6 +93,7 @@ export interface PersonalLibraryActionsProps {
   presentation?: 'compact' | 'expanded';
   releaseDate?: string;
   firstAirDate?: string | null;
+  rating?: number | null;
   onMembershipRemoved?: () => void;
 }
 
@@ -105,11 +106,13 @@ export default function PersonalLibraryActions({
   presentation = 'compact',
   releaseDate,
   firstAirDate,
+  rating,
   onMembershipRemoved,
 }: PersonalLibraryActionsProps) {
   useTranslation();
 
   const key = mediaKey(mediaType, id);
+  const details = { rating };
   const media: LibraryMedia =
     mediaType === 'movie'
       ? {
@@ -118,6 +121,7 @@ export default function PersonalLibraryActions({
           title,
           posterUrl,
           releaseDate: releaseDate ?? (year ? `${year}` : undefined),
+          ...details,
         }
       : {
           mediaType,
@@ -125,6 +129,7 @@ export default function PersonalLibraryActions({
           title,
           posterUrl,
           firstAirDate: firstAirDate ?? (year ? `${year}` : undefined),
+          ...details,
         };
 
   const toggle = useLibraryStore((state) => state.toggle);
