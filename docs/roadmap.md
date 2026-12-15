@@ -1,0 +1,88 @@
+# Roadmap and project status
+
+This page records what is implemented, what is limited, what is known to be wrong, and
+what is planned. It does not set dates. Release readiness is stated separately below.
+
+## Milestones
+
+| ID  | Task                                               | Status    |
+| --- | -------------------------------------------------- | --------- |
+| 01  | Navigation, Settings & UI Refinements              | Completed |
+| 02  | Advanced Filters, Sorting & Preference Integration | Completed |
+| 03  | Documentation & Project Organization               | Completed |
+| 04  | Existing Recommendation Systems Improvements       | Planned   |
+| 05  | AI-powered Movie & TV Recommendations              | Planned   |
+| 06  | Architecture & Code Quality Review                 | Planned   |
+| 07  | Test Quality Review                                | Planned   |
+| 08  | Security, Accessibility & Performance Review       | Planned   |
+| 09  | Production Readiness & AWS Deployment              | Planned   |
+| 10  | v1.0 Release                                       | Planned   |
+
+### Completed work
+
+- **01, navigation and UI.** Navigation drawer with Hide watched, header controls for
+  language and streaming region, responsive layouts, and loading, empty, and error states.
+- **02, filters and preferences.** Advanced Filters and sorting for movies and series,
+  URL-synchronized state, streaming provider and availability filters, and My Services.
+  See [filters and sorting](filters-and-sorting.md) and [streaming](streaming.md).
+- **Discovery and details.** Search with suggestions, person and series pages, cast and
+  crew, media galleries, videos, and IMDb ratings through OMDb when configured.
+- **Library.** Favorites, Watched, and Watchlist, with schema migrations and backups.
+  See [library](library.md).
+- **Recommendations.** Home pools, Favorites-based personalization, title Similar and
+  Recommendations rows, and movie collections. See [recommendations](recommendations.md).
+- **Localization.** English and Hungarian UI strings, and TMDB content requested in the
+  selected language.
+- **AWS repository foundation.** CDK stack, Lambda packaging, edge functions, and a
+  manual release workflow. This is code in the repository, not a verified deployment.
+
+## Current limitations
+
+- Guest-only state. The Library and preferences are per browser, with no accounts or sync.
+- Streaming availability is TMDB's data. There are no arrival dates and no cross-provider search.
+- Filters: no age certification, country of origin, or original language filters.
+- Series have no runtime filter. Text search supports a smaller filter set.
+- Recommendations are built from TMDB Similar and popular or top-rated pools.
+- Several accessibility items are open: no skip link, no automated accessibility checks,
+  and no recorded screen reader or device testing.
+- The web app has one light theme.
+
+## Known issues
+
+These are findings from documentation review. They were not fixed in this task, because
+the task was documentation-only.
+
+| Area                          | Finding                                                                                                                                                                                    | Reference                                             |
+| ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------- |
+| Streaming region              | Discover provider endpoints default to `HU`. Other endpoints default to `US` through the request middleware. Clients should always send an explicit region.                                | [streaming](streaming.md#note-on-region-defaults)     |
+| Recommendations documentation | The Swagger description documents a `404` when favorite seeds fail and no fallback exists. The service rethrows the underlying upstream error, so that `404` is not produced by this path. | [recommendations](recommendations.md#response-fields) |
+| Environment semantics         | `TMDB_LANGUAGE` and `TMDB_REGION` apply only when no request context exists, so they rarely affect responses.                                                                              | [development](development.md#environment-variables)   |
+| Content Security Policy       | Report-only, with `style-src 'unsafe-inline'`.                                                                                                                                             | [security](security.md#known-gaps)                    |
+| Secrets in Lambda             | TMDB and OMDb secrets are resolved into the Lambda environment.                                                                                                                            | [security](security.md#known-gaps)                    |
+| Rate limiting                 | No application-level limiter and no WAF.                                                                                                                                                   | [security](security.md#rate-limiting-and-abuse)       |
+| Accessibility                 | No skip link; no automated accessibility or browser test coverage.                                                                                                                         | [UI](ui.md#gaps)                                      |
+
+## Planned work
+
+- **04, recommendations.** Improve the existing home and title recommendation systems.
+  Requirements will be defined in that task.
+- **05, AI-powered recommendations.** Requirements will be defined separately.
+- **06, architecture and code quality.** Review boundaries, size, and complexity.
+- **07, test quality.** Review test value, duplication, and flakiness.
+- **08, security, accessibility, and performance.** Address the known issues above
+  and measure performance where evidence supports it.
+- **09, production readiness and AWS.** Confirm the deployment environment, run the
+  release workflow in an authorized account, and verify the public smoke check.
+- **10, v1.0 release.** Set after the earlier milestones are complete.
+
+Account sign-in and per-user storage are not in the milestone table. Their scope is
+undefined, and they would need their own design and authorization review before work starts.
+
+## Release readiness
+
+- The repository is not v1.0. No release has been tagged.
+- Production readiness is not claimed. Live AWS deployment is not verified by this document.
+- Quality gates (lint, typecheck, tests, coverage, build, and API e2e) are defined in CI.
+  Their current results are reported by the CI system for each change, not by this page.
+- Before release, the known issues above need an owner, and the deployment needs a
+  verified environment and public smoke check.

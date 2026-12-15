@@ -48,13 +48,6 @@ credentials and error exposure. CI optimization requires comparable run
 measurements, critical-path analysis and unchanged security gates. See the
 focused skills rather than copying their procedures here.
 
-Several practices were adapted from the related NextPress and Weather App
-repositories' agent guidance: review signals, simplification and type-boundary
-examples, test-selection criteria, security tracing, accessibility checks and
-bounded execution recovery. Angular, Next.js, Prisma, authentication, microservice and
-localization guidance from those projects does not apply here and was not
-adopted.
-
 `npm run validate:agents` validates skill metadata, identifiers, local Markdown
 file references and root npm command references in agent documentation. It runs
 in the existing root lint gate. It does not prove semantic consistency, external

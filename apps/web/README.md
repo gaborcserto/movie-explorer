@@ -11,9 +11,9 @@ React 19, TypeScript, and Vite frontend for Movie Explorer.
 - `/person/:id` (person details and filmography)
 - `/library` (Favorites by default), `/library?collection=favorites`, and `/library?collection=watched`
 
-Favorites and Watched are independent guest-only states for movies and series,
-persisted in localStorage. Legacy Watchlist entries migrate into Favorites.
-See [Library persistence](../../docs/library.md). Movie details also show
+Favorites, Watched, and Watchlist are independent guest-only collections for movies
+and series, persisted in localStorage. Schema v1 Watchlist entries migrate into
+Favorites. See [Library and preferences](../../docs/library.md). Movie details also show
 **Similar Movies** with collection members first, followed by Recommendations
 and Similar titles; see [Collections](../../docs/recommendations.md#movie-collections).
 
