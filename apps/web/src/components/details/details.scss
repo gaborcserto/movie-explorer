@@ -59,6 +59,13 @@
       opacity: 1;
       visibility: visible;
     }
+
+    // Hover reveals the tooltip, so restoring color here adds no new affordance.
+    @media (hover: hover) {
+      &:hover .provider-logo {
+        filter: none;
+      }
+    }
   }
 
   &__tooltip {
@@ -78,13 +85,6 @@
     white-space: normal;
     width: max-content;
     z-index: 10;
-  }
-
-  &__group img {
-    border-radius: 8px;
-    height: 38px;
-    object-fit: contain;
-    width: 42px;
   }
 }
 

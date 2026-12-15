@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, within } from '@testing-library/react';
 
 import WatchProviders from './watchProviders';
 
@@ -30,14 +30,12 @@ test('exposes accessible provider labels and tooltips', () => {
   const streamingLogo = providerLogos[0];
   expect(streamingLogo).toBeVisible();
   expect(providerLogos).toHaveLength(3);
-  expect(streamingLogo.getAttribute('title')).toMatch(/Netflix.*Streaming/);
-  expect(streamingLogo).toHaveAttribute('aria-describedby');
+  expect(streamingLogo).not.toHaveAttribute('title');
+  expect(streamingLogo).not.toHaveAttribute('aria-describedby');
   expect(streamingLogo).not.toHaveAttribute('tabindex');
-  expect(
-    document.getElementById(
-      streamingLogo.getAttribute('aria-describedby') ?? ''
-    )
-  ).toHaveTextContent('Streaming');
+  expect(within(streamingLogo).getByText('Netflix')).toHaveClass(
+    'watch-providers__tooltip'
+  );
   expect(screen.queryByRole('link')).toBeNull();
   expect(screen.queryByRole('button')).toBeNull();
   expect(document.querySelectorAll('.watch-providers a')).toHaveLength(0);

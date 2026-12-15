@@ -6,6 +6,7 @@ import netflixLogo from '../../assets/img/providers/netflix.webp';
 import primeLogo from '../../assets/img/providers/prime.webp';
 import rakutenLogo from '../../assets/img/providers/rakuten.webp';
 import skyShowtimeLogo from '../../assets/img/providers/skyshowtime.webp';
+import './providerImage.scss';
 
 const localLogos: Record<number, string> = {
   8: netflixLogo,
@@ -29,7 +30,13 @@ export default function ProviderImage({
   const logoUrl = localLogos[provider.id] ?? provider.logoUrl;
 
   return logoUrl && !broken ? (
-    <img src={logoUrl} alt="" loading="lazy" onError={() => setBroken(true)} />
+    <img
+      className="provider-logo"
+      src={logoUrl}
+      alt=""
+      loading="lazy"
+      onError={() => setBroken(true)}
+    />
   ) : (
     provider.name
   );

@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next';
-import { useCallback, useId, useRef } from 'react';
+import { useCallback, useRef } from 'react';
 import type {
   WatchProvider,
   WatchProviderCategory,
@@ -19,35 +19,18 @@ const categories: [
   ['buy', 'ui.buy'],
 ];
 
-function ProviderLogo({
-  provider,
-  categoryLabel,
-}: {
-  provider: WatchProvider;
-  categoryLabel: string;
-}) {
-  useTranslation();
-
-  const tooltipId = useId();
-  const accessibleLabel = `${provider.name} — ${categoryLabel}`;
-
+// One tooltip per logo: the CSS tooltip shows the provider name. The group
+// heading already names the availability type, so it is not repeated here.
+function ProviderLogo({ provider }: { provider: WatchProvider }) {
   return (
     <li>
       <span
         className="watch-providers__logo"
         role="img"
         aria-label={provider.name}
-        aria-describedby={tooltipId}
-        title={accessibleLabel}
       >
         <ProviderImage provider={provider} />
-        <span
-          className="watch-providers__tooltip"
-          id={tooltipId}
-          role="tooltip"
-        >
-          {categoryLabel}
-        </span>
+        <span className="watch-providers__tooltip">{provider.name}</span>
       </span>
     </li>
   );
@@ -148,7 +131,6 @@ export default function WatchProviders({
                 <ProviderLogo
                   key={`${group.key}-${provider.id}`}
                   provider={provider}
-                  categoryLabel={i18n.t(group.label)}
                 />
               ))}
             </ul>
