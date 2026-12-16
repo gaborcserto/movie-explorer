@@ -39,6 +39,73 @@ $page-header-content-gap-mobile: 24px;
   }
 }
 
+// Shared button sizing. Compact selection controls and standard secondary actions use
+// the same structure; only the text size, height, and padding differ.
+@mixin control-size($font-size, $height, $padding) {
+  font-size: $font-size;
+  font-weight: 400;
+  height: $height;
+  line-height: 1.2;
+  min-height: $height;
+  padding: $padding;
+  position: relative;
+  transition:
+    background-color 160ms ease,
+    border-color 160ms ease,
+    color 160ms ease;
+
+  // Extends the touch area by 6px above and below without overlapping neighbours.
+  &:before {
+    content: '';
+    inset: -6px 0;
+    position: absolute;
+  }
+}
+
+// Compact selection controls: Genre, Availability, Sort by and All / Movies / Series.
+// Touch screens get a 44px target; the visible desktop size stays compact.
+@mixin compact-control {
+  @include control-size(12px, 28px, 4px 10px);
+
+  @media (pointer: coarse) {
+    height: $touch-target-height;
+    min-height: $touch-target-height;
+  }
+}
+
+// Dimensions shared by standard buttons and drawer text inputs, so both
+// line up in the same row.
+$standard-control-font-size: 14px;
+$standard-control-height: 36px;
+$standard-control-padding: 8px 16px;
+
+// Coarse pointers (touch) get at least this height for every standard control.
+$touch-target-height: 44px;
+
+// Standard secondary actions: Show more, Filters & Sort, Watched and Use my services.
+@mixin standard-control {
+  @include control-size(
+    $standard-control-font-size,
+    $standard-control-height,
+    $standard-control-padding
+  );
+
+  align-items: center;
+  display: inline-flex;
+  gap: 8px;
+  justify-content: center;
+
+  svg {
+    flex: none;
+    font-size: 16px;
+  }
+
+  @media (pointer: coarse) {
+    height: $touch-target-height;
+    min-height: $touch-target-height;
+  }
+}
+
 @mixin center-align($position) {
   transform: translate(-50%, -50%);
   position: $position;

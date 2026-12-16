@@ -1,10 +1,17 @@
-import type { GuestPreferences } from '@movie-explorer/contracts';
+import type {
+  ContentLanguage,
+  GuestPreferences,
+} from '@movie-explorer/contracts';
 
 export const preferencesKey = 'movie-explorer.preferences.v1';
 export const defaultPreferences: GuestPreferences = {
   language: 'en-US',
   region: 'US',
 };
+
+export function isContentLanguage(value: unknown): value is ContentLanguage {
+  return value === 'en-US' || value === 'hu-HU';
+}
 
 export function isGuestPreferences(value: unknown): value is GuestPreferences {
   if (

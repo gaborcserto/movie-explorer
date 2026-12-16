@@ -36,7 +36,7 @@ import type {
 import { LocalizationQuery } from '../localization.dto';
 import {
   DiscoveryFilterQuery,
-  MovieRuntimeQuery,
+  RuntimeRangeQuery,
 } from '../validation/discovery-filters.dto';
 
 const MOVIE_SORT_FIELDS = [
@@ -51,7 +51,7 @@ const MOVIE_SORT_ORDERS = [
 ] as const satisfies readonly MovieSortOrder[];
 
 export class GetMoviesQuery
-  extends IntersectionType(DiscoveryFilterQuery, MovieRuntimeQuery)
+  extends IntersectionType(DiscoveryFilterQuery, RuntimeRangeQuery)
   implements MovieQueryParams
 {
   @ApiPropertyOptional({

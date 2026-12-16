@@ -251,7 +251,7 @@ describe('Discover page', () => {
 
     const movieSection = screen.getByRole('region', { name: 'Movies' });
     const moviePanel = within(movieSection).getByRole('tabpanel', {
-      name: 'Trending',
+      name: 'Trending Movies',
     });
 
     expect(
@@ -265,7 +265,7 @@ describe('Discover page', () => {
     );
 
     const upcomingPanel = await within(movieSection).findByRole('tabpanel', {
-      name: 'Upcoming',
+      name: 'Upcoming Movies',
     });
 
     expect(

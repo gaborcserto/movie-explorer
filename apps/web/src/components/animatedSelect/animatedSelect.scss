@@ -34,18 +34,18 @@
 
     &:hover,
     &[aria-expanded='true'] {
-      border-color: $red-1;
+      border-color: $red-action;
     }
 
     &:focus-visible {
-      outline: 2px solid $red-1;
+      outline: 2px solid $red-action;
       outline-offset: 3px;
     }
   }
 
   &__chevron {
-    border-bottom: 2px solid $red-1;
-    border-right: 2px solid $red-1;
+    border-bottom: 2px solid $red-action;
+    border-right: 2px solid $red-action;
     flex: 0 0 9px;
     height: 9px;
     margin: -5px 3px 0 0;
@@ -108,7 +108,7 @@
       color 180ms ease;
 
     &[data-active='true'] {
-      background: rgba($red-1, 0.2);
+      background: rgba($red-action, 0.2);
     }
 
     &[aria-selected='true'] {
@@ -118,11 +118,11 @@
     }
 
     &:hover:not([aria-selected='true']) {
-      background: rgba($red-1, 0.28);
+      background: rgba($red-action, 0.28);
     }
 
     &:focus-visible {
-      outline: 2px solid $red-1;
+      outline: 2px solid $red-action;
       outline-offset: -2px;
     }
   }

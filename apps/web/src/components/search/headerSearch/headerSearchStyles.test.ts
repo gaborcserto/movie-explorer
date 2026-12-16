@@ -54,7 +54,7 @@ test('keeps the magnifier anchored while the shared field and its content animat
   expect(transitions).toContain('opacity 150ms ease 75ms');
 });
 
-test('uses a fixed one pixel coral border and ten pixel radius for the expandable field', () => {
+test('uses a fixed one pixel accent border and ten pixel radius for the expandable field', () => {
   const stylesheet = postcss.parse(
     compile(fileURLToPath(new URL('./headerSearch.scss', import.meta.url))).css
   );
@@ -86,7 +86,7 @@ test('uses a fixed one pixel coral border and ten pixel radius for the expandabl
     'border-radius': '10px',
   });
   expect(declarations.get('.detail-search__form--expanded')).toMatchObject({
-    'border-color': '#f65261',
+    'border-color': '#ce443c',
   });
 });
 

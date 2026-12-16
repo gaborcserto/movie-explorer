@@ -20,52 +20,14 @@
   }
 }
 
-// Compact chips: neutral when inactive, the existing action red when selected.
+// Buttons use the shared filter-option style from the filter drawer's stylesheet.
 .streaming-media-control {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: 6px;
   margin-block: 12px;
   width: fit-content;
   max-width: 100%;
-
-  button {
-    background: transparent;
-    border: 1px solid rgb(255 255 255 / 0.22);
-    border-radius: 999px;
-    color: rgb(255 255 255 / 0.78);
-    cursor: pointer;
-    font: inherit;
-    font-size: 14px;
-    line-height: 1.2;
-    min-height: 44px;
-    padding: 0 18px;
-    text-transform: none;
-    transition:
-      background-color 200ms ease,
-      border-color 200ms ease,
-      color 200ms ease;
-
-    &:hover {
-      border-color: rgb(255 255 255 / 0.5);
-      color: $white;
-    }
-
-    &[aria-pressed='true'] {
-      background: $red-action;
-      border-color: $red-action;
-      color: $white;
-    }
-
-    @media (prefers-reduced-motion: reduce) {
-      transition: none;
-    }
-
-    &:focus-visible {
-      outline: 2px solid $red-1;
-      outline-offset: 2px;
-    }
-  }
 }
 
 .discover-category {
@@ -90,7 +52,7 @@
     margin: 0 auto 0 0;
 
     svg {
-      color: $red-1;
+      color: $red-text;
       flex: 0 0 auto;
       height: 0.82em;
       width: 0.82em;
@@ -123,7 +85,7 @@
       white-space: nowrap;
 
       &:after {
-        background: $red-1;
+        background: $red-action;
         bottom: -1px;
         content: '';
         height: 2px;
@@ -148,7 +110,7 @@
 
       &:focus-visible {
         border-radius: 2px;
-        outline: 2px solid $red-1;
+        outline: 2px solid $red-action;
         outline-offset: 2px;
       }
 
@@ -185,7 +147,7 @@
   border-radius: 1.25rem;
 
   &:focus-visible {
-    outline: 2px solid $red-1;
+    outline: 2px solid $red-action;
     outline-offset: -4px;
   }
 
@@ -332,25 +294,44 @@
     display: flex;
     gap: 8px;
 
+    // The 24px button is the hit target. The visible dot is drawn inside it, and the
+    // negative margins keep the row's 8px dot footprint (the active pill stays 24px).
     button {
-      background: rgb(255 255 255 / 0.48);
+      background: transparent;
       border: 0;
-      border-radius: 8px;
       cursor: pointer;
-      height: 8px;
+      height: 24px;
+      margin: -8px -8px;
       padding: 0;
-      transition:
-        width 0.2s ease,
-        background-color 0.2s ease;
-      width: 8px;
+      position: relative;
+      width: 24px;
+
+      &:before {
+        background: rgb(255 255 255 / 0.48);
+        border-radius: 8px;
+        content: '';
+        height: 8px;
+        left: 50%;
+        position: absolute;
+        top: 50%;
+        transform: translate(-50%, -50%);
+        transition:
+          width 0.2s ease,
+          background-color 0.2s ease;
+        width: 8px;
+      }
 
       &[aria-current='true'] {
-        background: $red-1;
-        width: 24px;
+        margin-inline: 0;
+
+        &:before {
+          background: $red-action;
+          width: 24px;
+        }
       }
 
       &:focus-visible {
-        outline: 2px solid $red-1;
+        outline: 2px solid $red-action;
         outline-offset: 4px;
       }
     }
@@ -363,20 +344,6 @@
 
   &__summary {
     min-height: 20px;
-  }
-
-  &__more {
-    min-height: 78px;
-
-    @media (width <= 480px) {
-      .btn {
-        width: 100%;
-      }
-    }
-  }
-
-  &__viewport {
-    min-height: clamp(500px, calc(30vw + 115px), 600px);
   }
 
   .list__items {
@@ -409,17 +376,11 @@
     button {
       background: transparent;
       border: 0;
-      color: $red-1;
+      color: $white;
       cursor: pointer;
       padding: 0 0 0 4px;
       text-decoration: underline;
     }
-  }
-}
-
-@media (width >= 768px) and (width <= 1199.98px) {
-  .discover-row__viewport {
-    min-height: 600px;
   }
 }
 
@@ -490,10 +451,6 @@
 }
 
 @media (width <= 767.98px) {
-  .discover-row__viewport {
-    min-height: clamp(500px, calc(150vw + 54px), 600px);
-  }
-
   .discover-row .list__items {
     --discover-card-gap: 16px;
 

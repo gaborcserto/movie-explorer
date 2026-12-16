@@ -183,12 +183,12 @@ test('direct People links do not fetch movies, reveal ten at a time, paginate, d
   expect(within(region).getAllByRole('article')).toHaveLength(10);
   expect(getMovies).not.toHaveBeenCalled();
 
-  fireEvent.click(screen.getByRole('button', { name: 'Load more' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Show more' }));
 
   expect(within(region).getAllByRole('article')).toHaveLength(20);
   expect(getPeople).toHaveBeenCalledTimes(1);
 
-  fireEvent.click(screen.getByRole('button', { name: 'Load more' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Show more' }));
 
   expect(await screen.findByRole('alert')).toHaveTextContent(
     "We couldn't load this information. Please try again."
@@ -205,10 +205,10 @@ test('direct People links do not fetch movies, reveal ten at a time, paginate, d
     expect.any(AbortSignal)
   );
 
-  fireEvent.click(screen.getByRole('button', { name: 'Load more' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Show more' }));
 
   expect(within(region).getAllByRole('article')).toHaveLength(40);
-  expect(screen.queryByRole('button', { name: 'Load more' })).toBeNull();
+  expect(screen.queryByRole('button', { name: 'Show more' })).toBeNull();
 
   fireEvent.click(screen.getByRole('link', { name: 'Person 1' }));
 
@@ -464,7 +464,7 @@ test.each(['movies', 'people'])(
       `/search/Actor${view === 'people' ? '?view=people' : ''}`
     );
     await screen.findByRole('link', { name: 'Person 1' });
-    fireEvent.click(screen.getByRole('button', { name: 'Load more' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Show more' }));
 
     expect(screen.getByRole('link', { name: 'Person 20' })).toBeVisible();
 
@@ -510,7 +510,7 @@ test('filter history restores the compatible batch while a new filter loads fres
   });
   const router = setup('/search/Actor?filter=drama');
   await screen.findByRole('link', { name: 'Person 1' });
-  fireEvent.click(screen.getByRole('button', { name: 'Load more' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Show more' }));
   fireEvent.click(
     screen.getByRole('button', { name: 'Remove Drama genre filter' })
   );
@@ -533,12 +533,12 @@ test('sparse People pages reveal at most ten additional cards per interaction', 
     .mockResolvedValueOnce(peoplePage(2));
   setup('/search/Actor?view=people');
   await screen.findByRole('link', { name: 'Person 1' });
-  fireEvent.click(screen.getByRole('button', { name: 'Load more' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Show more' }));
   await screen.findByRole('link', { name: 'Person 30' });
 
   expect(screen.getAllByRole('article')).toHaveLength(13);
 
-  fireEvent.click(screen.getByRole('button', { name: 'Load more' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Show more' }));
 
   expect(screen.getAllByRole('article')).toHaveLength(23);
   expect(getPeople).toHaveBeenCalledTimes(2);
@@ -558,7 +558,7 @@ test('returning from Details resumes the next provider page and changing filters
   );
   const router = setup('/search/Actor?filter=drama');
   await screen.findByRole('link', { name: 'Page 1 movie' });
-  fireEvent.click(screen.getByRole('button', { name: 'Load more' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Show more' }));
   fireEvent.click(await screen.findByRole('link', { name: 'Page 2 movie' }));
   await screen.findByRole('heading', { name: 'Movie details' });
 
@@ -567,14 +567,14 @@ test('returning from Details resumes the next provider page and changing filters
   expect(screen.getByRole('link', { name: 'Page 2 movie' })).toBeVisible();
   expect(getMovies).toHaveBeenCalledTimes(2);
 
-  fireEvent.click(screen.getByRole('button', { name: 'Load more' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Show more' }));
   await screen.findByRole('link', { name: 'Page 3 movie' });
 
   expect(getMovies).toHaveBeenLastCalledWith(
     expect.objectContaining({ page: 3, genres: 'drama' }),
     expect.any(AbortSignal)
   );
-  expect(screen.queryByRole('button', { name: 'Load more' })).toBeNull();
+  expect(screen.queryByRole('button', { name: 'Show more' })).toBeNull();
 
   fireEvent.click(
     screen.getByRole('button', { name: 'Remove Drama genre filter' })
@@ -652,7 +652,7 @@ test.each(['success', 'failure'])(
       });
     const router = setup('/search/Actor');
     await screen.findByRole('link', { name: 'Saved movie' });
-    fireEvent.click(screen.getByRole('button', { name: 'Load more' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Show more' }));
     const signal = vi.mocked(getMovies).mock.calls[1][1];
     fireEvent.click(screen.getByRole('link', { name: 'Saved movie' }));
     await screen.findByRole('heading', { name: 'Movie details' });
@@ -681,9 +681,9 @@ test.each(['success', 'failure'])(
 
     expect(screen.queryByRole('link', { name: 'Obsolete movie' })).toBeNull();
     expect(screen.queryByRole('alert')).toBeNull();
-    expect(screen.getByRole('button', { name: 'Load more' })).toBeEnabled();
+    expect(screen.getByRole('button', { name: 'Show more' })).toBeEnabled();
 
-    fireEvent.click(screen.getByRole('button', { name: 'Load more' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Show more' }));
     await screen.findByRole('link', { name: 'Movie result' });
 
     expect(getMovies).toHaveBeenLastCalledWith(
@@ -726,7 +726,7 @@ test.each(['movies', 'people'] as const)(
   }
 );
 
-test('query Persons Load more uses the default outline variant during loading and disables repeated requests', async () => {
+test('query Persons Show more uses the outlined Show more variant during loading and disables repeated requests', async () => {
   let resolve!: (value: PersonListResponse) => void;
   vi.mocked(getPeople)
     .mockResolvedValueOnce(peoplePage(1, 10))
@@ -736,10 +736,10 @@ test('query Persons Load more uses the default outline variant during loading an
       })
     );
   setup('/search/Actor?view=people');
-  const button = await screen.findByRole('button', { name: 'Load more' });
+  const button = await screen.findByRole('button', { name: 'Show more' });
 
-  expect(button).toHaveClass('btn--outline', 'btn--action');
-  expect(button).not.toHaveClass('btn--primary');
+  expect(button).toHaveClass('btn--expand', 'btn--action');
+  expect(button).not.toHaveClass('btn--outline');
 
   fireEvent.click(button);
 
@@ -759,7 +759,7 @@ test('query Persons Load more uses the default outline variant during loading an
     resolve(peoplePage(2, 1));
   });
 
-  expect(screen.queryByRole('button', { name: 'Load more' })).toBeNull();
+  expect(screen.queryByRole('button', { name: 'Show more' })).toBeNull();
   expect(screen.getByRole('link', { name: 'Person 21' })).toBeVisible();
   expect(results.querySelector('.skeleton')).toBeNull();
 });

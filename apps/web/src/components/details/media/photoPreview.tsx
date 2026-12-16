@@ -68,23 +68,6 @@ function PhotoPreviewContent({
             kind: i18n.t(`nouns.${plural}`, { count: available.length }),
           })}
         </span>
-        {visibleCount < available.length && (
-          <button
-            type="button"
-            className="btn btn--outline btn--action btn--mobile-full"
-            aria-label={i18n.t('messages.morePhotos', {
-              category: i18n.t(`mediaKinds.${plural}`),
-              title,
-            })}
-            onClick={() => {
-              focusLastPhoto.current =
-                visibleCount + batchSize >= available.length;
-              setVisibleCount((count) => count + batchSize);
-            }}
-          >
-            {i18n.t('ui.show_more')}
-          </button>
-        )}
       </div>
       <div
         className={`photo-grid${portrait ? ' photo-grid--portraits' : ''}${category === 'posters' ? ' photo-grid--posters' : ''}`}
@@ -120,6 +103,25 @@ function PhotoPreviewContent({
           </button>
         ))}
       </div>
+      {visibleCount < available.length && (
+        <div className="list__more">
+          <button
+            type="button"
+            className="btn btn--expand btn--action"
+            aria-label={i18n.t('messages.morePhotos', {
+              category: i18n.t(`mediaKinds.${plural}`),
+              title,
+            })}
+            onClick={() => {
+              focusLastPhoto.current =
+                visibleCount + batchSize >= available.length;
+              setVisibleCount((count) => count + batchSize);
+            }}
+          >
+            {i18n.t('ui.show_more')}
+          </button>
+        </div>
+      )}
       {selected !== null && (
         <Lightbox
           type="photo"

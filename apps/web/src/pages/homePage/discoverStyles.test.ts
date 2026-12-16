@@ -202,13 +202,6 @@ test('uses five desktop columns and scroll-snapping rails on tablet and mobile',
   expect(
     declarationsForMedia(
       stylesheet,
-      '.discover-row__viewport',
-      '(width >= 768px) and (width <= 1199.98px)'
-    )['min-height']
-  ).toBe('600px');
-  expect(
-    declarationsForMedia(
-      stylesheet,
       '.discover-row .list__items',
       '(width <= 767.98px)'
     )
@@ -312,24 +305,7 @@ test('matches the navigation divider gutters without adding another width constr
   ).toMatchObject({ 'min-width': '0', width: '100%' });
 });
 
-test('reserves a stable poster row across feed states and responsive layouts', () => {
-  expect(
-    declarationsForSelector(stylesheet, '.discover-row__viewport')['min-height']
-  ).toBe('clamp(500px, 30vw + 115px, 600px)');
-  expect(
-    declarationsForMedia(
-      stylesheet,
-      '.discover-row__viewport',
-      '(width >= 768px) and (width <= 1199.98px)'
-    )['min-height']
-  ).toBe('600px');
-  expect(
-    declarationsForMedia(
-      stylesheet,
-      '.discover-row__viewport',
-      '(width <= 767.98px)'
-    )['min-height']
-  ).toBe('clamp(500px, 150vw + 54px, 600px)');
+test('keeps the poster grid at card height across feed states and responsive layouts', () => {
   expect(
     declarationsForSelector(stylesheet, '.discover-row .list__items')[
       'grid-template-columns'
@@ -396,7 +372,7 @@ test('keeps Featured controls above the CTA and shares lightbox control styling'
   ).toMatchObject({
     background: 'rgba(20, 20, 22, 0.68)',
     'border-radius': '50%',
-    color: '#f65261',
+    color: '#e8674d',
     height: '44px',
     width: '44px',
   });
@@ -434,7 +410,7 @@ test('shows a visible keyboard focus indicator on the focusable Featured carouse
   expect(
     declarationsForSelector(stylesheet, '.discover-featured:focus-visible')
   ).toMatchObject({
-    outline: '2px solid #f65261',
+    outline: '2px solid #ce443c',
     'outline-offset': '-4px',
   });
 });

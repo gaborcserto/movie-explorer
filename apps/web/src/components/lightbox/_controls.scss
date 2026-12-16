@@ -9,7 +9,7 @@
     background: rgb(20 20 22 / 0.68);
     border: 1px solid rgb(255 255 255 / 0.36);
     border-radius: 50%;
-    color: $red-1;
+    color: $red-text;
     cursor: pointer;
     display: inline-flex;
     height: 44px;
@@ -32,7 +32,7 @@
 
     &:hover:not(:disabled) {
       background: rgb(20 20 22 / 0.9);
-      border-color: $red-1;
+      border-color: $red-action;
       color: $white;
       transform: scale(1.06);
     }
@@ -42,7 +42,7 @@
     }
 
     &:focus-visible {
-      outline: 2px solid $red-1;
+      outline: 2px solid $red-action;
       outline-offset: 3px;
     }
 

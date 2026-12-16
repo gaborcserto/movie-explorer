@@ -65,6 +65,7 @@ describe('recording detail pages in recently viewed', () => {
         posterUrl: '/sample.jpg',
         releaseDate: '2021-01-01',
         rating: 8.5,
+        language: 'en-US',
       },
     ]);
   });
@@ -82,6 +83,7 @@ describe('recording detail pages in recently viewed', () => {
           name: 'Ada Example',
           profileUrl: '/ada.jpg',
           knownForDepartment: 'Acting',
+          language: 'en-US',
         },
       ])
     );

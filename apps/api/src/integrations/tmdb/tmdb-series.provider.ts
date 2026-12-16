@@ -5,7 +5,11 @@ import type {
   SeriesDetails,
 } from '@movie-explorer/contracts';
 
-import { releaseDateParams, watchParams } from './tmdb-discover-filters';
+import {
+  releaseDateParams,
+  runtimeParams,
+  watchParams,
+} from './tmdb-discover-filters';
 import { requireTmdbRecord, tmdbRecord } from './tmdb-record';
 import { TmdbRelatedTitles } from './tmdb-related-titles';
 import { TmdbExternalIds } from './tmdb-external-ids';
@@ -104,6 +108,7 @@ export class TmdbSeriesProvider implements SeriesProvider {
         ...(query.maximumRating !== undefined && {
           'vote_average.lte': String(query.maximumRating),
         }),
+        ...runtimeParams(query),
         ...watchParams(query),
       },
       validateBody: (value) => {

@@ -91,13 +91,13 @@ test('styles Series creator links without an underline and keeps hover and focus
       seriesStyles,
       '.series-hero-metadata .series-people a:hover'
     )
-  ).toMatchObject({ color: '#f65261' });
+  ).toMatchObject({ color: '#ffffff' });
   expect(
     declarationsForSelector(
       seriesStyles,
       '.series-hero-metadata .series-people a:focus-visible'
     )
-  ).toMatchObject({ outline: '2px solid #f65261' });
+  ).toMatchObject({ outline: '2px solid #ce443c' });
 });
 
 test('leaves provider group columns to the shared WatchProviders styles', () => {
@@ -139,7 +139,7 @@ test('matches the Cast and Crew heading and separator to homepage section header
   ).toBe('1px solid rgba(255, 255, 255, 0.16)');
 });
 
-test('styles episode navigation as compact elevated cards with coral labels', () => {
+test('styles episode navigation as compact elevated cards with white labels', () => {
   expect(
     declarationsForSelector(seriesStyles, '.series-neighbors a')
   ).toMatchObject({
@@ -151,13 +151,13 @@ test('styles episode navigation as compact elevated cards with coral labels', ()
   expect(
     declarationsForSelector(seriesStyles, '.series-neighbors a > span')
   ).toMatchObject({
-    color: '#f65261',
+    color: '#ffffff',
     'text-transform': 'uppercase',
   });
   expect(
     declarationsForSelector(seriesStyles, '.series-neighbors a:focus-visible')
       .outline
-  ).toBe('2px solid #f65261');
+  ).toBe('2px solid #ce443c');
   expect(
     declarationsForMedia(
       seriesStyles,
@@ -187,7 +187,7 @@ test('hides the season scrollbar while keeping horizontal scrolling and tab focu
   ).toMatchObject({ 'border-bottom': '1px solid rgba(255, 255, 255, 0.16)' });
   expect(
     declarationsForSelector(seriesStyles, '.season-tabs button:focus-visible')
-  ).toMatchObject({ outline: '2px solid #f65261', 'outline-offset': '-3px' });
+  ).toMatchObject({ outline: '2px solid #ce443c', 'outline-offset': '-3px' });
   expect(
     declarationsForSelector(seriesStyles, '.season-tabs button')
   ).toMatchObject({ 'min-height': '48px', padding: '8px 4px' });
@@ -221,19 +221,19 @@ test('matches Filmography row hover, focus, separators, and responsive episodes'
   ).not.toHaveProperty('outline');
   expect(
     declarationsForSelector(seriesStyles, '.series-episode-link:focus-visible')
-  ).toMatchObject({ outline: '2px solid #f65261', 'outline-offset': '4px' });
+  ).toMatchObject({ outline: '2px solid #ce443c', 'outline-offset': '4px' });
   expect(
     declarationsForSelector(
       seriesStyles,
       '.series-episode-link:hover .series-episode-title'
     ).color
-  ).toBe('#f65261');
+  ).toBe('#ffffff');
   expect(
     declarationsForSelector(
       seriesStyles,
       '.series-episode-link:focus-visible .series-episode-title'
     ).color
-  ).toBe('#f65261');
+  ).toBe('#ffffff');
   expect(
     declarationsForSelector(
       seriesStyles,
@@ -336,7 +336,7 @@ test('matches Filmography row hover, focus, separators, and responsive episodes'
     declarationsForSelector(seriesStyles, '.season-preview__facts')
   ).toMatchObject({
     display: 'flex',
-    color: '#f65261',
+    color: '#ffffff',
     'text-align': 'right',
   });
   expect(
@@ -473,7 +473,7 @@ test('styles the Season selector as a responsive disclosure and respects reduced
   expect(
     declarationsForSelector(seriesStyles, '.series-season-selector__chevron')
   ).toMatchObject({
-    'border-bottom': '2px solid #f65261',
+    'border-bottom': '2px solid #ce443c',
     transform: 'rotate(45deg)',
   });
   expect(
@@ -513,13 +513,13 @@ test('keeps detail breadcrumbs and episode navigation compact and keyboard visib
   ).toMatchObject({ 'text-decoration': 'none' });
   expect(
     declarationsForSelector(seriesStyles, '.series-breadcrumbs a:focus-visible')
-  ).toMatchObject({ outline: '2px solid #f65261' });
+  ).toMatchObject({ outline: '2px solid #ce443c' });
   expect(
     declarationsForSelector(seriesStyles, '.series-neighbors')
   ).toMatchObject({ display: 'flex', 'justify-content': 'space-between' });
   expect(
     declarationsForSelector(seriesStyles, '.series-neighbors a:focus-visible')
-  ).toMatchObject({ outline: '2px solid #f65261' });
+  ).toMatchObject({ outline: '2px solid #ce443c' });
   expect(
     declarationsForMedia(seriesStyles, '.series-neighbors a', '(width < 600px)')
   ).toMatchObject({ 'flex-basis': '100%', 'max-width': '100%' });

@@ -78,7 +78,7 @@ export default function Filter() {
       <div className="movie-filters__anchor">
         <button
           type="button"
-          className="movie-filters__trigger"
+          className="movie-filters__trigger filter-option filter-action"
           aria-expanded={open}
           aria-haspopup="dialog"
           onClick={() => {

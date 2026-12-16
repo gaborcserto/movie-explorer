@@ -212,12 +212,11 @@ export function readFilters(params: URLSearchParams, isSearch: boolean) {
       genresFilter.indexOf(first) - genresFilter.indexOf(second)
   );
   const sorting = sortParams(params.get('sorting')) ?? 'popularity';
-  const series = readSearchView(params) === 'tv';
   const years = readYearRange(params, isSearch);
   const ratings = readRatingRange(params, isSearch);
   // Advanced filters are browse-only: TMDB search endpoints accept none of them.
   const advanced = !isSearch;
-  const runtime = advanced && !series ? readRuntimeRange(params) : undefined;
+  const runtime = advanced ? readRuntimeRange(params) : undefined;
 
   return {
     seriesGenre: Array.from(

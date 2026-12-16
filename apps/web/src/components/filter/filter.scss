@@ -1,7 +1,7 @@
 @use '../../assets/scss' as *;
 
 .movie-filters {
-  padding: 8px 0;
+  padding: 14px 0 8px;
   position: relative;
   z-index: 3;
 
@@ -11,38 +11,14 @@
     margin-left: auto;
   }
 
-  @media (width <= 480px) {
-    &__anchor {
-      width: 100%;
-    }
-
-    &__trigger {
-      justify-content: center;
-      text-align: center;
-      width: 100%;
-    }
-  }
-
   button {
     cursor: pointer;
     font: inherit;
   }
 
   button:focus-visible {
-    outline: 2px solid $red-1;
+    outline: 2px solid $red-action;
     outline-offset: 3px;
-  }
-
-  &__trigger {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    min-height: 44px;
-    padding: 10px 16px;
-    color: $white;
-    background: rgb(255 255 255 / 0.04);
-    border: 1px solid $grey-2;
-    border-radius: 6px;
   }
 
   &__count {
@@ -69,7 +45,7 @@
 
   button:focus-visible,
   input:focus-visible {
-    outline: 2px solid $red-1;
+    outline: 2px solid $red-action;
     outline-offset: 3px;
   }
 
@@ -97,21 +73,37 @@
     font-size: 14px;
   }
 
+  // Same height, type size and padding as the standard buttons, so the From / To
+  // fields sit in the same rhythm as Use my services.
   input[type='text'] {
     display: block;
     width: 100%;
-    min-height: 44px;
+    height: $standard-control-height;
+    min-height: $standard-control-height;
     margin-top: 8px;
-    padding: 10px;
-    border: 1px solid $grey-1;
-    border-radius: 10px;
+    padding: $standard-control-padding;
+    border: 1px solid $control-border;
+    border-radius: $filter-chip-radius;
     background: $grey-3;
     color: $white;
     color-scheme: dark;
+    font-size: $standard-control-font-size;
+    line-height: 1.2;
+
+    // Placeholder "Any" stays readable (about 8.7:1 on the field).
+    &::placeholder {
+      color: rgb(255 255 255 / 0.72);
+      opacity: 1;
+    }
+
+    @media (pointer: coarse) {
+      height: $touch-target-height;
+      min-height: $touch-target-height;
+    }
   }
 
   input[aria-invalid='true'] {
-    border-color: $red-1;
+    border-color: $red-action;
   }
 
   input[aria-invalid='true'] + p,
@@ -120,7 +112,7 @@
   }
 
   input[aria-invalid='true'] + p {
-    color: $red-1;
+    color: $white;
   }
 }
 
@@ -147,7 +139,7 @@
   }
 
   button:focus-visible {
-    outline: 2px solid $red-1;
+    outline: 2px solid $red-action;
     outline-offset: 3px;
   }
 
@@ -155,7 +147,7 @@
     min-width: 124px;
     background: $red-action;
     color: $white;
-    font-weight: 600;
+    font-weight: 700;
   }
 }
 
@@ -196,7 +188,7 @@
 
 .filter-section .filter-range__error {
   margin: 8px 0 0;
-  color: $red-1;
+  color: $white;
   font-size: 13px;
 }
 
@@ -224,77 +216,42 @@
   list-style: none;
 }
 
-// Sort By: text options with a coral underline on the active one, and the
-// direction arrow on the same row.
+// Sort by options use the shared filter buttons; the direction toggle sits beside
+// them as a square button of the same style.
 .filter-sort-row {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
 }
 
 .filter-sort-options {
   display: flex;
   flex: 1 1 auto;
-  flex-wrap: nowrap;
-  gap: 4px 20px;
+  flex-wrap: wrap;
+  gap: 6px;
   min-width: 0;
-
-  button {
-    position: relative;
-    min-width: 0;
-    min-height: 44px;
-    padding: 8px 0;
-    border: 0;
-    border-radius: 0;
-    background: transparent;
-    color: rgb(255 255 255 / 0.6);
-    font-size: 14px;
-    line-height: 1.25;
-    white-space: nowrap;
-    transition: color 200ms ease;
-
-    &:after {
-      position: absolute;
-      inset: auto 0 2px;
-      height: 2px;
-      border-radius: 2px;
-      background: $red-1;
-      content: '';
-      transform: scaleX(0);
-      transition: transform 200ms ease;
-    }
-
-    &[aria-pressed='true'] {
-      color: $white;
-
-      &:after {
-        transform: scaleX(1);
-      }
-    }
-
-    &:hover {
-      background: transparent;
-      color: $white;
-    }
-  }
 }
 
-// Direction toggle: borderless, coral arrow that turns 180 degrees between directions.
+// Direction toggle: icon only, with no border, fill, radius or shadow. The 44px box
+// keeps the click target; the 22px arrow turns 180 degrees between directions.
 button.filter-sort-direction {
-  display: flex;
   align-items: center;
-  justify-content: center;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  color: $red-text;
+  display: flex;
   flex: none;
-  width: 44px;
+  justify-content: center;
   min-height: 44px;
   padding: 0;
-  border: 0;
-  border-radius: 4px;
-  background: transparent;
-  color: $red-1;
+  width: 44px;
 
   svg {
+    height: 22px;
     transition: transform 200ms ease-in-out;
+    width: 22px;
   }
 
   &.is-ascending svg {
@@ -303,89 +260,97 @@ button.filter-sort-direction {
 
   &:hover {
     background: transparent;
-    color: $red-soft;
-  }
-
-  &:focus-visible {
-    outline: 2px solid $red-1;
-    outline-offset: 3px;
-  }
-}
-
-@media (width < 420px) {
-  .filter-sort-options {
-    gap: 4px 14px;
-  }
-
-  .filter-sort-options button {
-    font-size: 13px;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .filter-sort-options button,
-  .filter-sort-options button:after,
-  button.filter-sort-direction svg {
-    transition: none;
-  }
-}
-
-// Shared drawer toggle (also used by Watched): a styled button, never a native checkbox.
-button.filter-panel__toggle {
-  @include drawer-toggle;
-
-  width: 100%;
-  margin-block: 8px 16px;
-  min-height: 44px;
-  padding: 8px 12px;
-  color: $white;
-
-  &[aria-pressed='true'],
-  &[aria-pressed='true']:hover {
-    background: $red-action;
-    border-color: $red-action;
     color: $white;
   }
+
+  @media (prefers-reduced-motion: reduce) {
+    svg {
+      transition: none;
+    }
+  }
 }
 
-// Multi-select toggles (Genre, Availability) share one look.: neutral outline, coral when selected.
-// Genre labels read as sentence case regardless of catalog casing.
+// Use my services: a full-width shared filter button with the drawer's block rhythm.
+button.filter-panel__toggle {
+  width: 100%;
+  margin-block: 8px 16px;
+}
+
+// Shared compact filter buttons: Genre, Availability, Sort by, the All / Movies /
+// Series toggle, the Watched toggle and the Filters & Sort trigger. Selection is a
+// red fill; hover is red text. Genre labels read as title case regardless of catalog casing.
 .filter-genres .filter-option {
   text-transform: capitalize;
 }
 
+// The drawer resets button fonts with a same-specificity rule that loads later, so
+// the drawer selector outranks it.
+.drawer button.filter-option,
 button.filter-option {
-  min-height: 40px;
-  padding: 0 14px;
+  @include compact-control;
+
+  align-items: center;
+  display: flex;
+  gap: 6px;
+  justify-content: center;
   border: 1px solid $grey-1;
   border-radius: $filter-chip-radius;
   background: transparent;
   color: $white;
-  font-size: 13px;
-  line-height: 1.2;
-  transition:
-    background-color 160ms ease,
-    border-color 160ms ease,
-    color 160ms ease;
+  cursor: pointer;
+
+  svg {
+    flex: none;
+    font-size: 14px;
+  }
 
   &:hover {
-    border-color: $red-1;
+    border-color: $red-action;
     background: transparent;
+    color: $white;
   }
 
   &[aria-pressed='true'],
   &[aria-pressed='true']:hover {
-    border-color: $red-1;
+    border-color: $red-action;
     background: $red-action;
     color: $white;
   }
 
   &:focus-visible {
-    outline: 2px solid $red-1;
+    outline: 2px solid $red-action;
     outline-offset: 3px;
   }
 
   @media (prefers-reduced-motion: reduce) {
     transition: none;
+  }
+}
+
+// Standard secondary actions keep the filter look at the larger standard size.
+// The standard outline uses the shared control border. Hover and pressed keep the
+// accent; without restating them, this rule would outrank the compact hover.
+button.filter-option.filter-action {
+  @include standard-control;
+
+  border-color: $control-border;
+
+  &:hover,
+  &[aria-pressed='true'],
+  &[aria-pressed='true']:hover {
+    border-color: $red-action;
+  }
+}
+
+// Approved exception: the Filters & Sort trigger keeps its previous accent on hover
+// and focus, so shared accent changes do not restyle it.
+button.filter-option.filter-action.movie-filters__trigger {
+  &:hover {
+    border-color: $filters-trigger-accent;
+  }
+
+  &:focus-visible {
+    outline: 2px solid $filters-trigger-accent;
+    outline-offset: 3px;
   }
 }

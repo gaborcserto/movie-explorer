@@ -103,7 +103,7 @@ export default function StreamingFilter({
       </p>
       <button
         type="button"
-        className="filter-panel__toggle"
+        className="filter-option filter-action filter-panel__toggle"
         aria-pressed={myServices}
         onClick={() => onChange({ myServices: !myServices, providers: [] })}
       >

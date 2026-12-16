@@ -48,7 +48,7 @@ what is planned. It does not set dates. Release readiness is stated separately b
 - Guest-only state. The Library and preferences are per browser, with no accounts or sync.
 - Streaming availability is TMDB's data. There are no arrival dates and no cross-provider search.
 - Filters: no age certification, country of origin, or original language filters.
-- Series have no runtime filter. Text search supports a smaller filter set.
+- Text search supports a smaller filter set. Series runtime filters use TMDB episode runtime.
 - Recommendations are built from TMDB Similar, Recommendations, and popular or top-rated pools.
 - Several accessibility items are open: no skip link, no automated accessibility checks,
   and no recorded screen reader or device testing.

@@ -132,7 +132,7 @@ test('fills the desktop Cast grid and preserves the mobile/tablet scroller', () 
 });
 
 test.each(['hover', 'focus-visible'])(
-  'shows coral text for Cast & Crew names on %s',
+  'shows white Cast & Crew names with a red focus outline on %s',
   (state) => {
     const castSelector =
       state === 'hover'
@@ -146,13 +146,13 @@ test.each(['hover', 'focus-visible'])(
           )
         : declarations(castSelector);
 
-    expect(castDeclarations).toMatchObject({ color: '#f65261' });
+    expect(castDeclarations).toMatchObject({ color: '#ffffff' });
   }
 );
 
 test('provides visible focus outlines on summary and complete card links', () => {
   ['.cast-member__link:focus-visible'].forEach((selector) => {
-    expect(declarations(selector).outline).toBe('2px solid #f65261');
+    expect(declarations(selector).outline).toBe('2px solid #ce443c');
     expect(declarations(selector)['outline-offset']).toMatch(/^[34]px$/);
   });
 });
@@ -208,7 +208,7 @@ test('uses a larger desktop Cast column and a responsive Crew sidebar', () => {
     declarationsForMedia('.cast-grid', '(width <= 1023.98px)')
   ).toMatchObject({ display: 'flex', width: '100%' });
   expect(declarations('.cast-member__link:focus-visible').outline).toBe(
-    '2px solid #f65261'
+    '2px solid #ce443c'
   );
 });
 
@@ -235,10 +235,10 @@ test('uses compact Crew name grids, neutral links and visible focus', () => {
     });
   });
 
-  expect(textLinkHoverColors).toContain('#f65261');
+  expect(textLinkHoverColors).toContain('#ffffff');
   expect(
     declarations('.crew-group .person-credit-link:focus-visible').outline
-  ).toBe('2px solid #f65261');
+  ).toBe('2px solid #ce443c');
   expect(
     declarationsForMedia(
       '.crew-group .person-credit-link',

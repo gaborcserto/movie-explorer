@@ -19,22 +19,28 @@ const selectStyles = postcss.parse(
   ).css
 );
 
-test('gives drawer bodies the dark themed scrollbar instead of the browser default', () => {
+test('gives drawer bodies a thin, quiet themed scrollbar instead of the browser default', () => {
   expect(
     declarationsForSelector(drawerStyles, '.drawer__content')
   ).toMatchObject({
-    'scrollbar-color': '#555555 #232323',
+    'scrollbar-color': '#424242 transparent',
     'scrollbar-width': 'thin',
   });
   expect(
     declarationsForSelector(drawerStyles, '.drawer__content::-webkit-scrollbar')
-  ).toMatchObject({ width: '6px' });
+  ).toMatchObject({ width: '4px' });
+  expect(
+    declarationsForSelector(
+      drawerStyles,
+      '.drawer__content::-webkit-scrollbar-thumb'
+    )
+  ).toMatchObject({ background: '#424242' });
   expect(
     declarationsForSelector(
       drawerStyles,
       '.drawer__content::-webkit-scrollbar-thumb:hover'
     )
-  ).toMatchObject({ background: '#d32f3f' });
+  ).toMatchObject({ background: '#ce443c' });
 });
 
 test('fills the mobile viewport for the navigation drawer without changing other drawers', () => {

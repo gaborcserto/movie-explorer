@@ -46,7 +46,8 @@ export default function useCrewPreview<T>(
         {!showAll && hasMore && (
           <button
             type="button"
-            className="btn btn--outline btn--action btn--mobile-full"
+            className="btn btn--expand btn--action"
+            aria-label={i18n.t('ui.show_more_crew')}
             aria-controls={groupId}
             aria-expanded={limit > CREW_BATCH_SIZE}
             onClick={() => {
@@ -56,13 +57,14 @@ export default function useCrewPreview<T>(
               }
             }}
           >
-            {i18n.t('ui.show_more_crew')}
+            {i18n.t('ui.show_more')}
           </button>
         )}
         {!showAll && limit > CREW_BATCH_SIZE && (
           <button
             type="button"
-            className="btn btn--outline btn--action btn--mobile-full"
+            className="btn btn--expand btn--action"
+            aria-label={i18n.t('ui.show_less_crew')}
             aria-controls={groupId}
             aria-expanded
             onClick={() => {
@@ -70,7 +72,7 @@ export default function useCrewPreview<T>(
               countRef.current?.focus({ preventScroll: true });
             }}
           >
-            {i18n.t('ui.show_less_crew')}
+            {i18n.t('ui.show_less')}
           </button>
         )}
       </div>

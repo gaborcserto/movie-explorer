@@ -76,7 +76,7 @@ export default function PeopleList({
     (visible < people.length || data.page < Math.min(data.totalPages, 500));
   const buttonLabel = moreError
     ? i18n.t('ui.try_again')
-    : i18n.t('ui.load_more');
+    : i18n.t('ui.show_more');
   let emptyMessage = query
     ? i18n.t('messages.noPeople', { query })
     : i18n.t('ui.no_people_available');
@@ -94,7 +94,7 @@ export default function PeopleList({
       aria-busy={loading}
     >
       <div className="list__summary" aria-live="polite">
-        <p className="list__loaded">
+        <p className="list__loaded visually-hidden">
           {formatNumber(Math.min(visible, people.length))}{' '}
           {i18n.t('ui.people_loaded')}
         </p>
@@ -123,7 +123,7 @@ export default function PeopleList({
         <div className="list__more">
           <button
             type="button"
-            className="btn btn--outline btn--action"
+            className="btn btn--expand btn--action"
             disabled={loading}
             onClick={() => {
               if (visible < people.length) {

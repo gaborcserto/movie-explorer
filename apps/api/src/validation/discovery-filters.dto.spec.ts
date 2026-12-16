@@ -86,6 +86,25 @@ describe('discovery filter DTOs', () => {
       providers: [8],
     });
   });
+  it('parses series episode runtime bounds as whole minutes', async () => {
+    const query = plainToInstance(SeriesListQuery, {
+      runtimeMin: '30',
+      runtimeMax: '60',
+    });
+
+    await expect(validate(query)).resolves.toHaveLength(0);
+    expect(query).toMatchObject({ runtimeMin: 30, runtimeMax: 60 });
+  });
+
+  it.each([
+    ['runtime below one minute', { runtimeMin: '0' }],
+    ['runtime above the shared maximum', { runtimeMax: '1001' }],
+    ['fractional runtime', { runtimeMin: '30.5' }],
+  ])('rejects %s on the series list', async (_name, input) => {
+    const query = plainToInstance(SeriesListQuery, input);
+
+    await expect(validate(query)).resolves.not.toHaveLength(0);
+  });
 });
 
 describe('assertDiscoveryFilters', () => {

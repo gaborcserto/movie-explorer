@@ -245,7 +245,7 @@ const sortDirection = () =>
 test.each([
   ['Popularity', 'Popularity'],
   ['Title', 'Title'],
-  ['Date', 'Release Date'],
+  ['Release date', 'Release Date'],
   ['Rating', 'Rating'],
 ])(
   'preserves supported %s sorting and toggles the direction arrow',
@@ -300,26 +300,28 @@ test.each([
   }
 );
 
-test('Series year filtering is labeled as Date and Year while keeping URL semantics', async () => {
+test('Series year filtering is labeled as First air date and Year while keeping URL semantics', async () => {
   const router = setup('/search?view=tv&year=2001');
 
   await open();
 
-  expect(screen.getByRole('heading', { name: 'Date' })).toBeVisible();
-  expect(section('Date').getByLabelText('From')).toHaveValue('2001');
-  expect(section('Date').getByLabelText('To')).toHaveValue('2001');
+  expect(screen.getByRole('heading', { name: 'First air date' })).toBeVisible();
+  expect(section('First air date').getByLabelText('From')).toHaveValue('2001');
+  expect(section('First air date').getByLabelText('To')).toHaveValue('2001');
   expect(screen.queryByText('First-air Year')).toBeNull();
 
-  await userEvent.clear(section('Date').getByLabelText('From'));
-  await userEvent.type(section('Date').getByLabelText('From'), '2012');
-  await userEvent.clear(section('Date').getByLabelText('To'));
-  await userEvent.type(section('Date').getByLabelText('To'), '2012');
-  await userEvent.click(screen.getByRole('button', { name: 'Date' }));
-
-  expect(screen.getByRole('button', { name: 'Date' })).toHaveAttribute(
-    'aria-pressed',
-    'true'
+  await userEvent.clear(section('First air date').getByLabelText('From'));
+  await userEvent.type(
+    section('First air date').getByLabelText('From'),
+    '2012'
   );
+  await userEvent.clear(section('First air date').getByLabelText('To'));
+  await userEvent.type(section('First air date').getByLabelText('To'), '2012');
+  await userEvent.click(screen.getByRole('button', { name: 'First air date' }));
+
+  expect(
+    screen.getByRole('button', { name: 'First air date' })
+  ).toHaveAttribute('aria-pressed', 'true');
 
   await apply();
 
@@ -456,7 +458,7 @@ test('reversed rating ranges disable Apply and explain the error', async () => {
   expect(screen.getByRole('button', { name: 'Apply' })).toBeDisabled();
 });
 
-test('rating rejects invalid manual values and Date keeps the existing sort value', async () => {
+test('rating rejects invalid manual values and Release date keeps the existing sort value', async () => {
   setup();
   await open();
   const ratingInput = section('TMDB rating').getByLabelText('From');
@@ -470,9 +472,9 @@ test('rating rejects invalid manual values and Date keeps the existing sort valu
 
   expect(ratingInput).toHaveValue('7.5');
 
-  await userEvent.click(screen.getByRole('button', { name: 'Date' }));
+  await userEvent.click(screen.getByRole('button', { name: 'Release date' }));
 
-  expect(screen.getByRole('button', { name: 'Date' })).toHaveAttribute(
+  expect(screen.getByRole('button', { name: 'Release date' })).toHaveAttribute(
     'aria-pressed',
     'true'
   );

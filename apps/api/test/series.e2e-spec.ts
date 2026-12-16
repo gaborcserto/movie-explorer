@@ -86,6 +86,27 @@ describe('Series details API (e2e)', () => {
     });
   });
 
+  it('forwards episode runtime bounds and rejects a reversed runtime range', async () => {
+    provider.findPopular.mockResolvedValue({
+      results: [],
+      page: 1,
+      totalPages: 1,
+      totalResults: 0,
+    });
+
+    await request(app.getHttpServer())
+      .get('/api/v1/series?runtimeMin=30&runtimeMax=60')
+      .expect(200);
+
+    expect(provider.findPopular).toHaveBeenLastCalledWith(
+      expect.objectContaining({ runtimeMin: 30, runtimeMax: 60 }),
+    );
+
+    await request(app.getHttpServer())
+      .get('/api/v1/series?runtimeMin=60&runtimeMax=30')
+      .expect(400);
+  });
+
   it('returns unified series ratings and 404 for a confirmed missing series', async () => {
     provider.findRatings!.mockResolvedValue({
       status: 'available',

@@ -191,7 +191,7 @@ test('shows featured and selected services compactly and expands to the full cat
     'Starz',
   ]);
 
-  await userEvent.click(screen.getByRole('button', { name: 'Load more' }));
+  await userEvent.click(screen.getByRole('button', { name: 'Show more' }));
 
   expect(screen.getByRole('button', { name: 'Pluto TV' })).toBeInTheDocument();
   expect(getStreamingProviders).toHaveBeenCalledTimes(1);

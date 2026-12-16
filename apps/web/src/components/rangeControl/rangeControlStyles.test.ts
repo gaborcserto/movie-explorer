@@ -25,7 +25,7 @@ test('stacks two overlapping range inputs so only the thumbs take pointer input'
   ).toMatchObject({
     'pointer-events': 'auto',
     'border-radius': '50%',
-    border: '2px solid #f65261',
+    border: '2px solid #ce443c',
   });
   expect(
     declarationsForSelector(
@@ -39,7 +39,7 @@ test('colors the selected range coral over a neutral track', () => {
   expect(
     declarationsForSelector(stylesheet, '.range-control__selected')
   ).toMatchObject({
-    background: '#f65261',
+    background: '#ce443c',
   });
   expect(
     declarationsForSelector(stylesheet, '.range-control__rail')
@@ -54,7 +54,7 @@ test('shows keyboard focus on the thumb rather than the invisible input', () => 
       stylesheet,
       '.range-control .range-control__thumb:focus-visible::-webkit-slider-thumb'
     )
-  ).toMatchObject({ outline: '2px solid #f65261' });
+  ).toMatchObject({ outline: '2px solid #ce443c' });
   expect(
     declarationsForSelector(
       stylesheet,

@@ -20,7 +20,10 @@ import type { SeriesGenre } from '@movie-explorer/contracts';
 
 import type { SeriesProviderQuery } from './series-provider';
 import { GetPeopleQuery } from '../persons/people.dto';
-import { DiscoveryFilterQuery } from '../validation/discovery-filters.dto';
+import {
+  DiscoveryFilterQuery,
+  RuntimeRangeQuery,
+} from '../validation/discovery-filters.dto';
 
 const seriesGenres = [
   'action & adventure',
@@ -45,6 +48,7 @@ export class SeriesListQuery
   extends IntersectionType(
     PickType(GetPeopleQuery, ['page']),
     DiscoveryFilterQuery,
+    RuntimeRangeQuery,
   )
   implements SeriesProviderQuery
 {

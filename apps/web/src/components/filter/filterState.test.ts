@@ -221,19 +221,28 @@ test('My Services is a flag in the URL and never stores provider IDs', () => {
   expect(next.toString()).toBe('services=mine');
 });
 
-test('series browse drops runtime because episode runtime is not comparable to movies', () => {
+test('series browse reads episode runtime bounds like movie runtime', () => {
   const values = readFilters(
-    new URLSearchParams('view=tv&runtimeMin=90&runtimeMax=120'),
+    new URLSearchParams('view=tv&runtimeMin=30&runtimeMax=60'),
+    false
+  );
+
+  expect(values).toMatchObject({ runtimeMin: '30', runtimeMax: '60' });
+  expect(
+    normalizeFilters(
+      new URLSearchParams('view=tv&runtimeMin=30'),
+      false
+    ).toString()
+  ).toBe('view=tv&runtimeMin=30');
+});
+
+test('series browse drops reversed episode runtime bounds', () => {
+  const values = readFilters(
+    new URLSearchParams('view=tv&runtimeMin=120&runtimeMax=60'),
     false
   );
 
   expect(values).toMatchObject({ runtimeMin: '', runtimeMax: '' });
-  expect(
-    normalizeFilters(
-      new URLSearchParams('view=tv&runtimeMin=90'),
-      false
-    ).toString()
-  ).toBe('view=tv');
 });
 
 test('writes ranges, providers and availability and omits default and empty values', () => {

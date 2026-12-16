@@ -116,7 +116,7 @@ test('uses an AA white-on-red primary action', () => {
   });
 
   expect(primary).toMatchObject({
-    'background-color': '#d32f3f',
+    'background-color': '#ce443c',
     color: '#ffffff',
   });
 

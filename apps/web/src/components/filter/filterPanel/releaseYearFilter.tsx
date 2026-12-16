@@ -77,7 +77,7 @@ export default function ReleaseYearFilter({
   onChange: (years: { yearFrom?: string; yearTo?: string }) => void;
 }) {
   const heading = (
-    <h3>{series ? i18n.t('ui.date') : i18n.t('ui.release_year')}</h3>
+    <h3>{series ? i18n.t('ui.first_air_date') : i18n.t('ui.release_year')}</h3>
   );
 
   if (isSearch) {

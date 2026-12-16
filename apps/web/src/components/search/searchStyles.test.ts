@@ -62,23 +62,27 @@ test('preserves the original Search submit button width', () => {
 
 test('preserves page-specific dark hero treatments without detail backdrops', () => {
   expect(declarationsFor(appStylesheet, '.header').background).toBe('#000000');
-  expect(declarationsFor(appStylesheet, '.header')['border-bottom']).toContain(
-    '10px'
+  expect(declarationsFor(appStylesheet, '.header')['border-bottom']).toBe(
+    '10px solid #ce443c'
   );
   expect(
     declarationsFor(detailsStylesheet, '.header--movie-details')
   ).not.toHaveProperty('background');
   expect(stylesheet.toString()).not.toContain('movie-posters-background.webp');
   expect(appStylesheet.toString()).toContain('movie-posters-background.webp');
-  expect(declarationsFor(appStylesheet, '.header:before').opacity).toBe('0.1');
+  expect(declarationsFor(appStylesheet, '.header:before').opacity).toBe('0.15');
+  expect(
+    declarationsFor(appStylesheet, '.header:after').content
+  ).toBeUndefined();
   expect(
     declarationsFor(appStylesheet, '.header:before', '(max-width: 767.98px)')[
       'background-image'
     ]
   ).toContain('movie-posters-background-mobile.webp');
+  // Detail heroes share the header's collage, so they need no opacity override.
   expect(
     declarationsFor(detailsStylesheet, '.header--movie-details:before').opacity
-  ).toBe('0.1');
+  ).toBeUndefined();
   expect(detailsStylesheet.toString()).not.toContain('detail-page__backdrop');
 });
 
@@ -150,7 +154,7 @@ test('aligns shared Header, Search and detail content geometry', () => {
   });
   expect(
     declarationsFor(stylesheet, '.header__search__input:focus')['border-color']
-  ).toBe('rgba(246, 82, 97, 0.65)');
+  ).toBe('rgba(206, 68, 60, 0.65)');
 });
 
 test('overlays expanded detail search over the brand only on narrow screens', () => {

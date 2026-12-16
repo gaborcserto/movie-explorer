@@ -7,23 +7,25 @@ import { sortOptions } from '../../../data';
 import { sortParams } from '../../../util/apiUtils';
 import TooltipButton from '../../tooltip/tooltipButton';
 
-function getSortOptionLabel(option: string) {
+function getSortOptionLabel(option: string, series: boolean) {
   if (option !== 'Release Date') {
     return sortLabel(option);
   }
 
-  return i18n.t('ui.date');
+  return series ? i18n.t('ui.first_air_date') : i18n.t('ui.release_date');
 }
 
 // Sort field and direction are independent; changing one keeps the other.
 // The arrow rotates to show ascending; the accessible name states the direction.
 export default function SortFilter({
   isSearch,
+  series,
   sorting,
   order,
   onChange,
 }: {
   isSearch: boolean;
+  series: boolean;
   sorting: MovieSortField;
   order: MovieSortOrder;
   onChange: (values: {
@@ -61,10 +63,11 @@ export default function SortFilter({
               <button
                 key={option}
                 type="button"
+                className="filter-option"
                 aria-pressed={sorting === value}
                 onClick={() => onChange({ sorting: value })}
               >
-                {getSortOptionLabel(option)}
+                {getSortOptionLabel(option, series)}
               </button>
             );
           })}

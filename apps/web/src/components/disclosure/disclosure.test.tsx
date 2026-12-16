@@ -3,13 +3,13 @@ import userEvent from '@testing-library/user-event';
 
 import Disclosure from './disclosure';
 
-test('announces its state and switches between Load more and Show less', async () => {
+test('announces its state and switches between Show more and Show less', async () => {
   const onToggle = vi.fn();
   const { rerender } = render(
     <Disclosure expanded={false} controls="services" onToggle={onToggle} />
   );
 
-  const button = screen.getByRole('button', { name: 'Load more' });
+  const button = screen.getByRole('button', { name: 'Show more' });
 
   expect(button).toHaveAttribute('aria-expanded', 'false');
   expect(button).toHaveAttribute('aria-controls', 'services');

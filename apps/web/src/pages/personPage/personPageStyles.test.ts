@@ -21,7 +21,7 @@ const appStylesheet = postcss.parse(
 
 test('reuses the shared cinematic background for the Person hero', () => {
   expect(declarationsForSelector(stylesheet, '.person-hero')).toMatchObject({
-    'border-bottom': '10px solid #555555',
+    'border-bottom': '10px solid #ce443c',
     isolation: 'isolate',
     overflow: 'hidden',
     position: 'relative',
@@ -39,13 +39,16 @@ test('reuses the shared cinematic background for the Person hero', () => {
   ).toMatchObject({
     'background-position': '50% 0',
     'background-size': 'cover',
-    filter: 'blur(4.0774px)',
-    opacity: '0.1',
+    filter: 'blur(3px)',
+    opacity: '0.15',
   });
+  expect(
+    declarationsForSelector(appStylesheet, '.header:after').content
+  ).toBeUndefined();
   expect(
     declarationsForSelector(detailStylesheet, '.header--movie-details:before')
       .opacity
-  ).toBe('0.1');
+  ).toBeUndefined();
   expect(detailStylesheet.toString()).not.toContain('detail-page__backdrop');
 });
 
@@ -84,11 +87,6 @@ test('matches the movie title typography and preserves the hero portrait radius'
     'font-size': '20px',
     'font-weight': '300',
     'line-height': '1.45',
-  });
-  expect(
-    declarationsForSelector(stylesheet, '.person-profile section .btn--action')
-  ).toMatchObject({
-    'margin-top': '14px',
   });
 });
 

@@ -28,6 +28,7 @@ describe('Series page recently viewed entries', () => {
           title: series.title,
           firstAirDate: series.firstAirDate,
           rating: series.rating,
+          language: 'en-US',
         },
       ])
     );

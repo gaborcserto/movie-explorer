@@ -1,8 +1,16 @@
-// Shared provider logo, shown in its original colors. object-fit keeps each
-// logo's aspect ratio inside the same 42×38 box.
+// Shared provider logo. Logos stay grayscale by default; each interactive owner
+// restores the original colors on hover and keyboard focus.
 .provider-logo {
   border-radius: 8px;
+
+  // Dimmed to sit calmly on the dark UI; 75% left the Netflix N barely readable.
+  filter: grayscale(100%) brightness(90%);
   height: 38px;
   object-fit: contain;
+  transition: filter 180ms ease;
   width: 42px;
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
 }

@@ -31,7 +31,7 @@
     align-items: center;
     background: transparent;
     border: 0;
-    color: $red-1;
+    color: $red-text;
     cursor: pointer;
     display: flex;
     flex: 0 0 44px;
@@ -41,7 +41,7 @@
     width: 44px;
 
     &:focus-visible {
-      outline: 2px solid $red-1;
+      outline: 2px solid $red-action;
       outline-offset: -3px;
     }
   }
@@ -105,7 +105,7 @@
 
     &--expanded {
       background: $grey-3;
-      border-color: $red-1;
+      border-color: $red-action;
       transition:
         width 280ms cubic-bezier(0.22, 1, 0.36, 1),
         background-color 260ms ease,
@@ -116,9 +116,9 @@
       width: 100%;
     }
 
-    // One thin coral border plus a soft halo, matching the homepage search.
+    // One thin accent border plus a soft halo, matching the homepage search.
     &:focus-within {
-      box-shadow: 0 0 0 3px rgba($red-1, 0.18);
+      box-shadow: 0 0 0 3px rgba($red-action, 0.18);
     }
 
     input {

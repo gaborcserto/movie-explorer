@@ -93,20 +93,6 @@ function VideoPreviewContent({ videos, title }: Omit<Props, 'resetKey'>) {
             kind: i18n.t('nouns.videos', { count: videos.length }),
           })}
         </span>
-        {visibleVideoCount < videos.length && (
-          <button
-            type="button"
-            className="btn btn--outline btn--action btn--mobile-full"
-            aria-controls={gridId}
-            aria-label={i18n.t('ui.show_more_videos')}
-            onClick={() => {
-              focusLastVideo.current = visibleVideoCount + 4 >= videos.length;
-              setVisibleVideoCount((count) => count + 4);
-            }}
-          >
-            {i18n.t('ui.show_more')}
-          </button>
-        )}
       </div>
       <div className="video-grid" id={gridId}>
         {videoEntries.slice(0, visibleVideoCount).map((entry) => {
@@ -186,6 +172,22 @@ function VideoPreviewContent({ videos, title }: Omit<Props, 'resetKey'>) {
           );
         })}
       </div>
+      {visibleVideoCount < videos.length && (
+        <div className="list__more">
+          <button
+            type="button"
+            className="btn btn--expand btn--action"
+            aria-controls={gridId}
+            aria-label={i18n.t('ui.show_more_videos')}
+            onClick={() => {
+              focusLastVideo.current = visibleVideoCount + 4 >= videos.length;
+              setVisibleVideoCount((count) => count + 4);
+            }}
+          >
+            {i18n.t('ui.show_more')}
+          </button>
+        </div>
+      )}
       {selectedVideo !== null && (
         <Lightbox
           type="video"

@@ -46,7 +46,7 @@ test('preserves active category underlines and visible keyboard focus', () => {
   expect(
     declarations('.filmography__media-tabs button:focus-visible')
   ).toMatchObject({
-    outline: '2px solid #f65261',
+    outline: '2px solid #ce443c',
     'outline-offset': '3px',
   });
 });
@@ -135,7 +135,7 @@ test('matches Movie Card hover scale, transition, elevation, and focus stacking'
     'z-index': '2',
   });
   expect(declarations('.filmography__row:focus-visible')).toMatchObject({
-    outline: '2px solid #f65261',
+    outline: '2px solid #ce443c',
     'outline-offset': '4px',
   });
 });
@@ -149,7 +149,7 @@ test('hides the preceding separator while a Filmography row is hovered or focuse
   });
   expect(declarations('.filmography__row:focus-visible')).toMatchObject({
     'border-bottom-color': 'transparent',
-    outline: '2px solid #f65261',
+    outline: '2px solid #ce443c',
   });
   expect(declarations('.filmography__row:focus-within')).toMatchObject({
     'border-bottom-color': 'transparent',

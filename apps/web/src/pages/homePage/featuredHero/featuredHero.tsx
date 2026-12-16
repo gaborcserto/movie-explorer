@@ -147,6 +147,7 @@ export default function FeaturedHero({
       {items.length > 1 && (
         <div
           className="discover-featured__navigation"
+          role="group"
           aria-label={i18n.t('ui.featured_titles')}
         >
           <button

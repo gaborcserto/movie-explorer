@@ -173,7 +173,7 @@ test('manual provider picks and availability types are applied as one canonical 
   expect(params.get('availability')).toBe('free,ads');
 });
 
-test('the shared service chooser expands to the full regional catalog through Load more', async () => {
+test('the shared service chooser expands to the full regional catalog through Show more', async () => {
   vi.mocked(getStreamingProviders).mockResolvedValue(
     Array.from({ length: 12 }, (_, index) => ({
       id: index + 1,
@@ -190,7 +190,7 @@ test('the shared service chooser expands to the full regional catalog through Lo
   const before = within(group).getAllByRole('button').length;
 
   await userEvent.click(
-    section('Streaming services').getByRole('button', { name: 'Load more' })
+    section('Streaming services').getByRole('button', { name: 'Show more' })
   );
 
   expect(within(group).getAllByRole('button')).toHaveLength(12);
@@ -235,17 +235,92 @@ test('runtime is a movie-only range that rejects reversed bounds', async () => {
   expect(screen.getByRole('button', { name: 'Apply' })).toBeDisabled();
 });
 
-test('series browse omits runtime and streaming search hides the discovery-only controls', async () => {
+test('series browse places episode runtime between rating and streaming services', async () => {
   setup('/search?view=tv');
 
   await open();
 
+  const headings = screen
+    .getAllByRole('heading', { level: 3 })
+    .map((heading) => heading.textContent);
+
+  expect(headings.indexOf('TMDB rating')).toBeGreaterThanOrEqual(0);
+  expect(headings.indexOf('TMDB rating')).toBeLessThan(
+    headings.indexOf('Episode runtime (minutes)')
+  );
+  expect(headings.indexOf('Episode runtime (minutes)')).toBeLessThan(
+    headings.indexOf('Streaming services')
+  );
   expect(
     screen.queryByRole('heading', { name: 'Runtime (minutes)' })
   ).toBeNull();
+});
+
+test('series episode runtime applies From and To bounds to the URL', async () => {
+  const router = setup('/search?view=tv');
+
+  await open();
+
+  const runtime = section('Episode runtime (minutes)');
+
+  await userEvent.type(runtime.getByLabelText('From'), '30');
+  await userEvent.type(runtime.getByLabelText('To'), '60');
+  await apply();
+
+  const params = searchParamsOf(router);
+
+  expect(params.get('view')).toBe('tv');
+  expect(params.get('runtimeMin')).toBe('30');
+  expect(params.get('runtimeMax')).toBe('60');
+});
+
+test('series episode runtime restores from the URL, rejects reversed bounds and Reset clears them', async () => {
+  const router = setup('/search?view=tv&runtimeMin=30&runtimeMax=60');
+
+  await open();
+
+  const runtime = section('Episode runtime (minutes)');
+
+  expect(runtime.getByLabelText('From')).toHaveValue('30');
+  expect(runtime.getByLabelText('To')).toHaveValue('60');
+
+  await userEvent.clear(runtime.getByLabelText('From'));
+  await userEvent.type(runtime.getByLabelText('From'), '120');
+
   expect(
-    screen.getByRole('heading', { name: 'Streaming services' })
+    screen.getByText('The minimum runtime must not exceed the maximum.')
   ).toBeVisible();
+  expect(screen.getByRole('button', { name: 'Apply' })).toBeDisabled();
+
+  await userEvent.click(screen.getByRole('button', { name: 'Reset' }));
+  await apply();
+
+  const params = searchParamsOf(router);
+
+  expect(params.has('runtimeMin')).toBe(false);
+  expect(params.has('runtimeMax')).toBe(false);
+});
+
+test('series episode runtime labels are localized to Hungarian', async () => {
+  usePreferencesStore.getState().updatePreferences({ language: 'hu-HU' });
+
+  try {
+    setup('/search?view=tv');
+
+    await userEvent.click(
+      screen.getByRole('button', { name: /Szűrés és rendezés/ })
+    );
+
+    const runtime = section('Epizódhossz (perc)');
+
+    expect(runtime.getByLabelText('Tól')).toBeVisible();
+    expect(runtime.getByLabelText('Ig')).toBeVisible();
+    expect(
+      screen.queryByRole('heading', { name: 'Játékidő (perc)' })
+    ).toBeNull();
+  } finally {
+    usePreferencesStore.getState().updatePreferences({ language: 'en-US' });
+  }
 });
 
 test('text search keeps only the single release year, rating and genre controls', async () => {

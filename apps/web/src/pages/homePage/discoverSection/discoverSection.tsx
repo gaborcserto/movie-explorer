@@ -11,6 +11,7 @@ import '../../../components/list/list.scss';
 interface DiscoverRowProps {
   title: string;
   id: string;
+  headingId: string;
   tabId: string;
   data: DiscoverSectionData;
   showMediaType?: boolean;
@@ -19,6 +20,7 @@ interface DiscoverRowProps {
 export default function DiscoverRow({
   title,
   id,
+  headingId,
   tabId,
   data: { state, retry, loadMore },
   showMediaType = false,
@@ -39,7 +41,7 @@ export default function DiscoverRow({
       className="discover-row tab-panel-stable"
       id={`${id}-panel`}
       role="tabpanel"
-      aria-labelledby={tabId}
+      aria-labelledby={`${tabId} ${headingId}`}
       aria-busy={
         state.status === 'loading' ||
         (state.status === 'success' && state.loadingMore)
@@ -123,13 +125,13 @@ export default function DiscoverRow({
           {hasMore && state.status === 'success' && (
             <button
               type="button"
-              className="btn btn--outline btn--action"
+              className="btn btn--expand btn--action"
               disabled={state.loadingMore}
               onClick={loadMore}
             >
               {state.loadingMore
                 ? i18n.t('ui.loading_more')
-                : i18n.t('ui.load_more')}
+                : i18n.t('ui.show_more')}
             </button>
           )}
         </div>

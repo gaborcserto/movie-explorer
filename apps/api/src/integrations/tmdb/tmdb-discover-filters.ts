@@ -46,6 +46,21 @@ export function releaseDateParams(
   };
 }
 
+/**
+ * Runtime bounds in minutes for movie or TV discover. TV requests match episode
+ * runtime through the same `with_runtime` parameters.
+ */
+export function runtimeParams(
+  query: Pick<DiscoverFilterInput, 'runtimeMin' | 'runtimeMax'>,
+): DiscoverParams {
+  return {
+    'with_runtime.gte':
+      query.runtimeMin === undefined ? undefined : String(query.runtimeMin),
+    'with_runtime.lte':
+      query.runtimeMax === undefined ? undefined : String(query.runtimeMax),
+  };
+}
+
 /** Rating and runtime bounds shared by discover requests. */
 export function ratingAndRuntimeParams(
   query: Pick<
@@ -58,10 +73,7 @@ export function ratingAndRuntimeParams(
       query.maximumRating === undefined
         ? undefined
         : String(query.maximumRating),
-    'with_runtime.gte':
-      query.runtimeMin === undefined ? undefined : String(query.runtimeMin),
-    'with_runtime.lte':
-      query.runtimeMax === undefined ? undefined : String(query.runtimeMax),
+    ...runtimeParams(query),
   };
 }
 

@@ -55,3 +55,34 @@ test('renders shared movie and series card titles in bold', () => {
 
   expect(fontWeight).toBe('700');
 });
+
+test('colors card rating stars and numeric ratings with the secondary accent', () => {
+  const declarations: Record<string, string> = {};
+
+  stylesheet.walkRules('.tmdb-rating', (rule) => {
+    rule.walkDecls('color', (declaration) => {
+      declarations.text = declaration.value;
+    });
+  });
+  stylesheet.walkRules('.tmdb-rating svg', (rule) => {
+    rule.walkDecls('color', (declaration) => {
+      declarations.icon = declaration.value;
+    });
+  });
+
+  expect(declarations).toEqual({ text: '#e8674d', icon: '#e8674d' });
+});
+
+test('keeps card titles white on hover and keyboard focus', () => {
+  const colors: string[] = [];
+
+  stylesheet.walkRules((rule) => {
+    if (rule.selectors.some((selector) => selector.endsWith('.card__title'))) {
+      rule.walkDecls('color', (declaration) => {
+        colors.push(declaration.value);
+      });
+    }
+  });
+
+  expect(colors).toContain('#ffffff');
+});

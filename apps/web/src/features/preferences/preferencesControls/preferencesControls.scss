@@ -4,7 +4,12 @@
   border-radius: 0.5rem;
   position: relative;
   flex: 0 0 auto;
-  color: $red-1;
+  color: $red-text;
+
+  // The globe is a graphic (3:1 applies); the code and region text stay white.
+  summary svg {
+    color: $red-text;
+  }
 
   &[open] {
     z-index: 51;
@@ -25,7 +30,7 @@
     transition: background-color 180ms ease;
 
     &:focus-visible {
-      outline: 2px solid $red-1;
+      outline: 2px solid $red-action;
       outline-offset: 2px;
     }
   }

@@ -50,7 +50,7 @@
 }
 
 .cast-count:focus-visible {
-  outline: 2px solid $red-1;
+  outline: 2px solid $red-action;
   outline-offset: 3px;
 }
 
@@ -157,11 +157,11 @@
 
   &:hover,
   &:focus-visible {
-    color: $red-1;
+    color: $white;
   }
 
   &:focus-visible {
-    outline: 2px solid $red-1;
+    outline: 2px solid $red-action;
     outline-offset: 3px;
     border-radius: 2px;
   }
@@ -174,7 +174,7 @@
   text-decoration: none;
 
   &:focus-visible {
-    outline: 2px solid $red-1;
+    outline: 2px solid $red-action;
     outline-offset: 4px;
   }
 }
@@ -208,7 +208,7 @@
   }
 
   .cast-member:hover h3 {
-    color: $red-1;
+    color: $white;
     opacity: 1;
   }
 
@@ -222,7 +222,7 @@
 }
 
 .cast-member:focus-within h3 {
-  color: $red-1;
+  color: $white;
   opacity: 1;
 }
 
@@ -306,7 +306,7 @@
     white-space: nowrap;
 
     &:after {
-      background: $red-1;
+      background: $red-action;
       bottom: -1px;
       content: '';
       height: 2px;
@@ -330,7 +330,7 @@
 
     &:focus-visible {
       border-radius: 2px;
-      outline: 2px solid $red-1;
+      outline: 2px solid $red-action;
       outline-offset: -3px;
     }
   }
@@ -392,7 +392,6 @@
   gap: 8px 16px;
   justify-content: space-between;
   margin: 0 0 14px;
-  min-height: 56px;
   padding: 8px 0 12px;
   font-size: 14px;
 }
@@ -439,7 +438,7 @@
 
 .photo-tile:focus-visible,
 .video-tile:focus-visible {
-  outline: 2px solid $red-1;
+  outline: 2px solid $red-action;
   outline-offset: 3px;
   z-index: 2;
 }
@@ -664,7 +663,7 @@
   flex-wrap: wrap;
   justify-content: flex-end;
   gap: 12px;
-  margin-top: 20px;
+  margin-top: 24px;
 
   &:empty {
     display: none;
@@ -687,7 +686,7 @@
 
     &:hover,
     &:focus-visible {
-      color: $red-1;
+      color: $white;
     }
   }
 

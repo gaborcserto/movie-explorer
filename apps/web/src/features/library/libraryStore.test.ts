@@ -573,7 +573,9 @@ describe('Personal Library snapshots', () => {
     useLibraryStore.getState().add({ ...movie, rating: 5 }, 'watched');
 
     expect(
-      useLibraryStore.getState().recordMetadata('movie:42', { rating: null })
+      useLibraryStore
+        .getState()
+        .recordMetadata('movie:42', { rating: null }, 'en-US')
     ).toBe(true);
 
     const stored = useLibraryStore.getState().items['movie:42'];
@@ -581,7 +583,33 @@ describe('Personal Library snapshots', () => {
     expect(stored.rating).toBeUndefined();
     expect(stored.collections.watched).toBe(true);
     expect(
-      useLibraryStore.getState().recordMetadata('movie:404', { rating: 7 })
+      useLibraryStore
+        .getState()
+        .recordMetadata('movie:404', { rating: 7 }, 'en-US')
     ).toBe(false);
+  });
+
+  it('replaces the stored title, poster and year with the answer in its language', async () => {
+    const { useLibraryStore } = await loadStore();
+    useLibraryStore
+      .getState()
+      .add({ ...movie, title: 'Űrodüsszeia' }, 'watched');
+
+    useLibraryStore.getState().recordMetadata(
+      'movie:42',
+      {
+        title: '2001: A Space Odyssey',
+        posterUrl: '/en-poster.jpg',
+        releaseDate: '1968-04-02',
+        rating: 8,
+      },
+      'en-US'
+    );
+
+    const stored = useLibraryStore.getState().items['movie:42'];
+    expect(stored.title).toBe('2001: A Space Odyssey');
+    expect(stored.posterUrl).toBe('/en-poster.jpg');
+    expect(stored.year).toBe(1968);
+    expect(stored.metadataLanguage).toBe('en-US');
   });
 });

@@ -99,7 +99,7 @@ describe('Discover feed paging', () => {
     expect(screen.queryByRole('link', { name: 'Missing Poster' })).toBeNull();
     expect(screen.queryByRole('link', { name: 'Invalid Identity' })).toBeNull();
     expect(screen.queryByText(/0\.0 \/ 10/)).toBeNull();
-    expect(screen.queryByRole('button', { name: 'Load more' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Show more' })).toBeNull();
     expect(getDiscoverySection).toHaveBeenCalledWith(
       'new-series',
       expect.any(AbortSignal),
@@ -141,7 +141,7 @@ describe('Discover feed paging', () => {
     const grid = await screen.findByRole('region', { name: 'Popular Movies' });
 
     expect(grid.querySelectorAll('.discover-row__card')).toHaveLength(2);
-    expect(screen.queryByRole('button', { name: 'Load more' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Show more' })).toBeNull();
     expect(getDiscoverySection).toHaveBeenCalledWith(
       'popular-movies',
       expect.any(AbortSignal),
@@ -164,7 +164,9 @@ describe('Discover feed paging', () => {
         screen.getByRole('tablist', { name: 'Movie discovery categories' })
       ).getByRole('tab', { name: 'Popular' })
     );
-    const panel = await screen.findByRole('tabpanel', { name: 'Popular' });
+    const panel = await screen.findByRole('tabpanel', {
+      name: 'Popular Movies',
+    });
 
     expect(panel).toHaveClass('tab-panel-stable');
 
@@ -177,7 +179,7 @@ describe('Discover feed paging', () => {
         .map(([, , page]) => page);
 
     await waitFor(() => expect(pagesRequested()).toEqual([1, 2, 3]));
-    await user.click(screen.getByRole('button', { name: 'Load more' }));
+    await user.click(screen.getByRole('button', { name: 'Show more' }));
     await waitFor(() => expect(pagesRequested()).toEqual([1, 2, 3, 4, 5, 6]));
   });
 
@@ -228,19 +230,19 @@ describe('Discover feed paging', () => {
     expect(container.querySelector('.discover-featured')).toBeInTheDocument();
     expect(grid.closest('.discover-featured')).toBeNull();
 
-    await user.click(screen.getByRole('button', { name: 'Load more' }));
+    await user.click(screen.getByRole('button', { name: 'Show more' }));
 
     expect(grid.querySelectorAll('.discover-row__card')).toHaveLength(10);
 
-    await user.click(screen.getByRole('button', { name: 'Load more' }));
+    await user.click(screen.getByRole('button', { name: 'Show more' }));
 
     expect(grid.querySelectorAll('.discover-row__card')).toHaveLength(15);
 
-    await user.click(screen.getByRole('button', { name: 'Load more' }));
+    await user.click(screen.getByRole('button', { name: 'Show more' }));
 
     expect(grid.querySelectorAll('.discover-row__card')).toHaveLength(20);
 
-    await user.click(screen.getByRole('button', { name: 'Load more' }));
+    await user.click(screen.getByRole('button', { name: 'Show more' }));
 
     expect(
       await screen.findByRole('link', { name: 'Popular 21' })
@@ -251,7 +253,7 @@ describe('Discover feed paging', () => {
       expect.any(AbortSignal),
       2
     );
-    expect(screen.queryByRole('button', { name: 'Load more' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Show more' })).toBeNull();
   });
 
   it('filters incomplete results before filling five positions and paginating', async () => {
@@ -315,11 +317,11 @@ describe('Discover feed paging', () => {
       3
     );
 
-    await user.click(screen.getByRole('button', { name: 'Load more' }));
+    await user.click(screen.getByRole('button', { name: 'Show more' }));
 
     expect(grid.querySelectorAll('.discover-row__card')).toHaveLength(8);
     expect(screen.getAllByRole('link', { name: 'Popular 1' })).toHaveLength(1);
-    expect(screen.queryByRole('button', { name: 'Load more' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Show more' })).toBeNull();
     expect(getDiscoverySection).toHaveBeenCalledWith(
       'popular-movies',
       expect.any(AbortSignal),
@@ -327,7 +329,7 @@ describe('Discover feed paging', () => {
     );
   });
 
-  it('keeps Load more errors local and retries the same page', async () => {
+  it('keeps Show more errors local and retries the same page', async () => {
     const user = userEvent.setup();
     let pageTwoFails = true;
     vi.mocked(getDiscoverySection).mockImplementation(
@@ -372,8 +374,8 @@ describe('Discover feed paging', () => {
         screen.getByRole('tablist', { name: 'Movie discovery categories' })
       ).getByRole('tab', { name: 'Popular' })
     );
-    await user.click(await screen.findByRole('button', { name: 'Load more' }));
-    await user.click(await screen.findByRole('button', { name: 'Load more' }));
+    await user.click(await screen.findByRole('button', { name: 'Show more' }));
+    await user.click(await screen.findByRole('button', { name: 'Show more' }));
 
     expect(await screen.findByRole('alert')).toHaveTextContent(
       'More titles could not load.'

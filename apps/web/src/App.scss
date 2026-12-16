@@ -1,28 +1,28 @@
 @use './assets/scss' as *;
 
+// Shared header and hero backdrop: solid black with the poster collage at low opacity.
+// The image is the only background layer, and foreground content stays opaque.
 .header {
   background: $black;
-  border-bottom: 10px solid $grey-1;
+  border-bottom: 10px solid $red-action;
   min-height: 360px;
   position: relative;
   z-index: 2;
 
   &:before {
     background-image: url('./assets/img/movie-posters-background.webp');
-    background-blend-mode: darken;
     background-position: 50% 0;
     background-size: cover;
-    filter: blur(4.0774px);
     content: ' ';
     display: block;
+    filter: blur(3px);
     height: 100%;
     left: 0;
-    mix-blend-mode: normal;
-    opacity: 0.1;
+    opacity: 0.15;
     position: absolute;
     top: 0;
     width: 100%;
-    z-index: 0;
+    z-index: -1;
 
     @include media-size(md-down) {
       background-image: url('./assets/img/movie-posters-background-mobile.webp');
@@ -143,46 +143,47 @@
   &--primary {
     @include btn-variant($red-action, $white, $red-action);
 
-    &.focus,
-    &:hover,
-    &:focus,
-    &:active {
-      background: $red-action;
-      border-color: $red-action;
-      color: $white;
-    }
+    font-weight: 700;
   }
 
   &--outline {
-    @include btn-variant(transparent, $red-1, $red-1);
+    @include btn-variant(transparent, $white, $red-action);
 
     text-transform: none;
   }
 
   &--action {
+    @include standard-control;
+
     border-radius: 4px;
-    font-size: 14px;
-    min-height: 40px;
-    min-width: 108px;
-    padding: 9px 14px;
     text-transform: none;
 
+    // The tinted fill and accent border mark the state; the label stays white.
     &:hover,
     &:focus-visible {
-      background: rgba($red-1, 0.14);
-      border-color: $red-1;
-      color: $red-1;
+      background: rgba($red-action, 0.14);
+      border-color: $red-action;
+      color: $white;
     }
 
     &:focus-visible {
-      outline: 2px solid $red-1;
+      outline: 2px solid $red-action;
       outline-offset: 3px;
     }
+  }
+
+  // Regular Show more and Show less: outlined with the secondary accent. Hover and
+  // focus reuse the shared action states above.
+  &--expand {
+    background: transparent;
+    border-color: $red-text;
+    color: $red-text;
+    font-weight: 500;
   }
 }
 
 .brand {
-  color: $red-1;
+  color: $red-text;
   font-size: 20px;
   line-height: 1.2;
   text-decoration: none;
@@ -193,7 +194,7 @@
   }
 
   &:focus-visible {
-    outline: 2px solid $red-1;
+    outline: 2px solid $red-action;
     outline-offset: 4px;
   }
 }
@@ -250,7 +251,7 @@
     align-items: center;
     background: transparent;
     border: 0;
-    color: $red-1;
+    color: $red-text;
     cursor: pointer;
     display: inline-flex;
     font-size: 22px;
@@ -266,7 +267,7 @@
     }
 
     &:focus-visible {
-      outline: 2px solid $red-1;
+      outline: 2px solid $red-action;
       outline-offset: -2px;
     }
 

@@ -89,17 +89,17 @@ export default function PersonProfile({ person }: { person: PersonDetails }) {
               : biography || i18n.t('ui.biography_unavailable')}
           </p>
           {isLong && (
-            <button
-              type="button"
-              className="btn btn--outline btn--action btn--mobile-full"
-              aria-expanded={expanded}
-              aria-controls="person-biography"
-              onClick={() => setExpanded(!expanded)}
-            >
-              {expanded
-                ? i18n.t('ui.show_less_label')
-                : i18n.t('ui.show_more_label')}
-            </button>
+            <div className="list__more">
+              <button
+                type="button"
+                className="btn btn--expand btn--action"
+                aria-expanded={expanded}
+                aria-controls="person-biography"
+                onClick={() => setExpanded(!expanded)}
+              >
+                {expanded ? i18n.t('ui.show_less') : i18n.t('ui.show_more')}
+              </button>
+            </div>
           )}
         </section>
       </div>

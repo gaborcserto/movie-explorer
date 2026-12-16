@@ -1,4 +1,8 @@
 // Library item model, input validation, and stored-format migration.
+import type { ContentLanguage } from '@movie-explorer/contracts';
+
+import { isContentLanguage } from '../preferences/preferencesStorage';
+
 export type LibraryMediaType = 'movie' | 'tv';
 export type LibraryCollection = 'watched' | 'favorites' | 'watchlist';
 
@@ -24,6 +28,9 @@ export interface LibraryItem {
   // Set once TMDB answered for this title, even when it has no rating.
   // Absent means the metadata has not been retrieved yet.
   metadataCheckedAt?: string;
+  // The content language the title and metadata were fetched in. Absent for entries
+  // saved before this was recorded, which are refreshed on the next Library visit.
+  metadataLanguage?: ContentLanguage;
   collections: Record<LibraryCollection, boolean>;
 }
 
@@ -86,7 +93,9 @@ export function isValidIdentity(value: unknown): value is LibraryMedia {
   );
 }
 
-function yearFromDate(date: string | null | undefined): number | undefined {
+export function yearFromDate(
+  date: string | null | undefined
+): number | undefined {
   const match = date?.match(/^(\d{4})(?:-|$)/);
   const year = match ? Number(match[1]) : undefined;
 
@@ -119,8 +128,16 @@ export function toItem(media: LibraryMedia): Omit<LibraryItem, 'collections'> {
   };
 }
 
-// An entry saved from a card that already carried a rating is complete.
-export function needsMetadata(item: LibraryItem): boolean {
+// Metadata is complete for the language it was fetched in. An entry saved from a card
+// that already carried a rating is complete once it is current for this language.
+export function needsMetadata(
+  item: LibraryItem,
+  language: ContentLanguage
+): boolean {
+  if (item.metadataLanguage !== language) {
+    return true;
+  }
+
   return item.metadataCheckedAt === undefined && item.rating === undefined;
 }
 
@@ -189,6 +206,9 @@ export function readItems(
           typeof item.metadataCheckedAt === 'string'
             ? item.metadataCheckedAt
             : undefined,
+        metadataLanguage: isContentLanguage(item.metadataLanguage)
+          ? item.metadataLanguage
+          : undefined,
         collections: {
           favorites:
             item.collections.favorites ||

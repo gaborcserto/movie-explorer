@@ -450,9 +450,9 @@ test('reveals 10, 20, 30, then the final partial batch without extra requests an
     'Showing 10 of 37 movies'
   );
 
-  const more = section().getByRole('button', { name: 'Load more' });
+  const more = section().getByRole('button', { name: 'Show more' });
 
-  expect(more).toHaveClass('btn--outline', 'btn--action');
+  expect(more).toHaveClass('btn--expand', 'btn--action');
 
   await user.click(more);
 
@@ -473,7 +473,7 @@ test('reveals 10, 20, 30, then the final partial batch without extra requests an
   await user.click(more);
 
   expect(titles()).toHaveLength(37);
-  expect(section().queryByRole('button', { name: 'Load more' })).toBeNull();
+  expect(section().queryByRole('button', { name: 'Show more' })).toBeNull();
   expect(section().getByRole('status')).toHaveTextContent(
     'Showing 37 of 37 movies'
   );
@@ -486,44 +486,48 @@ test.each([
   [10, 0],
   [20, 1],
   [30, 2],
-])('hides Load More when all %s movies are visible', async (total, clicks) => {
+])('hides Show more when all %s movies are visible', async (total, clicks) => {
   const user = userEvent.setup();
   await renderFilmography(batch.slice(0, total));
   if (clicks > 0) {
-    await user.click(section().getByRole('button', { name: 'Load more' }));
+    await user.click(section().getByRole('button', { name: 'Show more' }));
   }
   if (clicks > 1) {
-    await user.click(section().getByRole('button', { name: 'Load more' }));
+    await user.click(section().getByRole('button', { name: 'Show more' }));
   }
 
-  expect(section().queryByRole('button', { name: 'Load more' })).toBeNull();
+  expect(section().queryByRole('button', { name: 'Show more' })).toBeNull();
 });
 
 test('resets batches on sorting, view, and role changes while preserving biography state', async () => {
   const user = userEvent.setup();
   await renderFilmography(batch, '', 'A long biography. '.repeat(100));
-  await user.click(screen.getByRole('button', { name: 'Show More' }));
-  await user.click(section().getByRole('button', { name: 'Load more' }));
+  // The biography Show more comes before the filmography section in the page.
+  const [biographyToggle] = screen.getAllByRole('button', {
+    name: 'Show more',
+  });
+  await user.click(biographyToggle);
+  await user.click(section().getByRole('button', { name: 'Show more' }));
   await selectFilmographyOption(user, 'Sort filmography', 'oldest');
 
   expect(titles()).toHaveLength(10);
 
-  await user.click(section().getByRole('button', { name: 'Load more' }));
+  await user.click(section().getByRole('button', { name: 'Show more' }));
   await user.click(section().getByRole('button', { name: 'Crew' }));
 
   expect(titles()).toHaveLength(10);
 
-  await user.click(section().getByRole('button', { name: 'Load more' }));
+  await user.click(section().getByRole('button', { name: 'Show more' }));
   await selectFilmographyOption(user, 'Job or department', 'job:Director');
 
   expect(titles()).toHaveLength(10);
 
-  await user.click(section().getByRole('button', { name: 'Load more' }));
+  await user.click(section().getByRole('button', { name: 'Show more' }));
   await selectFilmographyOption(user, 'Job or department', '');
 
   expect(titles()).toHaveLength(10);
   expect(fetchMock).toHaveBeenCalledTimes(1);
-  expect(screen.getByRole('button', { name: 'Show Less' })).toHaveAttribute(
+  expect(screen.getByRole('button', { name: 'Show less' })).toHaveAttribute(
     'aria-expanded',
     'true'
   );
@@ -535,7 +539,7 @@ test('Back/Forward restores selections and resets the local visible count', asyn
   await user.click(section().getByRole('button', { name: 'Crew' }));
   await selectFilmographyOption(user, 'Job or department', 'job:Writer');
   await selectFilmographyOption(user, 'Sort filmography', 'title');
-  await user.click(section().getByRole('button', { name: 'Load more' }));
+  await user.click(section().getByRole('button', { name: 'Show more' }));
   await act(async () => {
     await router.navigate(-1);
   });
@@ -577,7 +581,7 @@ test('person navigation resets local batches and stale roles using the new credi
     batch,
     '?personView=crew&personRole=job%3AWriter'
   );
-  await user.click(section().getByRole('button', { name: 'Load more' }));
+  await user.click(section().getByRole('button', { name: 'Show more' }));
   fetchMock.mockResolvedValue(
     response({
       id: 43,

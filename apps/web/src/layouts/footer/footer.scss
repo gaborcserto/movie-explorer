@@ -1,7 +1,7 @@
 @use '../../assets/scss' as *;
 
 .footer {
-  background: $grey-2;
+  background: $black;
   color: $white;
   margin-top: auto;
   padding: 16px;
@@ -17,7 +17,6 @@
   }
 
   &__title {
-    font-weight: 700;
     display: block;
     line-height: 24px;
     text-align: center;
@@ -37,27 +36,30 @@
       text-decoration: none;
       text-underline-offset: 2px;
 
+      // Text links use the secondary accent on hover and keyboard focus.
       &:hover,
       &:focus-visible {
+        color: $red-text;
         text-decoration: underline;
       }
     }
   }
 
-  // Hover color and transition come from the shared .text-link class; the
-  // logo is icon-only, so the attribution underline is suppressed here.
+  // The TMDB logo matches the other footer links in colour, but never underlines.
   &__tmdb {
     align-items: center;
     color: $white;
     display: inline-flex;
 
+    // The logo glyph fills with currentColor, so this colour is the SVG colour.
     .footer__attribution &:hover,
     .footer__attribution &:focus-visible {
+      color: $red-text;
       text-decoration: none;
     }
 
     &:focus-visible {
-      outline: 2px solid $red-1;
+      outline: 2px solid $red-action;
       outline-offset: 3px;
     }
 

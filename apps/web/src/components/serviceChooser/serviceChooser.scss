@@ -24,39 +24,43 @@
     min-height: 44px;
     min-width: 44px;
     padding: 0;
-    transition:
-      border-color 200ms ease,
-      opacity 200ms ease;
+    transition: border-color 200ms ease;
 
     // Hover needs a hover-capable pointer, so touch taps never leave a sticky
     // state. The read-only saved selection is disabled and never shows hover.
     @media (hover: hover) {
       &:not(:disabled):hover {
-        border-color: $red-1;
+        border-color: $red-action;
+
+        .provider-logo {
+          filter: none;
+        }
       }
     }
 
-    &[aria-pressed='true'] {
-      border-color: $red-1;
+    &:focus-visible .provider-logo {
+      filter: none;
     }
 
-    &[aria-pressed='false'] {
-      opacity: 0.6;
+    &[aria-pressed='true'] {
+      border-color: $red-action;
     }
 
     &:hover {
       background: transparent;
-      opacity: 1;
     }
 
     &:focus-visible {
-      outline: 2px solid $red-1;
+      outline: 2px solid $red-action;
       outline-offset: 3px;
     }
 
-    // Read-only saved selection: keeps the state without inviting changes.
+    // Read-only saved selection: keeps the state without inviting changes. Its logos
+    // keep the same treatment as the editable list, so the drawer's disabled dimming
+    // does not apply here.
     &:disabled {
       cursor: default;
+      opacity: 1;
     }
   }
 

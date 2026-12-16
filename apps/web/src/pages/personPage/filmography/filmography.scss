@@ -42,7 +42,7 @@
         bottom: -1px;
         left: 0;
         height: 2px;
-        background: $red-1;
+        background: $red-action;
         content: '';
         transform: scaleX(0);
         transition: transform 200ms ease;
@@ -61,7 +61,7 @@
       }
 
       &:focus-visible {
-        outline: 2px solid $red-1;
+        outline: 2px solid $red-action;
         outline-offset: 3px;
         border-radius: 2px;
       }
@@ -92,7 +92,7 @@
       text-transform: none;
 
       &:hover {
-        border-color: $red-1;
+        border-color: $red-action;
       }
     }
 
@@ -130,7 +130,7 @@
     margin-bottom: 24px;
 
     &:focus-visible {
-      outline: 2px solid $red-1;
+      outline: 2px solid $red-action;
       outline-offset: 3px;
     }
   }
@@ -260,7 +260,7 @@
 
     &:hover .filmography__title,
     &:focus-visible .filmography__title {
-      color: $red-1;
+      color: $red-text;
       opacity: 1;
     }
 
@@ -307,18 +307,6 @@
     &__media-tabs button,
     &__media-tabs button:after {
       transition: none;
-    }
-  }
-
-  &__more {
-    display: flex;
-    justify-content: flex-end;
-    padding-top: 36px;
-
-    @media (width <= 480px) {
-      .btn {
-        width: 100%;
-      }
     }
   }
 }

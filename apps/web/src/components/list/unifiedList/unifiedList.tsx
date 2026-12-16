@@ -57,7 +57,16 @@ function SeriesResults({
   const providerKey = providerIds.join(',');
   const availabilityKey = filters.availability.join(',');
   const genreKey = filters.seriesGenre.join(',');
-  const { yearFrom, yearTo, rating, ratingMax, sorting, order } = filters;
+  const {
+    yearFrom,
+    yearTo,
+    rating,
+    ratingMax,
+    runtimeMin,
+    runtimeMax,
+    sorting,
+    order,
+  } = filters;
   const watchRegion =
     providerIds.length || filters.availability.length ? region : '';
   const yearContext =
@@ -74,6 +83,8 @@ function SeriesResults({
       yearTo,
       rating,
       ratingMax,
+      runtimeMin,
+      runtimeMax,
       providerKey,
       availabilityKey,
       watchRegion,
@@ -102,6 +113,8 @@ function SeriesResults({
         yearTo: yearTo || undefined,
         rating: rating || undefined,
         ratingMax: ratingMax || undefined,
+        runtimeMin: runtimeMin || undefined,
+        runtimeMax: runtimeMax || undefined,
         providers: providerKey ? parseIds(providerKey) : undefined,
         monetization: availabilityKey
           ? availabilityFromTokens(availabilityKey.split(','))
@@ -120,6 +133,8 @@ function SeriesResults({
       yearTo,
       rating,
       ratingMax,
+      runtimeMin,
+      runtimeMax,
       providerKey,
       availabilityKey,
       watchRegion,
@@ -194,7 +209,7 @@ function SeriesResults({
 
   const buttonLabel = moreError
     ? i18n.t('ui.try_again')
-    : i18n.t('ui.load_more');
+    : i18n.t('ui.show_more');
   let emptyMessage = i18n.t('messages.noResults', { query });
 
   if (data?.totalResults) {
@@ -210,7 +225,11 @@ function SeriesResults({
       aria-label={i18n.t('ui.series_results')}
     >
       <div className="list__summary" aria-live="polite">
-        <p ref={countRef} tabIndex={-1} className="list__loaded">
+        <p
+          ref={countRef}
+          tabIndex={-1}
+          className="list__loaded visually-hidden"
+        >
           {loading ? i18n.t('ui.loading_more_results') : ''}
           {formatNumber(Math.min(visible, shown.length))}{' '}
           {i18n.t('ui.results_loaded')}
@@ -242,7 +261,7 @@ function SeriesResults({
           <button
             ref={moreRef}
             type="button"
-            className="btn btn--outline btn--action"
+            className="btn btn--expand btn--action"
             disabled={loading}
             onClick={() => {
               restoreCountFocus.current =

@@ -27,7 +27,7 @@ test('overrides reset smooth scrolling when reduced motion is requested', () => 
   ]);
 });
 
-test('applies a shared coral transition and preserves visible focus on text links', () => {
+test('applies a shared transition and preserves visible focus on text links', () => {
   const stylesheet = postcss.parse(
     compile(fileURLToPath(new URL('./index.scss', import.meta.url)), {
       loadPaths: [
@@ -54,7 +54,7 @@ test('applies a shared coral transition and preserves visible focus on text link
   });
 
   expect(textLinkRules.transition).toBe('color 200ms ease');
-  expect(hoverColor).toBe('#f65261');
+  expect(hoverColor).toBe('#ffffff');
 
   let reducedMotionTransition: string | undefined;
 

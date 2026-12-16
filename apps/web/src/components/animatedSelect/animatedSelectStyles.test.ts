@@ -54,7 +54,7 @@ test('styles the trigger, dropdown and options with matching rounded corners and
       stylesheet,
       '.animated-select__option[aria-selected=true]'
     )
-  ).toMatchObject({ background: '#d32f3f', color: '#ffffff' });
+  ).toMatchObject({ background: '#ce443c', color: '#ffffff' });
   expect(
     declarationsForSelector(stylesheet, '.animated-select__chevron')
   ).toMatchObject({

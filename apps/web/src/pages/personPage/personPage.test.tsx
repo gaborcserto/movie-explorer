@@ -161,7 +161,7 @@ test('direct person navigation loads the complete contract through the API witho
     'href',
     '/movie/10'
   );
-  expect(screen.queryByRole('button', { name: 'Show More' })).toBeNull();
+  expect(screen.queryByRole('button', { name: 'Show more' })).toBeNull();
 });
 
 test('API helper retains filmography and forwards the cancellation signal', async () => {
@@ -224,7 +224,7 @@ test.each(['', '  \n  '])(
     renderPage();
 
     expect(await screen.findByText('Biography unavailable.')).toBeVisible();
-    expect(screen.queryByRole('button', { name: 'Show More' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Show more' })).toBeNull();
   }
 );
 
@@ -463,7 +463,7 @@ test('renders biography as plain text and supports keyboard expansion and collap
   const biography = `${'A complete word. '.repeat(70)}\n\n<script>plain text</script>`;
   fetchMock.mockResolvedValue(response({ ...person, biography }));
   renderPage();
-  const toggle = await screen.findByRole('button', { name: 'Show More' });
+  const toggle = await screen.findByRole('button', { name: 'Show more' });
 
   expect(toggle).toHaveAttribute('aria-expanded', 'false');
   expect(toggle).toHaveAttribute('aria-controls', 'person-biography');
@@ -474,7 +474,7 @@ test('renders biography as plain text and supports keyboard expansion and collap
   toggle.focus();
   await user.keyboard('{Enter}');
 
-  expect(toggle).toHaveAccessibleName('Show Less');
+  expect(toggle).toHaveAccessibleName('Show less');
   expect(toggle).toHaveAttribute('aria-expanded', 'true');
   expect(document.getElementById('person-biography')?.textContent).toBe(
     biography
@@ -483,7 +483,7 @@ test('renders biography as plain text and supports keyboard expansion and collap
 
   await user.keyboard(' ');
 
-  expect(toggle).toHaveAccessibleName('Show More');
+  expect(toggle).toHaveAccessibleName('Show more');
   expect(toggle).toHaveFocus();
 });
 
@@ -643,13 +643,13 @@ test('Back/Forward navigation loads the correct person and resets biography expa
     })
   );
   const router = renderPage();
-  await user.click(await screen.findByRole('button', { name: 'Show More' }));
+  await user.click(await screen.findByRole('button', { name: 'Show more' }));
   await act(async () => {
     await router.navigate('/person/43');
   });
   await screen.findByRole('heading', { name: 'Second person' });
 
-  expect(screen.getByRole('button', { name: 'Show More' })).toHaveAttribute(
+  expect(screen.getByRole('button', { name: 'Show more' })).toHaveAttribute(
     'aria-expanded',
     'false'
   );
@@ -659,7 +659,7 @@ test('Back/Forward navigation loads the correct person and resets biography expa
   });
   await screen.findByRole('heading', { name: person.name });
 
-  expect(screen.getByRole('button', { name: 'Show More' })).toHaveAttribute(
+  expect(screen.getByRole('button', { name: 'Show more' })).toHaveAttribute(
     'aria-expanded',
     'false'
   );
@@ -719,7 +719,7 @@ test('biography and filmography interactions retain focus and the person title',
   );
   renderPage();
   const user = userEvent.setup();
-  const expand = await screen.findByRole('button', { name: 'Show More' });
+  const expand = await screen.findByRole('button', { name: 'Show more' });
   await user.click(expand);
 
   expect(expand).toHaveFocus();

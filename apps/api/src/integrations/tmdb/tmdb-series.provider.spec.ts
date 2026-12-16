@@ -159,6 +159,25 @@ describe('TmdbSeriesProvider', () => {
     expect(url.searchParams.has('with_runtime.gte')).toBe(false);
   });
 
+  it('maps episode runtime bounds to TMDB TV discover parameters', async () => {
+    fetchMock.mockResolvedValue(
+      Response.json({ page: 1, results: [], total_pages: 1, total_results: 0 }),
+    );
+
+    await provider.findPopular({
+      page: 1,
+      runtimeMin: 30,
+      runtimeMax: 60,
+      sort: 'popularity',
+      order: 'desc',
+    });
+
+    const url: URL = fetchMock.mock.calls[0][0];
+
+    expect(url.searchParams.get('with_runtime.gte')).toBe('30');
+    expect(url.searchParams.get('with_runtime.lte')).toBe('60');
+  });
+
   it('keeps the legacy single series year as a one-year range', async () => {
     fetchMock.mockResolvedValue(
       Response.json({ page: 1, results: [], total_pages: 1, total_results: 0 }),

@@ -34,7 +34,7 @@
   }
 
   &__heading {
-    color: $red-1;
+    color: $white;
     font-size: 13px;
     font-weight: 600;
     padding: 8px 12px;
@@ -55,7 +55,7 @@
 
     &:hover,
     &.is-active {
-      background: rgba($red-1, 0.16);
+      background: rgba($red-action, 0.16);
     }
 
     strong,

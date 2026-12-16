@@ -1,8 +1,10 @@
 import { useEffect, useRef } from 'react';
+import type { ContentLanguage } from '@movie-explorer/contracts';
 
 import { isNotFoundError } from '../../util/apiErrors';
 import { getMovie } from '../../util/movieApi';
 import { getSeries } from '../../util/seriesApi';
+import usePreferencesStore from '../preferences/preferencesStore';
 import { mediaKey, needsMetadata } from './libraryItems';
 import type { LibraryItem } from './libraryItems';
 import { useLibraryStore } from './libraryStore';
@@ -54,6 +56,9 @@ async function loadEntry(item: LibraryItem, signal: AbortSignal) {
   const key = mediaKey(item.mediaType, item.id);
   const { recordMetadata } = useLibraryStore.getState();
 
+  // Read when the request starts, so the stored answer is labelled with the language it was asked in.
+  const { language } = usePreferencesStore.getState().preferences;
+
   try {
     const details =
       item.mediaType === 'movie'
@@ -61,13 +66,13 @@ async function loadEntry(item: LibraryItem, signal: AbortSignal) {
         : await getSeries(item.id, signal);
 
     if (!signal.aborted) {
-      recordMetadata(key, details);
+      recordMetadata(key, details, language);
     }
   } catch (error) {
     // A title TMDB no longer has is genuinely unavailable, so it is checked and
     // never requested again. Other failures stay unchecked and retry on a later visit.
     if (!signal.aborted && isNotFoundError(error)) {
-      recordMetadata(key, {});
+      recordMetadata(key, {}, language);
     }
   }
 }
@@ -81,16 +86,16 @@ function createMetadataSync() {
   );
 
   return {
-    // Each entry is requested at most once per Library visit, however often the store changes.
-    add(items: LibraryItem[]) {
+    // Each entry is requested at most once per Library visit and language, however often the store changes.
+    add(items: LibraryItem[], language: ContentLanguage) {
       queue.add(
         items.filter((item) => {
-          const key = mediaKey(item.mediaType, item.id);
+          const attemptKey = `${mediaKey(item.mediaType, item.id)}:${language}`;
 
-          if (attempted.has(key)) {
+          if (attempted.has(attemptKey)) {
             return false;
           }
-          attempted.add(key);
+          attempted.add(attemptKey);
 
           return true;
         })
@@ -108,6 +113,8 @@ type MetadataSync = ReturnType<typeof createMetadataSync>;
 /** Completes missing rating and genre data for saved entries while the Library is open. */
 export function useLibraryMetadataSync(): void {
   const items = useLibraryStore((state) => state.items);
+
+  const language = usePreferencesStore((state) => state.preferences.language);
   const sync = useRef<MetadataSync | null>(null);
 
   useEffect(() => {
@@ -125,7 +132,10 @@ export function useLibraryMetadataSync(): void {
 
     // Deferred so StrictMode's immediate cleanup can close this pass before any request starts.
     Promise.resolve().then(() => {
-      current?.add(Object.values(items).filter(needsMetadata));
+      current?.add(
+        Object.values(items).filter((item) => needsMetadata(item, language)),
+        language
+      );
     });
-  }, [items]);
+  }, [items, language]);
 }

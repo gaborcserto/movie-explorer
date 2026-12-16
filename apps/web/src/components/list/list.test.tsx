@@ -96,7 +96,7 @@ function posterImage(title: string) {
 }
 
 describe('<List />', () => {
-  test('sparse pages reveal at most ten new movies per Load more interaction', async () => {
+  test('sparse pages reveal at most ten new movies per Show more interaction', async () => {
     getMovies
       .mockResolvedValueOnce({
         ...moviePage('First'),
@@ -112,7 +112,7 @@ describe('<List />', () => {
     renderList('/search/Alien?filter=drama');
 
     await screen.findByText('First 1');
-    fireEvent.click(screen.getByRole('button', { name: /load more/i }));
+    fireEvent.click(screen.getByRole('button', { name: /show more/i }));
 
     await screen.findByText('Next 10');
 
@@ -133,11 +133,11 @@ describe('<List />', () => {
       await screen.findByText(
         page === 500
           ? 'No matching movies found.'
-          : 'No matching movies yet. Load more to continue.'
+          : 'No matching movies yet. Show more to continue.'
       );
 
       expect(
-        Boolean(screen.queryByRole('button', { name: /load more/i }))
+        Boolean(screen.queryByRole('button', { name: /show more/i }))
       ).toBe(page < 500);
       expect(getMovies).toHaveBeenCalledTimes(1);
     }
@@ -214,7 +214,7 @@ describe('<List />', () => {
     );
   });
 
-  test('uses the same coral outline style for default and query Movies listings', async () => {
+  test('uses the same outlined Show more style for default and query Movies listings', async () => {
     const response = {
       movies: Array.from({ length: 11 }, (_, index) => ({
         id: index + 1,
@@ -231,20 +231,20 @@ describe('<List />', () => {
 
     renderList('/search');
     const homeLoadMore = await screen.findByRole('button', {
-      name: 'Load more',
+      name: 'Show more',
     });
 
-    expect(homeLoadMore).toHaveClass('btn--outline', 'btn--action');
+    expect(homeLoadMore).toHaveClass('btn--expand', 'btn--action');
 
     cleanup();
     getMovies.mockResolvedValue(response);
     renderList('/search/Alien');
     const resultsLoadMore = await screen.findByRole('button', {
-      name: 'Load more',
+      name: 'Show more',
     });
 
-    expect(resultsLoadMore).toHaveClass('btn--outline', 'btn--action');
-    expect(resultsLoadMore).not.toHaveClass('btn--primary');
+    expect(resultsLoadMore).toHaveClass('btn--expand', 'btn--action');
+    expect(resultsLoadMore).not.toHaveClass('btn--outline');
   });
 
   test('it keeps the results page rendered when a movie has no release date', async () => {
@@ -296,7 +296,7 @@ describe('<List />', () => {
     expect(screen.queryByText('Posterless')).not.toBeInTheDocument();
     expect(screen.getByText('1 movie loaded')).toBeInTheDocument();
 
-    await user.click(screen.getByRole('button', { name: 'Load more' }));
+    await user.click(screen.getByRole('button', { name: 'Show more' }));
 
     expect(getMovies).toHaveBeenLastCalledWith(
       expect.objectContaining({ page: 2 }),
@@ -304,7 +304,7 @@ describe('<List />', () => {
     );
     expect(screen.getByText('1 movie loaded')).toBeInTheDocument();
     expect(screen.queryByText('Page two posterless')).not.toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: 'Load more' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Show more' })).toBeNull();
   });
 
   test('keeps posterless Movies in search results', async () => {
@@ -357,9 +357,9 @@ describe('<List />', () => {
     expect(screen.getByText('10 movies loaded')).toBeInTheDocument();
     expect(getMovies).toHaveBeenCalledTimes(1);
 
-    const loadMore = screen.getByRole('button', { name: 'Load more' });
+    const loadMore = screen.getByRole('button', { name: 'Show more' });
 
-    expect(loadMore).toHaveClass('btn--outline', 'btn--action');
+    expect(loadMore).toHaveClass('btn--expand', 'btn--action');
 
     await user.click(loadMore);
 
@@ -368,11 +368,11 @@ describe('<List />', () => {
     expect(screen.getByText('20 movies loaded')).toBeInTheDocument();
     expect(getMovies).toHaveBeenCalledTimes(1);
 
-    await user.click(screen.getByRole('button', { name: 'Load more' }));
+    await user.click(screen.getByRole('button', { name: 'Show more' }));
 
     expect(await screen.findByText('Movie 25')).toBeInTheDocument();
     expect(screen.getByText('25 movies loaded')).toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: 'Load more' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Show more' })).toBeNull();
     expect(getMovies).toHaveBeenCalledTimes(2);
     expect(getMovies).toHaveBeenLastCalledWith(
       expect.objectContaining({ page: 2 }),
@@ -383,7 +383,7 @@ describe('<List />', () => {
   describe.each([
     ['query', '/search/B', { search: 'B', genres: null }],
     ['filter', '/search/A?filter=crime', { search: 'A', genres: 'crime' }],
-  ])('changing the %s during Load More', (_, destination, expectedParams) => {
+  ])('changing the %s during Show more', (_, destination, expectedParams) => {
     test.each(['success', 'failure'])(
       'resets loading and ignores obsolete %s after new results arrive',
       async (outcome) => {
@@ -397,7 +397,7 @@ describe('<List />', () => {
 
         renderList('/search/A', [destination]);
         await user.click(
-          await screen.findByRole('button', { name: 'Load more' })
+          await screen.findByRole('button', { name: 'Show more' })
         );
 
         expect(
@@ -412,7 +412,7 @@ describe('<List />', () => {
 
         expect(await screen.findByText('Current 1')).toBeInTheDocument();
         expect(obsoleteSignal?.aborted).toBe(true);
-        expect(screen.getByRole('button', { name: 'Load more' })).toBeEnabled();
+        expect(screen.getByRole('button', { name: 'Show more' })).toBeEnabled();
         expect(getMovies).toHaveBeenNthCalledWith(
           3,
           expect.objectContaining({ ...expectedParams, page: 1 }),
@@ -434,7 +434,7 @@ describe('<List />', () => {
           screen.getByText(/10 (matching )?movies loaded/)
         ).toBeInTheDocument();
 
-        await user.click(screen.getByRole('button', { name: 'Load more' }));
+        await user.click(screen.getByRole('button', { name: 'Show more' }));
 
         expect(
           await screen.findByText('Current page two 1')
@@ -460,11 +460,11 @@ describe('<List />', () => {
         .mockReturnValueOnce(currentPage.promise);
       renderList('/search/A', ['/search/B']);
       await user.click(
-        await screen.findByRole('button', { name: 'Load more' })
+        await screen.findByRole('button', { name: 'Show more' })
       );
       await user.click(screen.getByRole('link', { name: '/search/B' }));
       await user.click(
-        await screen.findByRole('button', { name: 'Load more' })
+        await screen.findByRole('button', { name: 'Show more' })
       );
 
       await settleObsoleteRequest(obsoletePage, outcome);
@@ -485,11 +485,11 @@ describe('<List />', () => {
       );
 
       expect(screen.getByText('Current page two 1')).toBeInTheDocument();
-      expect(screen.getByRole('button', { name: 'Load more' })).toBeEnabled();
+      expect(screen.getByRole('button', { name: 'Show more' })).toBeEnabled();
     }
   );
 
-  test('repeated Load More activation requests each provider page only once', async () => {
+  test('repeated Show more activation requests each provider page only once', async () => {
     const user = userEvent.setup();
     const nextPage = deferredResponse();
     getMovies
@@ -497,7 +497,7 @@ describe('<List />', () => {
       .mockReturnValueOnce(nextPage.promise)
       .mockResolvedValueOnce(moviePage('Third page', 3));
     renderList();
-    const button = await screen.findByRole('button', { name: 'Load more' });
+    const button = await screen.findByRole('button', { name: 'Show more' });
 
     act(() => {
       fireEvent.click(button);
@@ -515,7 +515,7 @@ describe('<List />', () => {
     expect(document.querySelector('.skeleton-card')).toBeNull();
     expect(screen.getByText('20 movies loaded')).toBeInTheDocument();
 
-    await user.click(screen.getByRole('button', { name: 'Load more' }));
+    await user.click(screen.getByRole('button', { name: 'Show more' }));
 
     expect(await screen.findByText('Third page 1')).toBeInTheDocument();
     expect(getMovies.mock.calls.map(([params]) => params.page)).toEqual([
@@ -581,7 +581,7 @@ describe('<List />', () => {
             ).toBeNull();
             expect(screen.getByText('10 movies loaded')).toBeInTheDocument();
 
-            await user.click(screen.getByRole('button', { name: 'Load more' }));
+            await user.click(screen.getByRole('button', { name: 'Show more' }));
 
             expect(
               await screen.findByText('Current page two 1')
@@ -613,7 +613,7 @@ describe('<List />', () => {
       .mockReturnValueOnce(middleFilter.promise)
       .mockResolvedValueOnce(moviePage('Latest'));
     renderList('/search/A', destinations);
-    await user.click(await screen.findByRole('button', { name: 'Load more' }));
+    await user.click(await screen.findByRole('button', { name: 'Show more' }));
     await user.click(screen.getByRole('link', { name: destinations[0] }));
     await user.click(screen.getByRole('link', { name: destinations[1] }));
     await user.click(screen.getByRole('link', { name: destinations[2] }));
@@ -631,7 +631,7 @@ describe('<List />', () => {
     expect(screen.getByText('Latest 1')).toBeInTheDocument();
     expect(screen.queryByText('Obsolete 1')).not.toBeInTheDocument();
     expect(screen.queryByRole('alert')).not.toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Load more' })).toBeEnabled();
+    expect(screen.getByRole('button', { name: 'Show more' })).toBeEnabled();
     expect(getMovies).toHaveBeenLastCalledWith(
       expect.objectContaining({
         search: 'C',
@@ -662,7 +662,7 @@ describe('<List />', () => {
           renderList('/search/Old');
           if (phase === 'additional page') {
             fireEvent.click(
-              await screen.findByRole('button', { name: 'Load more' })
+              await screen.findByRole('button', { name: 'Show more' })
             );
           }
           const signal = getMovies.mock.lastCall?.[1];
@@ -707,9 +707,9 @@ describe('<List />', () => {
 
     expect(screen.getAllByRole('article')).toHaveLength(2);
 
-    fireEvent.click(screen.getByRole('button', { name: 'Load more' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Show more' }));
     await screen.findByRole('link', { name: 'Second revised' });
-    fireEvent.click(screen.getByRole('button', { name: 'Load more' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Show more' }));
     await screen.findByRole('link', { name: 'First final' });
 
     expect(
@@ -718,7 +718,7 @@ describe('<List />', () => {
         .map((article) => within(article).getByRole('link').textContent)
     ).toEqual(['First final', 'Second revised', third.title]);
     expect(screen.getByText('3 movies loaded')).toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: 'Load more' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Show more' })).toBeNull();
     expect(getMovies.mock.calls.map(([params]) => params.page)).toEqual([
       1, 2, 3,
     ]);
@@ -894,11 +894,11 @@ describe('<List />', () => {
 
     renderList();
     await screen.findByText('First movie');
-    await user.click(screen.getByRole('button', { name: 'Load more' }));
+    await user.click(screen.getByRole('button', { name: 'Show more' }));
 
     expect(await screen.findByText('Second movie')).toBeInTheDocument();
     expect(screen.getAllByText('First movie')).toHaveLength(1);
-    expect(screen.queryByRole('button', { name: 'Load more' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Show more' })).toBeNull();
     expect(screen.getByText('2 movies loaded')).toBeInTheDocument();
   });
 
@@ -928,7 +928,7 @@ describe('<List />', () => {
       });
 
     renderList();
-    await user.click(await screen.findByRole('button', { name: 'Load more' }));
+    await user.click(await screen.findByRole('button', { name: 'Show more' }));
 
     expect(await screen.findByRole('alert')).toHaveTextContent(
       "We couldn't load this information. Please try again."

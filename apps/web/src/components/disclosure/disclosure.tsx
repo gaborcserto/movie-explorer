@@ -23,7 +23,7 @@ export default function Disclosure({
         onClick={onToggle}
       >
         <span>
-          {expanded ? i18n.t('ui.show_less') : i18n.t('ui.load_more')}
+          {expanded ? i18n.t('ui.show_less') : i18n.t('ui.show_more')}
         </span>
         <FaChevronDown
           className="disclosure__chevron"

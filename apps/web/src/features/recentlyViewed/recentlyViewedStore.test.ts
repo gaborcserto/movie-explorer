@@ -1,28 +1,31 @@
-import type { SearchResult } from '@movie-explorer/contracts';
-
 import useRecentlyViewedStore from './recentlyViewedStore';
 import { RECENTLY_VIEWED_STORAGE_KEY } from './recentlyViewedStorage';
+import type { RecentlyViewedEntry } from './recentlyViewedStorage';
 
-const movie = (id: number): SearchResult => ({
+// Entries are stamped with the interface language when they are recorded.
+const movie = (id: number): RecentlyViewedEntry => ({
   mediaType: 'movie',
   id,
   title: `Movie ${id}`,
   posterUrl: `/movie-${id}.jpg`,
   releaseDate: '2020-01-01',
+  language: 'en-US',
 });
 
-const series = (id: number): SearchResult => ({
+const series = (id: number): RecentlyViewedEntry => ({
   mediaType: 'tv',
   id,
   title: `Series ${id}`,
   firstAirDate: '2019-05-01',
+  language: 'en-US',
 });
 
-const person = (id: number): SearchResult => ({
+const person = (id: number): RecentlyViewedEntry => ({
   mediaType: 'person',
   id,
   name: `Person ${id}`,
   knownForDepartment: 'Acting',
+  language: 'en-US',
 });
 
 // Restoration reads storage when the module loads, so reload it to simulate a new session.
@@ -194,7 +197,7 @@ describe('recently viewed history', () => {
       mediaType: 'movie',
       id: 1,
       title: '  ',
-    } as unknown as SearchResult);
+    } as unknown as RecentlyViewedEntry);
 
     expect(useRecentlyViewedStore.getState().items).toEqual([]);
     expect(localStorage.getItem(RECENTLY_VIEWED_STORAGE_KEY)).toBeNull();

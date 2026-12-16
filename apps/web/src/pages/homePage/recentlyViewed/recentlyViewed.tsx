@@ -12,6 +12,7 @@ import {
   useCardCarousel,
 } from '../../../components/cardCarousel';
 import useRecentlyViewedStore from '../../../features/recentlyViewed/recentlyViewedStore';
+import useRecentlyViewedLocalization from '../../../features/recentlyViewed/recentlyViewedLocalization';
 
 export default function RecentlyViewed() {
   useTranslation();
@@ -19,6 +20,7 @@ export default function RecentlyViewed() {
   const headingId = useId();
   const viewportId = useId();
   const items = useRecentlyViewedStore((state) => state.items);
+  useRecentlyViewedLocalization();
   const showMediaType = hasMixedMovieAndSeries(items);
   const { viewportRef, overflowing, edges, measure, scroll } =
     useCardCarousel();

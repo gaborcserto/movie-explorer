@@ -15,7 +15,7 @@ API query DTOs in `apps/api/src/movies`, `apps/api/src/series`, and
 | Genre                    | `filter` (movies), `seriesGenre` (series) | Yes. TMDB matches all selected genres (AND). | Yes. TMDB matches all selected genres (AND).            | Movies only. Any selected genre matches (OR), applied locally to search results. |
 | Release year range       | `yearFrom`, `yearTo`                      | Yes, by primary release date                 | Yes, by first air date                                  | Single year (`year`) only                                                        |
 | TMDB rating range        | `rating` (minimum), `ratingMax` (maximum) | Yes                                          | Yes                                                     | Minimum only (movies)                                                            |
-| Runtime range (minutes)  | `runtimeMin`, `runtimeMax`                | Yes, 1 to 1000                               | No. Episode runtime is not comparable to movie runtime. | No                                                                               |
+| Runtime range (minutes)  | `runtimeMin`, `runtimeMax`                | Yes, 1 to 1000. Movie runtime.               | Yes, 1 to 1000. Episode runtime (TMDB `with_runtime`).  | No                                                                               |
 | Streaming providers      | `providers`, `providerRegion`             | Yes. Any selected provider matches (OR).     | Yes                                                     | No                                                                               |
 | Availability types       | `availability`                            | Yes                                          | Yes                                                     | No                                                                               |
 | My Services              | `services`                                | Yes                                          | Yes                                                     | No                                                                               |
@@ -26,7 +26,8 @@ availability filters use the header region, so the API requires `watchRegion` wi
 
 Parameter names come from the web app's URL state. The API accepts `releaseYearFrom`,
 `releaseYearTo`, `minimumRating`, `maximumRating`, `runtimeMin`, `runtimeMax`,
-`providers`, `watchRegion`, `monetization`, `sort`, and `sortOrder`. The web app maps
+`providers`, `watchRegion`, `monetization`, `sort`, and `sortOrder`. The series list accepts
+the same release, rating, runtime, provider, and availability parameters. The web app maps
 the URL parameters onto these.
 
 ## Sorting
@@ -83,7 +84,8 @@ the URL parameters onto these.
   error when they are used without it.
 - Age certification, country of origin, and original language filters are not
   available. The API query contracts do not define them.
-- Runtime is not available for series.
+- Series runtime filters match episode runtime, which TMDB compares with each show's
+  episode lengths. Results can include shows with an episode outside the selected range.
 - Text search supports only relevance sorting and the minimum-rating and genre filters
   described above.
 - The homepage sections, recommendation rows, and streaming discovery are not filtered

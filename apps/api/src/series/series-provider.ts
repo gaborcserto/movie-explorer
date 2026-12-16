@@ -26,6 +26,9 @@ export interface SeriesProviderQuery {
   releaseYearTo?: number;
   minimumRating?: number;
   maximumRating?: number;
+  /** Episode runtime bounds in minutes, matched by TMDB against episode lengths. */
+  runtimeMin?: number;
+  runtimeMax?: number;
   providers?: number[];
   watchRegion?: string;
   monetization?: WatchMonetizationType[];

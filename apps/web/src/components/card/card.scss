@@ -42,7 +42,7 @@
     }
 
     &:focus-visible:after {
-      outline: 2px solid $red-1;
+      outline: 2px solid $red-action;
       outline-offset: 4px;
     }
   }
@@ -116,14 +116,15 @@
 
     &:hover,
     &:focus-visible {
-      color: $red-1;
+      color: $red-text;
       opacity: 1;
     }
   }
 
+  // Hover and keyboard focus use the secondary accent at full opacity.
   &:hover .card__title,
   &:has(.card__link:focus-visible) .card__title {
-    color: $red-1;
+    color: $red-text;
     opacity: 1;
   }
 
@@ -227,13 +228,15 @@
   }
 }
 
+// Star and numeric rating share the secondary accent.
 .tmdb-rating {
   align-items: center;
-  color: $red-soft;
+  color: $red-text;
   display: inline-flex;
   gap: 5px;
 
   svg {
+    color: $red-text;
     flex: 0 0 auto;
     font-size: 0.9em;
   }

@@ -18,7 +18,7 @@ html:has(.drawer--navigation) {
   }
 
   button:focus-visible {
-    outline: 2px solid $red-1;
+    outline: 2px solid $red-action;
     outline-offset: 3px;
   }
 
@@ -78,7 +78,7 @@ html:has(.drawer--navigation) {
 
       &:hover,
       &:active {
-        color: $red-1;
+        color: $red-text;
       }
     }
   }
@@ -90,6 +90,22 @@ html:has(.drawer--navigation) {
     overscroll-behavior: contain;
 
     @include themed-scrollbar;
+
+    // Slimmer and quieter than the shared scrollbar so long filter lists stay calm.
+    scrollbar-color: $grey-2 transparent;
+
+    &::-webkit-scrollbar {
+      width: 4px;
+    }
+
+    &::-webkit-scrollbar-track {
+      background: transparent;
+    }
+
+    &::-webkit-scrollbar-thumb {
+      background: $grey-2;
+      border: 0;
+    }
   }
 
   &__footer {

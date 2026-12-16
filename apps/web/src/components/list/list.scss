@@ -23,7 +23,7 @@
     margin-top: 3px;
 
     strong {
-      color: $red-1;
+      color: $white;
       font-weight: 500;
     }
 
@@ -84,16 +84,16 @@
     }
   }
 
-  // Load more sits at the trailing edge, like the other Show More controls.
+  // Show more sits at the trailing edge, like the other Show More controls.
+  // Shared Show more row: right-aligned below the content grid.
   &__more {
     align-items: center;
     display: flex;
     justify-content: flex-end;
-    padding-top: 20px;
+    padding-top: 24px;
   }
 
   @media (width <= 480px) {
-    &__more > .btn,
     &__more-error > .btn {
       width: 100%;
     }

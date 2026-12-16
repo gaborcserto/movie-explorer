@@ -78,12 +78,12 @@ function contrastRatio(foreground: string, background: string) {
   return (values[0]! + 0.05) / (values[1]! + 0.05);
 }
 
-test('details ratings use semantic icons and bold white scores without badges', () => {
+test('details ratings use neutral white logos and scores without badges', () => {
   const score = declarations('.details-ratings__score');
 
   expect(score.color).toBe('#ffffff');
   expect(score['font-weight']).toBe('700');
-  expect(declarations('.details-ratings__icon').color).toBe('#ff8c95');
+  expect(declarations('.details-ratings__icon').color).toBe('#ffffff');
   expect(score['border-radius']).toBeUndefined();
   expect(score.background).toBeUndefined();
   expect(
@@ -98,9 +98,9 @@ test('details ratings use semantic icons and bold white scores without badges', 
 test('selected filmography view meets AA contrast for normal text', () => {
   const style = declarations('.filmography__controls [aria-pressed=true]');
 
-  expect(style.background).toBe('#d32f3f');
+  expect(style.background).toBe('#ce443c');
   expect(style.color).toBe('#ffffff');
-  expect(contrastRatio(style.color!, style.background!)).toBeCloseTo(4.94, 2);
+  expect(contrastRatio(style.color!, style.background!)).toBeCloseTo(4.65, 2);
 });
 
 test('selected view keeps white text through hover, active, and focus states', () => {
@@ -127,11 +127,11 @@ test('selected view keeps white text through hover, active, and focus states', (
   });
 });
 
-test('active season navigation retains a red accent with AA readable text', () => {
+test('active season navigation keeps white text with AA contrast', () => {
   const active = declarations(
     '.series-season-selector__options [aria-current=page]'
   );
 
-  expect(active.color).toBe('#ff8c95');
+  expect(active.color).toBe('#ffffff');
   expect(contrastRatio(active.color!, '#412a2c')).toBeGreaterThanOrEqual(4.5);
 });

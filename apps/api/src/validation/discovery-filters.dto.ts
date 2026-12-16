@@ -136,10 +136,14 @@ export class DiscoveryFilterQuery {
 export const RUNTIME_MINIMUM_MINUTES = 1;
 export const RUNTIME_MAXIMUM_MINUTES = 1000;
 
-/** Movie runtime bounds; TMDB movie runtime is not equivalent to series episode runtime. */
-export class MovieRuntimeQuery {
+/**
+ * Runtime bounds in minutes. Movie browse matches movie runtime; series browse
+ * matches episode runtime, which TMDB compares against each show's episode lengths.
+ */
+export class RuntimeRangeQuery {
   @ApiPropertyOptional({
-    description: 'Minimum runtime in minutes',
+    description:
+      'Minimum runtime in minutes (movies: runtime; series: episode runtime)',
     minimum: RUNTIME_MINIMUM_MINUTES,
     maximum: RUNTIME_MAXIMUM_MINUTES,
   })
@@ -151,7 +155,8 @@ export class MovieRuntimeQuery {
   runtimeMin?: number;
 
   @ApiPropertyOptional({
-    description: 'Maximum runtime in minutes',
+    description:
+      'Maximum runtime in minutes (movies: runtime; series: episode runtime)',
     minimum: RUNTIME_MINIMUM_MINUTES,
     maximum: RUNTIME_MAXIMUM_MINUTES,
   })

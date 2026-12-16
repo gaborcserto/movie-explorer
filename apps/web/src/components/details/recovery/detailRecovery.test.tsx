@@ -255,7 +255,7 @@ test.each(['movie', 'person'] as const)(
     const router = setup(path);
     const name = kind === 'movie' ? 'Movie' : 'Person';
     await screen.findByRole('link', { name: `${name} 1` });
-    fireEvent.click(screen.getByRole('button', { name: 'Load more' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Show more' }));
 
     expect(screen.getAllByRole('article')).toHaveLength(20);
 

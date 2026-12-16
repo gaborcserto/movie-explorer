@@ -29,3 +29,18 @@ test('keeps footer attribution links plain until hover or keyboard focus', () =>
     declarationsForSelector(stylesheet, '.footer__attribution a:focus-visible')
   ).not.toHaveProperty('outline');
 });
+
+test('uses the secondary accent for footer link hover and focus, including the TMDB logo, without an underline on the logo', () => {
+  expect(
+    declarationsForSelector(stylesheet, '.footer__attribution a:hover')
+  ).toMatchObject({ color: '#e8674d', 'text-decoration': 'underline' });
+  expect(
+    declarationsForSelector(stylesheet, '.footer__attribution a:focus-visible')
+  ).toMatchObject({ color: '#e8674d' });
+  expect(
+    declarationsForSelector(
+      stylesheet,
+      '.footer__attribution .footer__tmdb:hover'
+    )
+  ).toMatchObject({ color: '#e8674d', 'text-decoration': 'none' });
+});

@@ -395,7 +395,7 @@ function MovieResults({
         </div>
       )}
       <div className="list__summary" aria-live="polite">
-        <p className="list__loaded">
+        <p className="list__loaded visually-hidden">
           {i18n.t(
             searchQuery && (genreValues.length > 0 || filters.rating)
               ? 'messages.matchingLoaded'
@@ -446,11 +446,11 @@ function MovieResults({
         <div className="list__more">
           <button
             type="button"
-            className="btn btn--outline btn--action"
+            className="btn btn--expand btn--action"
             disabled={loadingMore}
             onClick={loadMore}
           >
-            {loadingMore ? i18n.t('ui.loading_more') : i18n.t('ui.load_more')}
+            {loadingMore ? i18n.t('ui.loading_more') : i18n.t('ui.show_more')}
           </button>
         </div>
       )}

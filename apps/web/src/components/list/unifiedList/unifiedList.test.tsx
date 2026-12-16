@@ -154,7 +154,7 @@ test('groups category previews with independent available counts, stable identit
   });
 
   expect(api).toHaveBeenCalledTimes(3);
-  expect(screen.queryByRole('button', { name: 'Load more' })).toBeNull();
+  expect(screen.queryByRole('button', { name: 'Show more' })).toBeNull();
   expect(getMovies).not.toHaveBeenCalled();
   expect(getPeople).not.toHaveBeenCalled();
 });
@@ -256,19 +256,19 @@ test('reveals ten at a time, retries the same next page, deduplicates composite 
 
   expect(within(region).getAllByRole('article')).toHaveLength(10);
 
-  fireEvent.click(screen.getByRole('button', { name: 'Load more' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Show more' }));
 
   expect(within(region).getAllByRole('article')).toHaveLength(20);
   expect(api).toHaveBeenCalledTimes(1);
 
-  fireEvent.click(screen.getByRole('button', { name: 'Load more' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Show more' }));
   await screen.findByRole('alert');
   fireEvent.click(screen.getByRole('button', { name: 'Try again' }));
   await screen.findByRole('link', { name: 'New series' });
 
   expect(within(region).getAllByRole('article')).toHaveLength(21);
   expect(api.mock.calls.slice(1).map((call) => call[2])).toEqual([2, 2]);
-  expect(screen.queryByRole('button', { name: 'Load more' })).toBeNull();
+  expect(screen.queryByRole('button', { name: 'Show more' })).toBeNull();
 });
 
 test.each(['query', 'type', 'year'] as const)(
@@ -399,7 +399,7 @@ test('filters posterless Series discovery items and continues from the API page 
   expect(within(region).queryByText('Posterless series')).toBeNull();
   expect(within(region).getByText('1 results loaded')).toBeVisible();
 
-  await user.click(within(region).getByRole('button', { name: 'Load more' }));
+  await user.click(within(region).getByRole('button', { name: 'Show more' }));
 
   expect(vi.mocked(getPopularSeries).mock.calls.map((call) => call[0])).toEqual(
     [1, 2]
@@ -550,7 +550,7 @@ test.each(['movie', 'tv', 'person'] as const)(
     });
 
     expect(screen.getByRole('region', { name: 'All results' })).toBeVisible();
-    expect(screen.queryByRole('button', { name: 'Load more' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Show more' })).toBeNull();
 
     await act(async () => {
       await router.navigate(1);
@@ -667,20 +667,20 @@ test('Series default filters use discover, preserve movie genre and restore on B
   expect(getPopularSeries).toHaveBeenCalledTimes(2);
 });
 
-test('query Series Load more shares outline, loading and disabled states and keeps pagination focus', async () => {
+test('query Series Show more shares outlined Show more styling, loading and disabled states and keeps pagination focus', async () => {
   const next = deferred();
   api.mockResolvedValueOnce(page(1, 2, 10)).mockReturnValueOnce(next.promise);
   setup();
-  const button = await screen.findByRole('button', { name: 'Load more' });
+  const button = await screen.findByRole('button', { name: 'Show more' });
 
-  expect(button).toHaveClass('btn--outline', 'btn--action');
+  expect(button).toHaveClass('btn--expand', 'btn--action');
 
   button.focus();
   fireEvent.click(button);
 
   expect(button).toBeDisabled();
   expect(button).toHaveTextContent('Loading more...');
-  expect(button).not.toHaveClass('btn--primary');
+  expect(button).not.toHaveClass('btn--outline');
 
   const grid = screen.getByRole('region', { name: 'Series results' });
 
@@ -691,7 +691,7 @@ test('query Series Load more shares outline, loading and disabled states and kee
     next.resolve(page(2, 2, 1));
   });
 
-  expect(screen.queryByRole('button', { name: 'Load more' })).toBeNull();
+  expect(screen.queryByRole('button', { name: 'Show more' })).toBeNull();
   expect(screen.getByText('11 results loaded')).toHaveFocus();
   expect(grid.querySelector('.skeleton')).toBeNull();
 });

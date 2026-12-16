@@ -69,7 +69,7 @@ export default function NavigationDrawer({
         >
           <h3 id="navigation-settings-heading">{t('settings.title')}</h3>
           <TooltipButton
-            className="navigation-drawer__watched"
+            className="filter-option filter-action navigation-drawer__watched"
             aria-label={t('ui.hide_watched_titles')}
             aria-pressed={hideWatched}
             tooltip={

@@ -145,10 +145,10 @@ function FilmographyResults({
         })}
       </ul>
       {visibleCount < movies.length && (
-        <div className="filmography__more">
+        <div className="list__more">
           <button
             type="button"
-            className="btn btn--outline btn--action btn--mobile-full"
+            className="btn btn--expand btn--action"
             onClick={() => {
               const nextCount = visibleCount + FILMOGRAPHY_BATCH_SIZE;
               setVisibleCount(nextCount);
@@ -158,7 +158,7 @@ function FilmographyResults({
               }
             }}
           >
-            {i18n.t('ui.load_more')}
+            {i18n.t('ui.show_more')}
           </button>
         </div>
       )}

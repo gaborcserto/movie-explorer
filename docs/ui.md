@@ -48,6 +48,46 @@ export, and co-located tests.
 - The UI has one light theme. It does not respond to `prefers-color-scheme`.
 - Motion-sensitive styles use `prefers-reduced-motion` media queries.
 
+### Colour conventions
+
+Approved and final. Colours are defined only in `assets/scss/_colors.scss`. Do not add
+component-level accent shades, and do not revert these roles for contrast reasons without a
+new decision recorded here.
+
+| Token | Value | Role |
+| --- | --- | --- |
+| `$red-action` | `#ce443c` | **Primary.** Filled action backgrounds with white bold text (4.65:1 on the fill), and borders, focus rings, underlines, selected fills, and graphic indicators. |
+| `$red-text` | `#e8674d` | **Secondary.** Accent-coloured text, icons, branding, ratings, and hover states. Contrast: 4.85:1 on `#232323`, 6.48:1 on black, about 5.0–5.4:1 over the hero overlay. |
+| `$filters-trigger-accent` | `#d32f3f` | Approved exception: Filters & Sort hover border and focus outline only |
+| `$control-border` | `#707070` | Standard outline borders and range inputs (3:1 on `#232323`) |
+
+Applied roles:
+
+- Primary filled buttons (Search, Explore title, Apply, error actions, `btn btn--primary`):
+  primary background, white text, weight 700.
+- Regular Show more and Show less (`btn btn--expand btn--action`): outlined, not filled. Border
+  and text use `$red-text`, the background is transparent, and the weight is 500. Hover and
+  focus reuse the shared action states, which give a primary tint, a white label, and a primary
+  focus outline. Retry and recovery actions stay on `btn--outline`.
+- Streaming provider expansion controls: borderless and transparent, with secondary label and
+  chevron.
+- Card ratings: secondary star and numeric value. Card titles use the secondary accent on
+  hover and keyboard focus, without an underline.
+- Navigation: hover uses the secondary text, and the selected tab keeps white text. The
+  primary underline indicator stays.
+- Header language and region selector: secondary text and globe.
+- Header and footer branding: the same `.brand` class and styles, in secondary. "Movie" is
+  weight 900 and "Explorer" is weight 400. The footer background is black, the same as the
+  header bar.
+- Detail-hero TMDB and IMDb ratings: white logos and white scores (approved neutral treatment).
+- Footer text links (JustWatch, OMDb, licence): secondary accent on hover and keyboard focus, with underline. The TMDB logo link uses the same secondary hover colour, without an underline. The logo glyph uses currentColor.
+- Header and hero backdrop: solid black (`$black`) with one pseudo-element (`.header:before`) holding the poster collage at opacity 0.15, blurred 3px. No gradient or overlay layer. The header has a full-width 10px bottom separator in `$red-action`, applied the same way on every hero header. The same class serves the homepage search hero, detail, person, and library heroes.
+- Standard controls: 36px high, 14px text, 8px 16px padding, 4px radius. Show more and
+  Filters & Sort size to content. Watched and Use my services fill the drawer.
+- Filters & Sort trigger: grey `$control-border` outline, white text and icon, transparent
+  background. Its hover and focus use the exception above, and its layout is fixed. Filter
+  chip hover text stays white so the trigger keeps its appearance.
+
 ## Localization
 
 - Supported UI languages are English (`en-US`, default) and Hungarian (`hu-HU`).

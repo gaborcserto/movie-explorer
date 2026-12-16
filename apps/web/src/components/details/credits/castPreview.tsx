@@ -162,7 +162,7 @@ export default function CastPreview({
         {visibleCount < members.length && (
           <button
             type="button"
-            className="btn btn--outline btn--action btn--mobile-full"
+            className="btn btn--expand btn--action"
             aria-label={i18n.t('messages.moreMembers', {
               members: pluralMemberLabel,
             })}
@@ -186,7 +186,7 @@ export default function CastPreview({
         {additionalCount > 0 && (
           <button
             type="button"
-            className="btn btn--outline btn--action btn--mobile-full"
+            className="btn btn--expand btn--action"
             aria-label={i18n.t('messages.lessMembers', {
               members: pluralMemberLabel,
             })}

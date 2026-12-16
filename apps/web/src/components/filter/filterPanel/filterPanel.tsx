@@ -53,7 +53,7 @@ export default function FilterPanel({
 
   const showGenres = !series || !isSearch;
   const showRating = !series || !isSearch;
-  const showRuntime = !series && !isSearch;
+  const showRuntime = !isSearch;
   const showStreaming = !isSearch;
 
   const yearInvalid =
@@ -168,6 +168,7 @@ export default function FilterPanel({
           )}
           {showRuntime && (
             <RuntimeFilter
+              series={series}
               minimum={draft.runtimeMin}
               maximum={draft.runtimeMax}
               onChange={update}
@@ -189,6 +190,7 @@ export default function FilterPanel({
           )}
           <SortFilter
             isSearch={isSearch}
+            series={series}
             sorting={draft.sorting}
             order={draft.order}
             onChange={update}

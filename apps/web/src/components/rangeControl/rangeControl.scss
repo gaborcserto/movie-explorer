@@ -33,7 +33,7 @@ $rail-height: 4px;
   }
 
   &__selected {
-    background: $red-1;
+    background: $red-action;
   }
 
   &__thumb {
@@ -55,7 +55,7 @@ $rail-height: 4px;
       width: $thumb-size;
       height: $thumb-size;
       margin-top: math.div($track-height - $thumb-size, 2);
-      border: 2px solid $red-1;
+      border: 2px solid $red-action;
       border-radius: 50%;
       background: $white;
       cursor: grab;
@@ -71,7 +71,7 @@ $rail-height: 4px;
     &::-moz-range-thumb {
       width: $thumb-size;
       height: $thumb-size;
-      border: 2px solid $red-1;
+      border: 2px solid $red-action;
       border-radius: 50%;
       background: $white;
       cursor: grab;
@@ -105,7 +105,7 @@ $rail-height: 4px;
 
   &__error {
     margin: 0;
-    color: $red-1;
+    color: $white;
     font-size: 13px;
     line-height: 1.5;
   }
@@ -118,11 +118,11 @@ $rail-height: 4px;
 }
 
 .range-control .range-control__thumb:focus-visible::-webkit-slider-thumb {
-  outline: 2px solid $red-1;
+  outline: 2px solid $red-action;
   outline-offset: 3px;
 }
 
 .range-control .range-control__thumb:focus-visible::-moz-range-thumb {
-  outline: 2px solid $red-1;
+  outline: 2px solid $red-action;
   outline-offset: 3px;
 }

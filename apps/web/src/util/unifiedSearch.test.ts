@@ -120,6 +120,17 @@ test('aborts an obsolete search without turning it into a network error', async 
   await expect(pending).rejects.toMatchObject({ category: 'cancelled' });
 });
 
+test('forwards episode runtime bounds on the Series browse request', async () => {
+  fetchMock.mockResolvedValue(Response.json(envelope));
+
+  await getPopularSeries(1, { runtimeMin: '30', runtimeMax: '60' });
+
+  expect(fetchMock).toHaveBeenCalledWith(
+    'http://localhost:4000/api/v1/series?page=1&runtimeMin=30&runtimeMax=60',
+    expect.anything()
+  );
+});
+
 test('forwards an encoded Series genre alongside browse filters and cancellation', async () => {
   fetchMock.mockResolvedValue(Response.json(envelope));
   const controller = new AbortController();

@@ -44,6 +44,10 @@ reviewing TypeScript/React readability changes.
   color alone. Dialogs and the lightbox move focus in, trap it while modal,
   close on Escape and return focus to the invoker. Respect
   `prefers-reduced-motion`.
+- Colour and hero overlay decisions are recorded in the "Colour conventions" section of
+  `docs/ui.md`. Read it before changing any accent, text colour, or hero overlay. Use
+  the primary accent for fills and the secondary accent for text and icons, and do not
+  revert an approved treatment without an approved decision.
 - Add or update focused observable tests when behavior changes. Ask
   `verify-change` to select checks using the repository commands in
   `AGENTS.md`.

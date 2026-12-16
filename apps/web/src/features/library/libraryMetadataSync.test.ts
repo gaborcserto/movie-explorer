@@ -153,6 +153,7 @@ describe('Library metadata sync', () => {
         'movie:3': {
           ...legacyItem(3),
           metadataCheckedAt: '2026-01-01T00:00:00.000Z',
+          metadataLanguage: 'en-US',
         },
       },
     });
@@ -182,7 +183,20 @@ describe('Library metadata sync', () => {
       useLibraryStore.getState().items['movie:11'].metadataCheckedAt
     ).toBeUndefined();
   });
-  it('does not request entries saved from a card with a rating', async () => {
+  it('does not request entries already recorded in the current language', async () => {
+    useLibraryStore.setState({
+      items: {
+        'movie:31': { ...legacyItem(31), rating: 7, metadataLanguage: 'en-US' },
+      },
+    });
+
+    renderHook(() => useLibraryMetadataSync());
+    await settle();
+
+    expect(getMovie).not.toHaveBeenCalled();
+  });
+
+  it('requests a saved card entry once when its language was never recorded', async () => {
     useLibraryStore.setState({
       items: {
         'movie:31': { ...legacyItem(31), rating: 7 },
@@ -192,6 +206,7 @@ describe('Library metadata sync', () => {
     renderHook(() => useLibraryMetadataSync());
     await settle();
 
-    expect(getMovie).not.toHaveBeenCalled();
+    expect(getMovie).toHaveBeenCalledTimes(1);
+    expect(getMovie).toHaveBeenCalledWith(31, expect.any(AbortSignal));
   });
 });

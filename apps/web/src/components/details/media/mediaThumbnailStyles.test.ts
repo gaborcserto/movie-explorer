@@ -33,7 +33,7 @@ test('styles shared detail tabs for horizontal access, focus and reduced motion'
     declarations('.details-tabs button[aria-selected=true]:after').transform
   ).toBe('scaleX(1)');
   expect(declarations('.details-tabs button:focus-visible').outline).toBe(
-    '2px solid #f65261'
+    '2px solid #ce443c'
   );
   expect(declarations('.media-section > .details-tabs')['border-bottom']).toBe(
     '1px solid rgba(255, 255, 255, 0.16)'
@@ -41,7 +41,7 @@ test('styles shared detail tabs for horizontal access, focus and reduced motion'
   expect(
     declarations('.details-tabs button:after')['background-color'] ??
       declarations('.details-tabs button:after').background
-  ).toBe('#f65261');
+  ).toBe('#ce443c');
   expect(declarations('.details-tabs button:after').bottom).toBe('-1px');
   expect(declarations('.details-tabs__panel:not([hidden])').animation).toBe(
     'details-tab-panel-in 180ms ease both'
@@ -87,7 +87,7 @@ test.each(['.photo-tile', '.video-tile'])(
       'z-index': '3',
     });
     expect(declarations(`${tileSelector}:focus-visible`)).toMatchObject({
-      outline: '2px solid #f65261',
+      outline: '2px solid #ce443c',
       'outline-offset': '3px',
       'z-index': '2',
     });

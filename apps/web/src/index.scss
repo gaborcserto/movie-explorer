@@ -40,7 +40,7 @@ input,
 textarea,
 [role='button'] {
   &:focus-visible {
-    outline: 2px solid $red-1;
+    outline: 2px solid $red-action;
     outline-offset: 3px;
   }
 }
@@ -49,7 +49,7 @@ textarea,
   transition: color 200ms ease;
 
   &:hover {
-    color: $red-1;
+    color: $white;
   }
 }
 

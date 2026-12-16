@@ -85,6 +85,8 @@ export interface SeriesBrowseFilters {
   yearTo?: string;
   rating?: string;
   ratingMax?: string;
+  runtimeMin?: string;
+  runtimeMax?: string;
   providers?: number[];
   monetization?: WatchMonetizationType[];
   watchRegion?: string;
@@ -113,6 +115,12 @@ export async function getPopularSeries(
   }
   if (filters.ratingMax) {
     params.set('maximumRating', filters.ratingMax);
+  }
+  if (filters.runtimeMin) {
+    params.set('runtimeMin', filters.runtimeMin);
+  }
+  if (filters.runtimeMax) {
+    params.set('runtimeMax', filters.runtimeMax);
   }
   if (filters.watchRegion && filters.providers?.length) {
     params.set('watchRegion', filters.watchRegion);

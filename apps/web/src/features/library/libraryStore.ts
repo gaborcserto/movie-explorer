@@ -1,5 +1,6 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
+import type { ContentLanguage } from '@movie-explorer/contracts';
 
 import { i18n } from '../../i18n';
 import {
@@ -12,6 +13,7 @@ import {
   optionalRating,
   readItems,
   toItem,
+  yearFromDate,
 } from './libraryItems';
 import type {
   LibraryCollection,
@@ -37,11 +39,19 @@ interface LibraryState extends PersistedLibrary {
   toggle: (media: LibraryMedia, collection: LibraryCollection) => boolean;
   has: (key: string, collection: LibraryCollection) => boolean;
   updateSnapshot: (media: LibraryMedia) => boolean;
-  recordMetadata: (key: string, metadata: MetadataAnswer) => boolean;
+  recordMetadata: (
+    key: string,
+    metadata: MetadataAnswer,
+    language: ContentLanguage
+  ) => boolean;
 }
 
-// The detail endpoints answer with a rating; a null rating means none.
+// The detail endpoints answer in the requested content language. A null rating means none.
 export interface MetadataAnswer {
+  title?: string;
+  posterUrl?: string | null;
+  releaseDate?: string | null;
+  firstAirDate?: string | null;
   rating?: number | null;
 }
 
@@ -158,21 +168,28 @@ export const useLibraryStore = create<LibraryState>()(
 
         return true;
       },
-      recordMetadata(key, metadata) {
+      recordMetadata(key, metadata, language) {
         const current = isMediaKey(key) ? get().items[key] : undefined;
 
         if (!current) {
           return false;
         }
 
-        // TMDB's answer replaces what was stored, so a field it no longer has is cleared.
+        // The answer is in `language`, so the stored title and poster follow it. A
+        // missing title, poster, or date keeps what was stored instead of blanking it.
         set({
           items: {
             ...get().items,
             [key]: {
               ...current,
+              title: metadata.title ?? current.title,
+              posterUrl: metadata.posterUrl ?? current.posterUrl,
+              year:
+                yearFromDate(metadata.releaseDate ?? metadata.firstAirDate) ??
+                current.year,
               rating: optionalRating(metadata.rating),
               metadataCheckedAt: new Date().toISOString(),
+              metadataLanguage: language,
             },
           },
         });

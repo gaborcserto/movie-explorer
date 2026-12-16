@@ -218,6 +218,7 @@ export default function DiscoverPage() {
               category: i18n.t(categoryKeys[movieTab]),
             })}
             id="movies-row"
+            headingId="movies-heading"
             tabId={`movie-${movieTab.toLowerCase()}-tab`}
             data={movieData}
           />
@@ -257,6 +258,7 @@ export default function DiscoverPage() {
               category: i18n.t(categoryKeys[seriesTab]),
             })}
             id="series-row"
+            headingId="series-heading"
             tabId={`series-${seriesTab.toLowerCase()}-tab`}
             data={seriesData}
           />
@@ -319,6 +321,7 @@ export default function DiscoverPage() {
               <button
                 key={value}
                 type="button"
+                className="filter-option"
                 aria-pressed={streamingMediaType === value}
                 onClick={() => setStreamingMediaType(value)}
               >
@@ -353,6 +356,7 @@ export default function DiscoverPage() {
                   provider: selectedProvider.label,
                 })}
                 id="streaming-row"
+                headingId="streaming-heading"
                 tabId={`streaming-provider-${selectedProvider.id}-tab`}
                 data={streaming}
                 showMediaType={streamingMediaType === 'all'}

@@ -41,15 +41,24 @@
     }
 
     a[aria-current='page'] {
-      background: rgb(246 82 97 / 0.12);
-      border-left-color: $red-1;
-      color: $red-soft;
+      background: rgba($red-action, 0.12);
+      border-left-color: $red-action;
+      color: $white;
     }
 
-    a:hover,
+    // Secondary accent text and icon with the primary tint mark the hover.
+    a:hover {
+      background: rgba($red-action, 0.08);
+      color: $red-text;
+
+      svg {
+        color: $red-text;
+      }
+    }
+
     a[aria-current='page']:hover {
-      background: rgb(246 82 97 / 0.08);
-      color: $red-soft;
+      background: rgba($red-action, 0.08);
+      color: $white;
     }
 
     .search-views__library {
@@ -92,11 +101,6 @@
       margin-inline: max(24px, env(safe-area-inset-left))
         max(24px, env(safe-area-inset-right));
     }
-
-    // Outranks the shared drawer button reset, which sets font: inherit.
-    .navigation-drawer__watched {
-      font-weight: 600;
-    }
   }
 
   p button {
@@ -109,10 +113,8 @@
       max(24px, env(safe-area-inset-right));
   }
 
-  // Shares the drawer toggle control with Use my services in Filters & Sort.
+  // Uses the shared filter button look; block display keeps the full drawer width.
   &__watched {
-    @include drawer-toggle;
-
     margin-block: 16px 20px;
     margin-inline: max(24px, env(safe-area-inset-left))
       max(24px, env(safe-area-inset-right));

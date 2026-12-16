@@ -12,45 +12,64 @@ const stylesheet = postcss.parse(
   compile(fileURLToPath(new URL('./App.scss', import.meta.url))).css
 );
 
-test('uses the shared coral outline action sizing, shape, and typography', () => {
+test('uses the shared outline action sizing, shape, and typography', () => {
   expect(declarationsForSelector(stylesheet, '.btn--outline')).toMatchObject({
     'background-color': 'transparent',
-    'border-color': '#f65261',
+    'border-color': '#ce443c',
     'box-shadow': '0 5px 15px 0 rgba(0, 0, 0, 0.15)',
-    color: '#f65261',
+    color: '#ffffff',
     'text-transform': 'none',
   });
   expect(declarationsForSelector(stylesheet, '.btn--action')).toMatchObject({
     'border-radius': '4px',
     'font-size': '14px',
-    'min-height': '40px',
-    'min-width': '108px',
-    padding: '9px 14px',
+    'font-weight': '400',
+    height: '36px',
+    'min-height': '36px',
+    padding: '8px 16px',
     'text-transform': 'none',
   });
   expect(
     declarationsForSelector(stylesheet, '.btn--action:hover')
   ).toMatchObject({
-    background: 'rgba(246, 82, 97, 0.14)',
-    'border-color': '#f65261',
-    color: '#f65261',
+    background: 'rgba(206, 68, 60, 0.14)',
+    'border-color': '#ce443c',
+    color: '#ffffff',
   });
 
   expect(
     declarationsForSelector(stylesheet, '.btn--action:focus-visible')
   ).toMatchObject({
-    outline: '2px solid #f65261',
+    outline: '2px solid #ce443c',
     'outline-offset': '3px',
   });
 });
 
-test('uses a transparent coral outline button with normal case text', () => {
+test('gives standard action buttons a 44px target on coarse pointers only', () => {
+  expect(
+    declarationsForMedia(stylesheet, '.btn--action', '(pointer: coarse)')
+  ).toMatchObject({ height: '44px', 'min-height': '44px' });
+  expect(declarationsForSelector(stylesheet, '.btn--action')).toMatchObject({
+    height: '36px',
+  });
+});
+
+test('uses a transparent outline button with white text and a red border', () => {
   expect(declarationsForSelector(stylesheet, '.btn--outline')).toMatchObject({
     'background-color': 'transparent',
-    'border-color': '#f65261',
+    'border-color': '#ce443c',
     'box-shadow': '0 5px 15px 0 rgba(0, 0, 0, 0.15)',
-    color: '#f65261',
+    color: '#ffffff',
     'text-transform': 'none',
+  });
+});
+
+test('outlines regular Show more and Show less with the secondary accent and medium weight', () => {
+  expect(declarationsForSelector(stylesheet, '.btn--expand')).toMatchObject({
+    background: 'transparent',
+    'border-color': '#e8674d',
+    color: '#e8674d',
+    'font-weight': '500',
   });
 });
 

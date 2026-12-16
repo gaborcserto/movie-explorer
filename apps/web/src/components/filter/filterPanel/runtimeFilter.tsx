@@ -8,12 +8,15 @@ import { isRuntimeValue } from './rangeValidation';
 // so longer films are never excluded by the scale itself.
 const RUNTIME_BOUNDS = { min: 0, max: 300, step: 1 };
 
-// Movie runtime only: TMDB episode runtime is not comparable, so series omit it.
+// Movies filter by movie runtime; series filter by episode runtime. Both send the
+// same bounds, and TMDB matches each against its own media type.
 export default function RuntimeFilter({
+  series,
   minimum,
   maximum,
   onChange,
 }: {
+  series: boolean;
   minimum: string;
   maximum: string;
   onChange: (runtime: { runtimeMin?: string; runtimeMax?: string }) => void;
@@ -23,9 +26,22 @@ export default function RuntimeFilter({
       'from' in update ? { runtimeMin: update.from } : { runtimeMax: update.to }
     );
 
+  const heading = series
+    ? i18n.t('ui.episode_runtime_minutes')
+    : i18n.t('ui.runtime_minutes');
+  const sliderLabels = series
+    ? {
+        minimum: i18n.t('ui.minimum_episode_runtime'),
+        maximum: i18n.t('ui.maximum_episode_runtime'),
+      }
+    : {
+        minimum: i18n.t('ui.minimum_runtime'),
+        maximum: i18n.t('ui.maximum_runtime'),
+      };
+
   return (
     <section className="filter-section">
-      <h3>{i18n.t('ui.runtime_minutes')}</h3>
+      <h3>{heading}</h3>
       <RangeControl
         bounds={RUNTIME_BOUNDS}
         from={minimum}
@@ -34,10 +50,7 @@ export default function RuntimeFilter({
         sanitize={(raw) => raw.replace(/\D/g, '')}
         inputMode="numeric"
         maxLength={4}
-        sliderLabels={{
-          minimum: i18n.t('ui.minimum_runtime'),
-          maximum: i18n.t('ui.maximum_runtime'),
-        }}
+        sliderLabels={sliderLabels}
         inputLabels={{ from: i18n.t('ui.from'), to: i18n.t('ui.to') }}
         messages={{
           invalid: i18n.t('ui.enter_runtime_minutes', { max: RUNTIME_MAXIMUM }),
