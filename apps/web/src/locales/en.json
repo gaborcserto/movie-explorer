@@ -4,10 +4,12 @@
     "all": "All",
     "movies": "Movies",
     "tv": "Series",
+    "news": "News",
     "people": "Persons",
     "library": "Library",
     "label": "Main navigation",
-    "drawerLabel": "Site navigation"
+    "drawerLabel": "Site navigation",
+    "resultsLabel": "Search result categories"
   },
   "actions": {
     "retry": "Try again"
@@ -93,13 +95,13 @@
     "retry": "Retry",
     "no_episodes_available_for_this_season_yet": "No episodes available for this season yet.",
     "season_details": "Season details",
-    "season_information": "Season information",
     "no_season_overview_available": "No season overview available.",
     "season": "Season",
     "series_context_unavailable": "Series context unavailable.",
     "retry_series_context": "Retry series context",
     "show_less": "Show less",
     "show_more": "Show more",
+    "skip_to_main_content": "Skip to main content",
     "episode_details": "Episode details",
     "no_episode_overview_available": "No episode overview available.",
     "episode_navigation": "Episode navigation",
@@ -394,8 +396,6 @@
     "libraryToggle": "{{label}}: {{title}}",
     "seriesNumber": "Series {{id}}",
     "minutes": "{{count, number}} min",
-    "previousEpisode": "Previous: {{number}}. {{title}}",
-    "nextEpisode": "Next: {{number}}. {{title}}",
     "portrait": "Portrait of {{name}}",
     "openPortraits": "Open portrait gallery for {{name}}",
     "department": "{{department}} (department)",
@@ -556,7 +556,27 @@
     "storageUnavailable": "Preferences apply now, but could not be saved in this browser.",
     "menu": "Menu",
     "title": "Settings",
-    "myServices": "My Services"
+    "myServices": "My Services",
+    "showNews": "News",
+    "hideNews": "Hide news",
+    "newsToggleLabel": "News: show or hide Latest News",
+    "watchedToggleLabel": "Watched: {{action}}"
+  },
+  "news": {
+    "title": "Movie & Series News",
+    "latest": "Latest News",
+    "filterLabel": "Filter news by type",
+    "filterMovies": "Movies",
+    "filterTv": "TV Shows",
+    "noFilteredResults": "No articles match this filter.",
+    "loading": "Loading news…",
+    "empty": "No news articles are available right now.",
+    "error": "News could not be loaded.",
+    "retry": "Retry news",
+    "showMore": "Show more",
+    "opensNewTab": " (opens in a new tab)",
+    "partial": "Some news sources are temporarily unavailable.",
+    "moreError": "More articles could not be loaded."
   },
   "mediaTypes": {
     "movie": "Movie",

@@ -3,13 +3,6 @@
 .library-page {
   color: $white;
 
-  &__hero {
-    border-bottom-width: 6px;
-    box-sizing: border-box;
-    height: 100px;
-    min-height: 0;
-  }
-
   &__description {
     color: rgb(255 255 255 / 0.72);
     line-height: 1.5;

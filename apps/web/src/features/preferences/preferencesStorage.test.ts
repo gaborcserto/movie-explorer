@@ -18,8 +18,24 @@ test('starts in English and US with empty storage', () => {
 });
 
 test('restores language independently of streaming region', () => {
-  expect(savePreferences({ language: 'hu-HU', region: 'US' })).toBe(true);
-  expect(readPreferences()).toEqual({ language: 'hu-HU', region: 'US' });
+  expect(
+    savePreferences({ language: 'hu-HU', region: 'US', newsEnabled: true })
+  ).toBe(true);
+  expect(readPreferences()).toEqual({
+    language: 'hu-HU',
+    region: 'US',
+    newsEnabled: true,
+  });
+});
+
+test('enables News by default for preferences saved before the setting existed', () => {
+  localStorage.setItem(preferencesKey, '{"language":"hu-HU","region":"US"}');
+
+  expect(readPreferences()).toEqual({
+    language: 'hu-HU',
+    region: 'US',
+    newsEnabled: true,
+  });
 });
 
 test.each([
@@ -37,7 +53,7 @@ test.each([
 
 test('survives inaccessible storage and preserves Library keys', () => {
   localStorage.setItem('library', 'keep');
-  savePreferences({ language: 'en-US', region: 'HU' });
+  savePreferences({ language: 'en-US', region: 'HU', newsEnabled: true });
   expect(localStorage.getItem('library')).toBe('keep');
 
   vi.spyOn(Storage.prototype, 'getItem').mockImplementation(() => {

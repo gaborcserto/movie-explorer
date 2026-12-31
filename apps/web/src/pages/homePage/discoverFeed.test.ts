@@ -90,8 +90,16 @@ describe('fetchFeedPage request sharing', () => {
     vi.mocked(getStreamingProviderSection).mockResolvedValue(response);
 
     const signal = () => new AbortController().signal;
-    const english = { language: 'en-US', region: 'US' } as const;
-    const hungarian = { language: 'hu-HU', region: 'HU' } as const;
+    const english = {
+      language: 'en-US',
+      region: 'US',
+      newsEnabled: true,
+    } as const;
+    const hungarian = {
+      language: 'hu-HU',
+      region: 'HU',
+      newsEnabled: true,
+    } as const;
 
     usePreferencesStore.setState({ preferences: english });
     await fetchFeedPage({ section: 'trending' }, 1, signal());

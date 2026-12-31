@@ -284,16 +284,16 @@ test('reuses the Movies responsive results grid for discovery posters', () => {
   ).toBe('20px 20px');
 });
 
-test('matches the navigation divider gutters without adding another width constraint', () => {
+test('uses the shared container gutters without adding page-specific width rules', () => {
   expect(declarationsForSelector(stylesheet, '.discover-page')).toMatchObject({
-    'padding-inline': '60px',
     'padding-bottom': '72px',
   });
   expect(
-    declarationsForMedia(stylesheet, '.discover-page', '(max-width: 991.98px)')[
-      'padding-inline'
-    ]
-  ).toBe('16px');
+    declarationsForSelector(stylesheet, '.discover-page')
+  ).not.toHaveProperty('padding-inline');
+  expect(
+    declarationsForMedia(stylesheet, '.discover-page', '(max-width: 991.98px)')
+  ).not.toHaveProperty('padding-inline');
   expect(
     declarationsForSelector(stylesheet, '.discover-page')
   ).not.toHaveProperty('width');

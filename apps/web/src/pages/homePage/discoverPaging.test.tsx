@@ -8,6 +8,15 @@ import {
 } from '../../testUtils/discoverPageSetup';
 import { getDiscoverySection } from '../../util/apiUtils';
 
+vi.mock('../../features/news/newsApi', () => ({
+  default: vi.fn().mockResolvedValue({
+    articles: [],
+    page: 1,
+    limit: 12,
+    hasMore: false,
+    status: 'empty',
+  }),
+}));
 vi.mock('../../util/apiUtils');
 // Recommendation composition has its own integration coverage.
 vi.mock('./homeRecommendations', () => ({ default: () => null }));

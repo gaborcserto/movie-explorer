@@ -1,9 +1,5 @@
 @use '../../assets/scss' as *;
 
-html:has(.drawer--navigation) {
-  scrollbar-gutter: auto;
-}
-
 .drawer {
   position: fixed;
   inset: 0;

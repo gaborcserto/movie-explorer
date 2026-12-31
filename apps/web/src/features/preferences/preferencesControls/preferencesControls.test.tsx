@@ -55,7 +55,7 @@ test('switches immediately, preserves route and filters, and restores saved pref
   await user.click(screen.getByRole('combobox', { name: 'Language' }));
   await user.click(screen.getByRole('option', { name: 'Magyar' }));
   expect(
-    screen.getByRole('navigation', { name: 'Fő navigáció' })
+    screen.getByRole('navigation', { name: 'Keresési kategóriák' })
   ).toBeVisible();
   expect(screen.getByRole('combobox', { name: 'Nyelv' })).toHaveAttribute(
     'data-value',
@@ -76,7 +76,11 @@ test('switches immediately, preserves route and filters, and restores saved pref
     'data-value',
     'hu-HU'
   );
-  expect(readPreferences()).toEqual({ language: 'hu-HU', region: 'HU' });
+  expect(readPreferences()).toEqual({
+    language: 'hu-HU',
+    region: 'HU',
+    newsEnabled: true,
+  });
   expect(JSON.parse(localStorage.getItem(preferencesKey) ?? '{}')).toEqual(
     readPreferences()
   );
@@ -95,8 +99,19 @@ test('applies preferences in memory when persistence is unavailable', async () =
   expect(usePreferencesStore.getState().preferences).toEqual({
     language: 'en-US',
     region: 'HU',
+    newsEnabled: true,
   });
   expect(screen.getByRole('status')).toHaveTextContent('could not be saved');
+});
+
+test('keeps global feature visibility out of language and region settings', async () => {
+  const user = userEvent.setup();
+  render(<PreferencesControls />);
+
+  await user.click(screen.getByText('Language and region settings:'));
+
+  expect(screen.queryByRole('checkbox', { name: 'Show news' })).toBeNull();
+  expect(screen.getByRole('combobox', { name: 'Language' })).toBeVisible();
 });
 
 test('localizes requests and cancels a response from the previous locale', async () => {

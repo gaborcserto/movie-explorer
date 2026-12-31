@@ -16,11 +16,14 @@ function CurrentLocation() {
 }
 
 describe('Header component', () => {
-  it('keeps the brand in one shared position and offers detail search on detail routes', () => {
+  it('keeps the shared brand and menu on detail routes', () => {
     render(
       <MemoryRouter initialEntries={['/movie/1234']}>
         <Routes>
-          <Route path="/movie/:movieId" element={<Header />} />
+          <Route
+            path="/movie/:movieId"
+            element={<Header variant="compact" />}
+          />
         </Routes>
       </MemoryRouter>
     );
@@ -28,11 +31,13 @@ describe('Header component', () => {
     expect(screen.getByRole('banner')).toContainElement(
       screen.getByRole('link', { name: 'MovieExplorer' })
     );
-    expect(screen.queryByRole('link', { name: 'Library' })).toBeNull();
-    expect(screen.getByRole('button', { name: /search/i })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Menu' })).toBeInTheDocument();
+    expect(
+      screen.getByRole('button', { name: 'Search movies, series and people' })
+    ).toHaveAttribute('aria-expanded', 'false');
   });
 
-  it('shows the shared brand without duplicating search controls on Search', () => {
+  it('keeps the same header structure on Search', () => {
     render(
       <MemoryRouter initialEntries={['/search']}>
         <Routes>
@@ -45,12 +50,11 @@ describe('Header component', () => {
       'href',
       '/'
     );
-    expect(screen.queryByRole('link', { name: 'Library' })).toBeNull();
-    expect(screen.getByRole('banner')).toHaveClass('app-header--search');
-    expect(screen.queryByRole('button', { name: /search/i })).toBeNull();
+    expect(screen.getByRole('banner')).toHaveClass('app-header');
+    expect(screen.getByRole('button', { name: 'Menu' })).toBeInTheDocument();
   });
 
-  it('keeps the Home redirect header integrated with the Search hero', () => {
+  it('keeps the same header structure on Home', () => {
     render(
       <MemoryRouter initialEntries={['/']}>
         <Routes>
@@ -59,10 +63,10 @@ describe('Header component', () => {
       </MemoryRouter>
     );
 
-    expect(screen.getByRole('banner')).toHaveClass('app-header--search');
+    expect(screen.getByRole('banner')).toHaveClass('app-header');
   });
 
-  it('shows the shared expandable search on Library without adding Library navigation', () => {
+  it('keeps the same header structure on Collection', () => {
     render(
       <MemoryRouter initialEntries={['/library']}>
         <Routes>
@@ -71,8 +75,8 @@ describe('Header component', () => {
       </MemoryRouter>
     );
 
-    expect(screen.getByRole('button', { name: /search/i })).toBeInTheDocument();
-    expect(screen.queryByRole('link', { name: 'Library' })).toBeNull();
+    expect(screen.getByRole('banner')).toHaveClass('app-header');
+    expect(screen.getByRole('button', { name: 'Menu' })).toBeInTheDocument();
   });
 
   it('returns to the clean Discover route from Library with the brand link', async () => {

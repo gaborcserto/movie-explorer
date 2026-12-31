@@ -7,6 +7,7 @@ import { contentLanguage, contentRegion } from '../src/localization';
 import {
   createAppE2e,
   movieProvider,
+  newsService,
   resetAppE2eMocks,
 } from './fixtures/app-e2e';
 
@@ -69,6 +70,42 @@ describe('AppController (e2e)', () => {
     expect(movieProvider.findAll).not.toHaveBeenCalled();
   });
 
+  it('validates News language and pagination and returns the normalized response', async () => {
+    newsService.find.mockResolvedValueOnce({
+      articles: [],
+      page: 2,
+      limit: 4,
+      hasMore: false,
+      status: 'empty',
+    });
+    await request(app.getHttpServer())
+      .get('/api/v1/news?language=hu-HU&page=2&limit=4')
+      .expect(200, {
+        articles: [],
+        page: 2,
+        limit: 4,
+        hasMore: false,
+        status: 'empty',
+      });
+
+    expect(newsService.find).toHaveBeenCalledWith('hu-HU', 2, 4, false);
+    await request(app.getHttpServer())
+      .get('/api/v1/news?language=de-DE')
+      .expect(400);
+    await request(app.getHttpServer()).get('/api/v1/news?page=0').expect(400);
+    await request(app.getHttpServer())
+      .get('/api/v1/news?limit=501')
+      .expect(400);
+    await request(app.getHttpServer())
+      .get('/api/v1/news?imageOnly=yes')
+      .expect(400);
+    await request(app.getHttpServer())
+      .get('/api/v1/news?language=en-US&limit=500&imageOnly=true')
+      .expect(200);
+
+    expect(newsService.find).toHaveBeenLastCalledWith('en-US', 1, 500, true);
+  });
+
   it('serves the CloudFront health alias without invoking upstream providers', async () => {
     await request(app.getHttpServer())
       .get('/api/health')
@@ -103,6 +140,7 @@ describe('AppController (e2e)', () => {
     const expectedPaths = [
       '/health',
       '/api/v1/discover/{section}',
+      '/api/v1/news',
       '/api/v1/discover/providers',
       '/api/v1/discover/streaming/{providerId}',
       '/api/v1/ratings/{mediaType}/{id}/imdb',
@@ -169,6 +207,7 @@ describe('AppController (e2e)', () => {
         'Search',
         'Ratings',
         'Recommendations',
+        'News',
       ]),
     );
     ok(document.components);

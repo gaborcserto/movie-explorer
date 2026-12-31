@@ -1,13 +1,16 @@
-import { Link, useLocation } from 'react-router';
+import { Link } from 'react-router';
 import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import HeaderSearch from '../../components/search/headerSearch';
+import Search from '../../components/search';
 import PreferencesControls from '../../features/preferences/preferencesControls';
 import NavigationDrawer from './navigationDrawer';
 
-function Header() {
-  const { pathname } = useLocation();
+function Header({
+  variant = 'expanded',
+}: {
+  variant?: 'expanded' | 'compact';
+}) {
   const { t } = useTranslation();
   const [visible, setVisible] = useState(false);
   const [closing, setClosing] = useState(false);
@@ -29,23 +32,17 @@ function Header() {
 
     return () => window.clearTimeout(timer);
   }, [closing]);
-  const showSearch = /^\/(movie|series|person|tv)\//.test(pathname);
-  const showLibrarySearch = pathname === '/library';
-  const isSearchPage =
-    pathname === '/' ||
-    pathname === '/search' ||
-    pathname.startsWith('/search/');
 
   return (
     <header
-      className={`app-header${isSearchPage ? ' app-header--search' : ''}`}
+      className={`app-header${variant === 'compact' ? ' app-header--compact' : ''}`}
     >
       <div className="app-header__inner container">
         <Link to="/" className="brand app-header__brand">
           <strong>Movie</strong>Explorer
         </Link>
         <div className="app-header__actions">
-          {(showSearch || showLibrarySearch) && <HeaderSearch />}
+          {variant === 'compact' && <Search variant="compact" />}
           <PreferencesControls
             key={visible ? 'drawer-open' : 'drawer-closed'}
           />

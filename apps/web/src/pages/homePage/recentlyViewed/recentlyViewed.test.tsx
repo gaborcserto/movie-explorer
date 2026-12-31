@@ -251,7 +251,7 @@ describe('card navigation', () => {
 describe('homepage placement', () => {
   installDiscoverMocks();
 
-  it('appears directly below Recommendations on the homepage', async () => {
+  it('appears after Latest News on the homepage', async () => {
     const { container } = renderDiscover();
 
     const recommendations = await screen.findByRole('heading', {
@@ -266,7 +266,8 @@ describe('homepage placement', () => {
       container.querySelectorAll('.discover-page__content > section')
     );
 
-    expect(sections.at(-2)).toContainElement(recommendations);
+    expect(sections.at(-3)).toContainElement(recommendations);
+    expect(sections.at(-2)).toHaveClass('latest-news');
     expect(sections.at(-1)).toContainElement(recentlyViewed);
   });
 });

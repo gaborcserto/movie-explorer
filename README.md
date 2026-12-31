@@ -11,14 +11,18 @@ Movie Explorer is a full-stack application for discovering and exploring movies,
 
 ## Features
 
-- Discover movies, series, and people; search with autocomplete and filter results.
+- Discover movies, TV shows, and people through search with autocomplete and curated lists.
+- Explore trending, popular, upcoming, and recently viewed titles.
+- Get personalized movie and TV show recommendations based on your collection and viewing history.
+- Read the latest English or Hungarian movie and TV news from multiple RSS publishers, with homepage highlights, category filters, and a dedicated masonry-style News page.
 - Filter browse lists by genre, release year, rating, runtime, streaming provider, and availability type. See [Filters and sorting](docs/filters-and-sorting.md).
-- Open movie, series, person, season, and episode details, including cast, crew, and person filmographies.
-- Browse photo galleries in a zoomable lightbox, watch available videos, and explore related, similar, and recommended titles.
+- Explore movie, TV show, person, season, and episode details, including cast, crew, and filmographies.
+- Browse photo galleries in a zoomable lightbox, watch available trailers and videos, and discover related and similar titles.
 - View regional streaming availability and optional IMDb ratings.
-- Save movies and series to a guest Library (Favorites, Watched, and Watchlist), stored in browser local storage.
-- Choose English or Hungarian and a separate streaming region.
-- Use responsive layouts with loading, empty, and error states.
+- Manage a personal Collection with Favorites, Watched, and Watchlist, stored locally in the browser without requiring an account.
+- Customize content visibility, including watched titles and news.
+- Choose English or Hungarian independently of the streaming region.
+- Use responsive layouts with shared navigation, optimized image loading, and loading, empty, and error states.
 
 ## Technology
 
@@ -45,7 +49,7 @@ npm ci
 
 Copy `apps/api/.env.example` to `apps/api/.env` and set `TMDB_ACCESS_TOKEN`. `OMDB_API_KEY` is optional and enables IMDb ratings. The frontend uses `VITE_API_BASE_URL` to override its API address; see `apps/web/.env.example` for optional site metadata settings. Do not commit `.env` files.
 
-Start both workspaces with `npm run dev`. The web app is at <http://localhost:5173>, the API at <http://localhost:4000>, and development Swagger UI at <http://localhost:4000/api-docs>.
+Start both workspaces with `npm run dev`. The web app is at <http://localhost:5173>, the API at <http://localhost:49100>, and development Swagger UI at <http://localhost:49100/api-docs>. Vite proxies `/api` requests to the API; set `PORT` to use another local API port.
 
 ## Development commands
 

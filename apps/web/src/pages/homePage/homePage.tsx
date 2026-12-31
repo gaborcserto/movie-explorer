@@ -3,7 +3,6 @@ import { useLocation, useParams, useSearchParams } from 'react-router';
 import SearchResults from '../../components/list/searchResults';
 import { FILTER_PARAM_KEYS } from '../../components/filter/filterState';
 import Details from '../../components/details';
-import Search from '../../components/search';
 import DiscoverPage from './discover';
 
 function HomePage() {
@@ -37,8 +36,7 @@ function HomePage() {
       (!hasBrowseState && !searchParams.has('view')));
 
   return (
-    <main className="main" tabIndex={-1}>
-      <Search />
+    <main id="main-content" className="main" tabIndex={-1}>
       <SearchResults>{showDiscovery && <DiscoverPage />}</SearchResults>
     </main>
   );

@@ -1,0 +1,156 @@
+@use '../../assets/scss' as *;
+@use '../../assets/scss/card-elevation' as elevation;
+
+.news-card {
+  color: $white;
+  min-width: 0;
+  position: relative;
+  transition:
+    transform 0.24s ease,
+    filter 0.24s ease;
+  transform-origin: center top;
+
+  &__image-frame {
+    aspect-ratio: 16 / 9;
+    border-radius: 10px;
+    display: block;
+    overflow: hidden;
+    background: rgb(0 0 0 / 0.25);
+
+    @include elevation.card-elevation;
+
+    transition: box-shadow 0.24s ease;
+  }
+
+  &__image,
+  &__placeholder {
+    display: block;
+    height: 100%;
+    object-fit: cover;
+    width: 100%;
+  }
+
+  &__publisher-placeholder {
+    background: rgb(255 255 255 / 0.06);
+    object-fit: contain;
+    padding: 14%;
+  }
+
+  &__placeholder {
+    background: rgb(255 255 255 / 0.06);
+    display: block;
+  }
+
+  &__metadata {
+    align-items: baseline;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 8px;
+    line-height: 1.5;
+    margin: 14px 0 6px;
+    min-width: 0;
+  }
+
+  &__source {
+    color: $red-text;
+    font-size: 14px;
+    font-weight: 500;
+  }
+
+  &__date {
+    color: rgb(255 255 255 / 0.68);
+    font-size: 14px;
+  }
+
+  &__date:before {
+    content: '·';
+    margin-right: 8px;
+  }
+
+  &__title {
+    font-size: 16px;
+    font-weight: 600;
+    line-height: 1.4;
+    margin: 0;
+    overflow-wrap: anywhere;
+
+    a {
+      color: $white;
+      opacity: 0.86;
+      text-decoration: none;
+      transition:
+        color 0.2s ease,
+        opacity 0.2s ease;
+
+      &:hover,
+      &:focus-visible {
+        color: $red-text;
+        opacity: 1;
+      }
+
+      &:focus-visible {
+        outline: 2px solid $red-action;
+        outline-offset: 4px;
+      }
+    }
+  }
+
+  &__summary {
+    color: rgb(255 255 255 / 0.72);
+    font-size: 14px;
+    line-height: 1.55;
+    margin: 8px 0 0;
+    overflow-wrap: anywhere;
+  }
+
+  &--text-only .news-card__metadata {
+    margin-top: 0;
+  }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .news-card:hover {
+    filter: saturate(1.2);
+    transform: scale(1.02);
+    z-index: 3;
+  }
+
+  .news-card:hover .news-card__image-frame {
+    @include elevation.card-elevation-hover;
+  }
+
+  .news-card:hover .news-card__title a {
+    color: $red-text;
+    opacity: 1;
+  }
+}
+
+.news-card:has(.news-card__title a:focus-visible) {
+  z-index: 2;
+
+  .news-card__image-frame {
+    @include elevation.card-elevation-hover;
+  }
+
+  .news-card__title a {
+    color: $red-text;
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .news-card,
+  .news-card__image-frame {
+    transition: none;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .news-card:hover {
+      transform: none;
+    }
+  }
+
+  .news-card__title a {
+    transition: none;
+  }
+}

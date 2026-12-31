@@ -1,16 +1,16 @@
 import { create } from 'zustand';
-import type { GuestPreferences } from '@movie-explorer/contracts';
 
 import {
   isGuestPreferences,
   readPreferences,
   savePreferences,
+  type Preferences,
 } from './preferencesStorage';
 
 interface PreferencesState {
-  preferences: GuestPreferences;
+  preferences: Preferences;
   persistenceFailed: boolean;
-  updatePreferences: (patch: Partial<GuestPreferences>) => void;
+  updatePreferences: (patch: Partial<Preferences>) => void;
 }
 
 const usePreferencesStore = create<PreferencesState>((set, get) => ({
@@ -23,7 +23,8 @@ const usePreferencesStore = create<PreferencesState>((set, get) => ({
     if (
       !isGuestPreferences(preferences) ||
       (preferences.language === current.language &&
-        preferences.region === current.region)
+        preferences.region === current.region &&
+        preferences.newsEnabled === current.newsEnabled)
     ) {
       return;
     }

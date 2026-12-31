@@ -10,7 +10,6 @@ import {
   mediaTypeLabel,
 } from '../../components/list/searchResultCard';
 import '../../components/list/list.scss';
-import PrimaryNavigation from '../../components/navigation';
 import useStablePanelHeight from '../../hooks/useStablePanelHeight';
 import {
   selectLibraryCollection,
@@ -81,13 +80,7 @@ export default function LibraryPage() {
   };
 
   return (
-    <main className="library-page main" tabIndex={-1}>
-      <div className="header page-hero header--movie-details library-page__hero" />
-      <div className="search-toolbar list__container container">
-        <div className="search-toolbar__content">
-          <PrimaryNavigation mode="library" activeView="library" />
-        </div>
-      </div>
+    <main id="main-content" className="library-page main" tabIndex={-1}>
       <div className="list__container container library-page__content">
         <h1>{i18n.t('ui.personal_library')}</h1>
         <p className="library-page__description">

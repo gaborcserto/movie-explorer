@@ -1,18 +1,18 @@
 import './App.scss';
 import { lazy, Suspense } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Navigate, Outlet, Route, Routes, useLocation } from 'react-router';
+import { Navigate, Route, Routes, useLocation } from 'react-router';
 
 import HomePage from './pages/homePage';
 import ErrorPage from './pages/errorPage/errorPage';
 import SearchHistoryProvider from './components/list/searchHistory';
 import Loading from './layouts/loading';
-import Header from './layouts/header';
-import Footer from './layouts/footer';
+import SiteLayout from './layouts/siteLayout';
 import ErrorBoundary from './components/errorBoundary';
 import LibraryPage from './pages/libraryPage';
-import PersistenceNotice from './features/library/persistenceNotice';
 import RouteMetadata from './components/routeMetadata';
+import { ResultsSkeleton } from './components/skeleton';
+import NewsPage from './pages/newsPage';
 
 const PersonPage = lazy(() => import('./pages/personPage/personPage'));
 const SeriesPage = lazy(() => import('./pages/seriesPage'));
@@ -34,28 +34,6 @@ function LegacySeriesRedirect() {
   );
 }
 
-function SiteLayout() {
-  const { pathname } = useLocation();
-  const isSearchRoute =
-    pathname === '/' ||
-    pathname === '/search' ||
-    pathname.startsWith('/search/');
-  const isDetailRoute = /^\/(movie|series|person)\//.test(pathname);
-  const isLibraryRoute = pathname === '/library';
-  const appClassName = `App${isSearchRoute ? ' App--search' : ''}${
-    isDetailRoute ? ' App--details' : ''
-  }${isLibraryRoute ? ' App--library' : ''}`;
-
-  return (
-    <div className={appClassName}>
-      <Header />
-      <PersistenceNotice />
-      <Outlet />
-      <Footer />
-    </div>
-  );
-}
-
 function App() {
   const { t } = useTranslation();
 
@@ -69,6 +47,7 @@ function App() {
             <Route path="/search/:searchQuery" element={<HomePage />} />
             <Route path="/search" element={<HomePage />} />
             <Route path="/library" element={<LibraryPage />} />
+            <Route path="/news" element={<NewsPage />} />
             <Route path="/movie/:movieId" element={<HomePage />} />
             <Route
               path="/series/:id"
@@ -132,15 +111,20 @@ function App() {
                     <Loading
                       className="main route-loading"
                       title={t('loading.person')}
-                    />
+                    >
+                      <ResultsSkeleton
+                        className="person-filmography-skeleton"
+                        label={t('ui.loading_filmography')}
+                      />
+                    </Loading>
                   }
                 >
                   <PersonPage />
                 </Suspense>
               }
             />
+            <Route path="*" element={<ErrorPage />} />
           </Route>
-          <Route path="*" element={<ErrorPage />} />
         </Routes>
       </SearchHistoryProvider>
     </ErrorBoundary>

@@ -4,7 +4,6 @@ import { createMemoryRouter } from 'react-router';
 import type { SearchSuggestionsResponse } from '@movie-explorer/contracts';
 
 import Search from './search';
-import HeaderSearch from './headerSearch';
 import { getSearchSuggestions } from '../../util/apiUtils';
 
 vi.mock('../../util/apiUtils');
@@ -69,23 +68,18 @@ describe.each(['home', 'movie', 'person'])(
           },
           {
             path: '/movie/:id',
-            element: kind === 'movie' ? <HeaderSearch /> : <h1>Movie</h1>,
+            element:
+              kind === 'movie' ? <Search headingLevel={2} /> : <h1>Movie</h1>,
           },
           {
             path: '/person/:id',
-            element: kind === 'person' ? <HeaderSearch /> : <h1>Person</h1>,
+            element:
+              kind === 'person' ? <Search headingLevel={2} /> : <h1>Person</h1>,
           },
         ],
         { initialEntries: [path] }
       );
       render(<RouterProvider router={router} />);
-      if (kind !== 'home') {
-        fireEvent.click(
-          screen.getByRole('button', {
-            name: 'Search movies, series and people',
-          })
-        );
-      }
 
       const input = screen.getByRole('combobox', {
         name: 'Search movies, series and people',
@@ -120,18 +114,18 @@ describe.each(['home', 'movie', 'person'])(
 
       expect(
         within(list).getByRole('group', { name: 'Movies' })
-      ).toHaveTextContent('Alien1979');
+      ).toHaveTextContent('Alien 1979');
       expect(
         within(list).getByRole('group', { name: 'People' })
-      ).toHaveTextContent('Sigourney WeaverActing');
+      ).toHaveTextContent('Sigourney Weaver Acting');
       expect(
         within(list)
           .getAllByRole('option')
           .map((option) => option.textContent)
       ).toEqual([
-        'Alien1979',
+        'Alien 1979',
         'Missing poster',
-        'Sigourney WeaverActing',
+        'Sigourney Weaver Acting',
         'Missing portrait',
       ]);
       expect(list.querySelectorAll('.image-placeholder')).toHaveLength(2);
@@ -191,7 +185,7 @@ describe.each(['home', 'movie', 'person'])(
       const { input, type, router } = setup();
       type('Al');
       await tick();
-      const option = screen.getByRole('option', { name: 'Alien, 1979' });
+      const option = screen.getByRole('option', { name: 'Alien 1979' });
       fireEvent.mouseDown(option);
 
       expect(input).toHaveFocus();
@@ -232,14 +226,6 @@ describe.each(['home', 'movie', 'person'])(
 
         expect(screen.queryByRole('listbox')).toBeNull();
         expect(input).not.toHaveAttribute('aria-activedescendant');
-
-        if (kind !== 'home' && dismissal === 'Escape') {
-          expect(
-            screen.getByRole('button', {
-              name: 'Search movies, series and people',
-            })
-          ).toHaveFocus();
-        }
       }
     );
 
@@ -327,7 +313,7 @@ test('caps each suggestion group at six options', async () => {
   expect(screen.getAllByRole('option')).toHaveLength(6);
 });
 
-test.each(['home', 'header', 'mobile'])(
+test.each(['home', 'mobile'])(
   'Series suggestions share keyboard, focus and navigation behavior in %s search',
   async (kind) => {
     if (kind === 'mobile') {
@@ -348,15 +334,10 @@ test.each(['home', 'header', 'mobile'])(
       ],
     });
     const router = createMemoryRouter([
-      { path: '/', element: kind === 'home' ? <Search /> : <HeaderSearch /> },
+      { path: '/', element: <Search /> },
       { path: '/series/:id', element: <h1>Series details</h1> },
     ]);
     render(<RouterProvider router={router} />);
-    if (kind !== 'home') {
-      fireEvent.click(
-        screen.getByRole('button', { name: 'Search movies, series and people' })
-      );
-    }
 
     const input = screen.getByRole('combobox');
     input.focus();
@@ -365,7 +346,7 @@ test.each(['home', 'header', 'mobile'])(
 
     expect(
       screen.getAllByRole('option').map((item) => item.textContent)
-    ).toEqual(['Movie', 'Series title2005', 'Person']);
+    ).toEqual(['Movie', 'Series title 2005', 'Person']);
     expect(
       screen.getByRole('group', { name: 'Series' }).querySelector('img')
     ).toHaveAttribute('src', '/series.jpg');
@@ -375,7 +356,7 @@ test.each(['home', 'header', 'mobile'])(
     fireEvent.keyDown(input, { key: 'ArrowDown' });
 
     expect(
-      screen.getByRole('option', { name: 'Series title, 2005' })
+      screen.getByRole('option', { name: 'Series title 2005' })
     ).toHaveAttribute('aria-selected', 'true');
 
     fireEvent.keyDown(input, { key: 'Enter' });
@@ -398,14 +379,11 @@ test.each(['movie', 'person'] as const)(
       },
     });
     const router = createMemoryRouter([
-      { path: '/', element: <HeaderSearch /> },
+      { path: '/', element: <Search /> },
       { path: '/movie/:id', element: <h1>Selected movie</h1> },
       { path: '/person/:id', element: <h1>Selected person</h1> },
     ]);
     render(<RouterProvider router={router} />);
-    fireEvent.click(
-      screen.getByRole('button', { name: 'Search movies, series and people' })
-    );
     const input = screen.getByRole('combobox');
     fireEvent.change(input, { target: { value: 'alien' } });
     await tick();
@@ -444,13 +422,10 @@ test('empty successful group with failed sibling avoids misleading no-suggestion
     },
   });
   const router = createMemoryRouter([
-    { path: '/', element: <HeaderSearch /> },
+    { path: '/', element: <Search /> },
     { path: '/search/:query', element: <h1>Search results</h1> },
   ]);
   render(<RouterProvider router={router} />);
-  fireEvent.click(
-    screen.getByRole('button', { name: 'Search movies, series and people' })
-  );
   const input = screen.getByRole('combobox');
   fireEvent.change(input, { target: { value: 'alien' } });
   await tick();

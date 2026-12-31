@@ -82,7 +82,7 @@ test('renders accessible navigation using the shared instance', () => {
   render(
     <I18nextProvider i18n={i18n}>
       <MemoryRouter>
-        <PrimaryNavigation mode="home" activeView="discover" />
+        <PrimaryNavigation mode="site" />
       </MemoryRouter>
     </I18nextProvider>
   );

@@ -19,8 +19,9 @@ API test files follow the `*.spec.ts` naming. Web test files use `*.test.ts` or
 `*.test.tsx`. The web and API test suites are the source of behavioral coverage;
 the e2e suite exercises the API without TMDB.
 
-The repository has no browser end-to-end framework and no automated accessibility
-scanner. See [UI](ui.md) for accessibility verification status.
+The repository has no browser end-to-end framework or route-wide accessibility
+scanner. Focused axe-core checks run in the web Vitest suite; see
+[accessibility](accessibility.md) for their scope and manual verification status.
 
 ## Commands
 
@@ -77,6 +78,6 @@ are not a substitute for the full checks.
 
 ## Known gaps
 
-- No accessibility, browser, or visual regression automation runs in the repository.
+- No browser, responsive, or visual regression automation runs in the repository.
 - Physical devices, screen readers, and real-browser matrices are not part of any suite.
 - The API e2e suite does not cover the deployed CloudFront and API Gateway path.

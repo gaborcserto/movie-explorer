@@ -86,49 +86,33 @@ test('preserves page-specific dark hero treatments without detail backdrops', ()
   expect(detailsStylesheet.toString()).not.toContain('detail-page__backdrop');
 });
 
-test('aligns shared Header, Search and detail content geometry', () => {
-  const detailsPadding = declarationsFor(detailsStylesheet, '.movie-details');
-  const appHeaderPadding = declarationsFor(appStylesheet, '.app-header__inner');
+test('uses the same responsive container for the header, navigation and page content', () => {
+  const container = declarationsFor(appStylesheet, '.container');
+  const compactContainer = declarationsFor(
+    appStylesheet,
+    '.container',
+    '(width <= 1024px)'
+  );
+  const appHeader = declarationsFor(appStylesheet, '.app-header');
+  const appHeaderInner = declarationsFor(appStylesheet, '.app-header__inner');
 
-  expect(appHeaderPadding['min-height']).toBe('44px');
-  expect(appHeaderPadding['padding-top']).toBe('10px');
-  expect(detailsPadding['padding-inline']).toBe('60px');
-  expect(appHeaderPadding['padding-inline']).toBe('60px');
-  expect(
-    declarationsFor(
-      appStylesheet,
-      '.app-header__inner',
-      '(width > 480px) and (width < 1200px)'
-    )['padding-inline']
-  ).toBe('0');
-  expect(
-    declarationsFor(appStylesheet, '.App--details > .app-header').background
-  ).toBe('transparent');
-  expect(
-    declarationsFor(appStylesheet, '.App--details > .detail-page')['grid-area']
-  ).toBe('1/1');
-  expect(
-    declarationsFor(appStylesheet, '.App--details > .route-loading')[
-      'grid-area'
-    ]
-  ).toBe('1/1');
-  expect(
-    declarationsFor(appStylesheet, '.app-header--search .app-header__inner')
-  ).toEqual({});
-  expect(
-    declarationsFor(appStylesheet, '.app-header--search .app-header__brand')
-  ).toEqual({});
-
-  [
-    ['(max-width: 991.98px)', '20px'],
-    ['(max-width: 767.98px)', '10px'],
-  ].forEach(([mediaQuery, padding]) => {
-    expect(
-      declarationsFor(detailsStylesheet, '.movie-details', mediaQuery)[
-        'padding-inline'
-      ]
-    ).toBe(padding);
+  expect(container).toMatchObject({
+    'box-sizing': 'border-box',
+    'max-width': '1600px',
+    'padding-inline': '60px',
+    width: 'min(100% - 32px, 1600px)',
   });
+  expect(compactContainer['padding-inline']).toBe('16px');
+  expect(appHeader.position).toBe('absolute');
+  expect(appHeaderInner['min-height']).toBe('44px');
+  expect(appHeaderInner['padding-top']).toBe('10px');
+  expect(appHeaderInner['padding-inline']).toBeUndefined();
+  expect(
+    declarationsFor(detailsStylesheet, '.movie-details')['padding-inline']
+  ).toBeUndefined();
+  expect(declarationsFor(appStylesheet, '.App--search')).toEqual({});
+  expect(declarationsFor(appStylesheet, '.App--details')).toEqual({});
+  expect(declarationsFor(appStylesheet, '.App--library')).toEqual({});
 
   expect(declarationsFor(stylesheet, '.header__title').padding).toBe(
     '114px 0 24px'
@@ -155,61 +139,6 @@ test('aligns shared Header, Search and detail content geometry', () => {
   expect(
     declarationsFor(stylesheet, '.header__search__input:focus')['border-color']
   ).toBe('rgba(206, 68, 60, 0.65)');
-});
-
-test('overlays expanded detail search over the brand only on narrow screens', () => {
-  const mobileQuery = '(width <= 480px)';
-  const mobileHeader = declarationsFor(
-    appStylesheet,
-    '.app-header__inner:has(.detail-search)',
-    mobileQuery
-  );
-  const collapsedSearch = declarationsFor(
-    appStylesheet,
-    '.app-header__actions:has(.detail-search) > .detail-search',
-    mobileQuery
-  );
-  const expandedHeader = declarationsFor(
-    appStylesheet,
-    '.app-header__inner:has(.detail-search__form--expanded)',
-    mobileQuery
-  );
-  const expandedActions = declarationsFor(
-    appStylesheet,
-    '.app-header__inner:has(.detail-search__form--expanded) > .app-header__actions',
-    mobileQuery
-  );
-  const expandedSearch = declarationsFor(
-    appStylesheet,
-    '.app-header__inner:has(.detail-search__form--expanded) .detail-search',
-    mobileQuery
-  );
-
-  expect(mobileHeader['padding-inline']).toBe('0');
-  expect(collapsedSearch).toMatchObject({
-    flex: '0 0 44px',
-    'max-width': '44px',
-    width: '44px',
-  });
-  expect(expandedHeader).toMatchObject({
-    position: 'relative',
-  });
-  expect(expandedActions).toMatchObject({
-    'max-width': 'none',
-    position: 'absolute',
-    'inset-inline': '0',
-    top: '0',
-    width: 'auto',
-    'z-index': '5',
-  });
-  expect(expandedSearch).toMatchObject({
-    flex: '1 1 auto',
-    'max-width': 'none',
-    width: 'auto',
-  });
-  expect(declarationsFor(appStylesheet, '.app-header__brand').flex).toBe(
-    '0 0 auto'
-  );
 });
 
 test('allows unbroken queries to wrap in result context and empty states', () => {

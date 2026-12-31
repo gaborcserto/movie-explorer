@@ -1,4 +1,4 @@
-# Roadmap and project status
+﻿# Roadmap and project status
 
 This page records what is implemented, what is limited, what is known to be wrong, and
 what is planned. It does not set dates. Release readiness is stated separately below.
@@ -17,6 +17,7 @@ what is planned. It does not set dates. Release readiness is stated separately b
 | 08  | Security, Accessibility & Performance Review       | Planned   |
 | 09  | Production Readiness & AWS Deployment              | Planned   |
 | 10  | v1.0 Release                                       | Planned   |
+| 11  | Language-dependent Movie & Series News             | Completed |
 
 ### Completed work
 
@@ -32,12 +33,17 @@ what is planned. It does not set dates. Release readiness is stated separately b
 - **Recommendations.** Home pools, Favorites-based personalization, title Similar and
   Recommendations rows, and movie collections. See [recommendations](recommendations.md).
 - **HOME-01, Recently Viewed.** The homepage shows up to 20 recently opened Movies, Series,
-  and Persons directly below Recommendations, stored in this browser's `localStorage` only.
+  and Persons after Latest News, stored in this browser's `localStorage` only.
   Entries are recorded when a detail page loads successfully. The section is hidden when
   the history is empty. Arrows appear only when the cards overflow the row. The history does
   not sync across browsers or tabs, and it is not available without browser storage.
   Verification covers unit and integration tests and a browser check with seeded storage; the
   live API path was not exercised in this environment.
+- **NEWS-01–07, Movie & Series News.** Adapted the Weather App RSS boundary, verified six
+  selected live feeds across English and Hungarian, added the News API and language-isolated
+  cache, shared cards, homepage and `/news` layouts, the global preference, and localized
+  navigation. RSS access is verified, but publisher syndication and image reuse terms remain
+  unconfirmed. Current checks and responsive screenshot paths are reported with this change.
 - **Localization.** English and Hungarian UI strings, and TMDB content requested in the
   selected language.
 - **AWS repository foundation.** CDK stack, Lambda packaging, edge functions, and a
@@ -50,14 +56,13 @@ what is planned. It does not set dates. Release readiness is stated separately b
 - Filters: no age certification, country of origin, or original language filters.
 - Text search supports a smaller filter set. Series runtime filters use TMDB episode runtime.
 - Recommendations are built from TMDB Similar, Recommendations, and popular or top-rated pools.
-- Several accessibility items are open: no skip link, no automated accessibility checks,
-  and no recorded screen reader or device testing.
+- Accessibility work is partial: a skip link and focused axe-core checks are in place, but
+  full route/state, screen-reader, zoom, forced-colors, and device acceptance remain open.
 - The web app has one light theme.
 
 ## Known issues
 
-These are findings from documentation review. They were not fixed in this task, because
-the task was documentation-only.
+These are findings from code and documentation review. Some predate the News feature.
 
 | Area                          | Finding                                                                                                                                                                                    | Reference                                             |
 | ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------- |
@@ -68,7 +73,7 @@ the task was documentation-only.
 | Secrets in Lambda             | TMDB and OMDb secrets are resolved into the Lambda environment.                                                                                                                            | [security](security.md#known-gaps)                    |
 | Web test timing under load    | Async UI tests use the default one-second `findBy` and five-second test budgets. When several full web suites run at once, some time out. One header-search identity failure was seen once during a gate run and was not reproduced in later runs. | [testing](testing.md) |
 | Rate limiting                 | No application-level limiter and no WAF.                                                                                                                                                   | [security](security.md#rate-limiting-and-abuse)       |
-| Accessibility                 | No skip link; no automated accessibility or browser test coverage.                                                                                                                         | [UI](ui.md#gaps)                                      |
+| Accessibility                 | Partial audit; WAVE, NVDA, full browser-state, zoom, and assistive-technology checks remain open.                                                                                            | [Accessibility audit](accessibility.md)               |
 
 ## Planned work
 

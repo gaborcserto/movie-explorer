@@ -15,7 +15,7 @@ vi.mock('../../util/apiUtils', async (importOriginal) => ({
 beforeEach(() => {
   localStorage.clear();
   usePreferencesStore.setState({
-    preferences: { language: 'en-US', region: 'US' },
+    preferences: { language: 'en-US', region: 'US', newsEnabled: true },
   });
   useBrowsingPreferences.setState({
     hideWatched: false,
@@ -81,7 +81,9 @@ test('persists global and region-specific selections and closes on navigation', 
   );
   await userEvent.click(screen.getByRole('button', { name: 'Menu' }));
   const netflix = await screen.findByRole('button', { name: 'Netflix' });
-  const hide = screen.getByRole('button', { name: 'Hide watched titles' });
+  const hide = screen.getByRole('button', {
+    name: 'Watched: Hide watched titles',
+  });
   expect(hide).toHaveAttribute('aria-pressed', 'false');
   expect(netflix).toHaveAttribute('aria-pressed', 'true');
   await userEvent.click(netflix);
@@ -149,6 +151,124 @@ test('labels the drawer navigation landmark separately from the page navigation'
   expect(
     within(dialog).getByRole('navigation', { name: 'Site navigation' })
   ).toBeInTheDocument();
+});
+
+test('uses independent toggle buttons for Watched and News', async () => {
+  const user = userEvent.setup();
+  render(
+    <MemoryRouter>
+      <Header />
+    </MemoryRouter>
+  );
+  await user.click(screen.getByRole('button', { name: 'Menu' }));
+  const dialog = await screen.findByRole('dialog', { name: 'Menu' });
+  const newsLink = within(dialog).getByRole('link', { name: 'News' });
+  const newsSetting = within(dialog).getByRole('button', {
+    name: 'News: show or hide Latest News',
+  });
+  const watchedSetting = within(dialog).getByRole('button', {
+    name: 'Watched: Hide watched titles',
+  });
+
+  expect(newsLink.querySelectorAll('svg')).toHaveLength(1);
+  expect(newsSetting).toHaveAttribute('aria-pressed', 'true');
+  expect(watchedSetting).toHaveAttribute('aria-pressed', 'false');
+  expect(newsSetting).toHaveTextContent('News');
+  expect(newsSetting.parentElement).toHaveClass('navigation-drawer__toggles');
+  expect(watchedSetting.parentElement).toBe(newsSetting.parentElement);
+  expect(newsSetting).toHaveAttribute('data-tooltip', 'Hide news');
+  expect(
+    newsSetting.compareDocumentPosition(
+      within(dialog).getByRole('heading', { name: 'My Services' })
+    )
+  ).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+
+  await user.click(newsSetting);
+
+  expect(newsSetting).toHaveAttribute('aria-pressed', 'false');
+  expect(within(dialog).queryByRole('link', { name: 'News' })).toBeNull();
+  expect(usePreferencesStore.getState().preferences.newsEnabled).toBe(false);
+  expect(localStorage.getItem('movie-explorer.preferences.v1')).toContain(
+    '"newsEnabled":false'
+  );
+
+  await act(async () => {
+    usePreferencesStore.getState().updatePreferences({ language: 'hu-HU' });
+  });
+
+  expect(usePreferencesStore.getState().preferences.newsEnabled).toBe(false);
+  expect(
+    JSON.parse(localStorage.getItem('movie-explorer.preferences.v1') ?? '{}')
+  ).toMatchObject({ language: 'hu-HU', newsEnabled: false });
+});
+
+test('toggles Watched and News independently and persists both preferences', async () => {
+  const user = userEvent.setup();
+  render(
+    <MemoryRouter>
+      <Header />
+    </MemoryRouter>
+  );
+  await user.click(screen.getByRole('button', { name: 'Menu' }));
+
+  const watched = screen.getByRole('button', {
+    name: 'Watched: Hide watched titles',
+  });
+  const news = screen.getByRole('button', {
+    name: 'News: show or hide Latest News',
+  });
+
+  await user.click(watched);
+  expect(watched).toHaveAttribute('aria-pressed', 'true');
+  expect(news).toHaveAttribute('aria-pressed', 'true');
+
+  await user.click(news);
+  expect(watched).toHaveAttribute('aria-pressed', 'true');
+  expect(news).toHaveAttribute('aria-pressed', 'false');
+
+  await user.click(watched);
+  expect(watched).toHaveAttribute('aria-pressed', 'false');
+  expect(news).toHaveAttribute('aria-pressed', 'false');
+
+  expect(
+    JSON.parse(localStorage.getItem('movie-explorer.preferences.v1') ?? '{}')
+  ).toMatchObject({ newsEnabled: false });
+  expect(
+    JSON.parse(
+      localStorage.getItem('movie-explorer.browsing-preferences.v1') ?? '{}'
+    )
+  ).toMatchObject({ hideWatched: false });
+});
+
+test('localizes the concise settings labels and accessible News name', async () => {
+  render(
+    <MemoryRouter>
+      <Header />
+    </MemoryRouter>
+  );
+  await userEvent.click(screen.getByRole('button', { name: 'Menu' }));
+
+  expect(
+    screen.getByRole('button', { name: 'Watched: Hide watched titles' })
+  ).toHaveTextContent('Watched');
+  expect(
+    screen.getByRole('button', { name: 'News: show or hide Latest News' })
+  ).toHaveTextContent('News');
+
+  act(() =>
+    usePreferencesStore.getState().updatePreferences({ language: 'hu-HU' })
+  );
+
+  expect(
+    screen.getByRole('button', {
+      name: 'Megnézett: Megnézett címek elrejtése',
+    })
+  ).toHaveTextContent('Megnézett');
+  expect(
+    screen.getByRole('button', {
+      name: 'Hírek: legfrissebb hírek megjelenítése vagy elrejtése',
+    })
+  ).toHaveTextContent('Hírek');
 });
 
 test('shows featured and selected services compactly and expands to the full catalog without new requests', async () => {

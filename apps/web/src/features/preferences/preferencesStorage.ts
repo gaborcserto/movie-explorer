@@ -3,10 +3,15 @@ import type {
   GuestPreferences,
 } from '@movie-explorer/contracts';
 
+export interface Preferences extends GuestPreferences {
+  newsEnabled: boolean;
+}
+
 export const preferencesKey = 'movie-explorer.preferences.v1';
-export const defaultPreferences: GuestPreferences = {
+export const defaultPreferences: Preferences = {
   language: 'en-US',
   region: 'US',
+  newsEnabled: true,
 };
 
 export function isContentLanguage(value: unknown): value is ContentLanguage {
@@ -31,21 +36,28 @@ export function isGuestPreferences(value: unknown): value is GuestPreferences {
 }
 
 // Storage access stays behind this boundary so account persistence can be added later.
-export function readPreferences(): GuestPreferences {
+export function readPreferences(): Preferences {
   try {
     const value: unknown = JSON.parse(
       localStorage.getItem(preferencesKey) ?? 'null'
     );
 
     return isGuestPreferences(value)
-      ? { language: value.language, region: value.region }
+      ? {
+          language: value.language,
+          region: value.region,
+          newsEnabled:
+            'newsEnabled' in value && typeof value.newsEnabled === 'boolean'
+              ? value.newsEnabled
+              : true,
+        }
       : { ...defaultPreferences };
   } catch {
     return { ...defaultPreferences };
   }
 }
 
-export function savePreferences(preferences: GuestPreferences): boolean {
+export function savePreferences(preferences: Preferences): boolean {
   try {
     localStorage.setItem(preferencesKey, JSON.stringify(preferences));
 

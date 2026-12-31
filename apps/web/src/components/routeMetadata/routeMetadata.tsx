@@ -40,6 +40,8 @@ export default function RouteMetadata() {
       title = t('ui.search_results');
     } else if (pathname === '/library') {
       title = t('ui.library');
+    } else if (pathname === '/news') {
+      title = t('news.title');
     } else if (/^\/(movie|series|person)\//.test(pathname)) {
       title = t('ui.details');
     }

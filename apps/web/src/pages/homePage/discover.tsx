@@ -20,6 +20,7 @@ import {
   resolveSelectedServiceIds,
 } from '../../features/streaming/featuredStreamingProviders';
 import useBrowsingPreferences from '../../features/preferences/browsingPreferences';
+import LatestNews from './latestNews';
 import './discover.scss';
 
 const categoryTabs = ['Trending', 'Popular', 'New', 'Upcoming'] as const;
@@ -364,6 +365,7 @@ export default function DiscoverPage() {
             )}
         </section>
         <HomeRecommendations />
+        <LatestNews />
         <RecentlyViewed />
       </div>
     </div>

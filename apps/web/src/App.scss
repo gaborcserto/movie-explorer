@@ -36,59 +36,19 @@
   flex-direction: column;
   font-family: Montserrat, sans-serif;
   min-height: 100vh;
-}
-
-.App--search {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-
-  > .app-header--search,
-  > .main {
-    grid-area: 1 / 1;
-  }
-
-  > .app-header--search {
-    align-self: start;
-    background: transparent;
-  }
-}
-
-.App--details {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-
-  > .app-header,
-  > .detail-page,
-  > .route-loading {
-    grid-area: 1 / 1;
-  }
-
-  > .app-header {
-    align-self: start;
-    background: transparent;
-  }
-}
-
-.App--library {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-
-  > .app-header,
-  > .main {
-    grid-area: 1 / 1;
-  }
-
-  > .app-header {
-    align-self: start;
-    background: transparent;
-  }
+  position: relative;
 }
 
 .container {
   box-sizing: border-box;
   margin: 0 auto;
   max-width: 1600px;
+  padding-inline: 60px;
   width: min(calc(100% - 32px), 1600px);
+
+  @media (width <= 1024px) {
+    padding-inline: 16px;
+  }
 }
 
 .btn {
@@ -214,9 +174,10 @@
 }
 
 .app-header {
-  background: $grey-3;
   flex: 0 0 auto;
-  position: relative;
+  inset: 0 0 auto;
+  position: absolute;
+  width: 100%;
   z-index: 3;
 
   &__inner {
@@ -224,7 +185,6 @@
     display: flex;
     height: 100%;
     justify-content: space-between;
-    padding-inline: 60px;
     padding-top: 10px;
     min-height: 44px;
   }
@@ -239,12 +199,6 @@
     flex: 0 0 auto;
     gap: 0.5rem;
     margin-left: auto;
-
-    &:has(.detail-search) {
-      flex: 1 1 540px;
-      max-width: 540px;
-      min-width: 0;
-    }
   }
 
   &__menu {
@@ -325,48 +279,109 @@
   }
 
   .detail-search {
-    flex: 1 1 440px;
+    flex: 0 0 44px;
+    position: relative;
+    z-index: 4;
+
+    &__trigger {
+      align-items: center;
+      background: transparent;
+      border: 0;
+      color: $red-text;
+      cursor: pointer;
+      display: inline-flex;
+      height: 44px;
+      justify-content: center;
+      width: 44px;
+
+      &:focus-visible {
+        outline: 2px solid $red-action;
+        outline-offset: -2px;
+      }
+    }
+
+    &__form {
+      background: $black;
+      border: 1px solid $grey-1;
+      border-radius: 8px;
+      opacity: 0;
+      padding: 8px;
+      pointer-events: none;
+      position: absolute;
+      right: 0;
+      top: calc(100% + 8px);
+      transform: translateY(-4px);
+      transition:
+        opacity 160ms ease,
+        transform 160ms ease;
+      visibility: hidden;
+      width: min(320px, calc(100vw - 32px));
+
+      &--expanded {
+        opacity: 1;
+        pointer-events: auto;
+        transform: translateY(0);
+        visibility: visible;
+      }
+    }
+
+    input {
+      background: $grey-2;
+      border: 1px solid $grey-1;
+      border-radius: 5px;
+      color: $white;
+      min-height: 44px;
+      padding: 0 12px;
+      width: 100%;
+
+      &:focus-visible {
+        outline: 2px solid $red-action;
+        outline-offset: 2px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      &__form {
+        transition: none;
+      }
+    }
   }
+}
 
-  @media (width > 480px) and (width < 1200px) {
-    &__inner {
-      padding-inline: 0;
+.app-header--compact {
+  background-color: $black;
+  background-image:
+    linear-gradient(rgb(0 0 0 / 0.85), rgb(0 0 0 / 0.85)),
+    url('./assets/img/movie-posters-background.webp');
+  background-position: 50% 0;
+  background-size: cover;
+
+  @media (width <= 767.98px) {
+    background-image:
+      linear-gradient(rgb(0 0 0 / 0.85), rgb(0 0 0 / 0.85)),
+      url('./assets/img/movie-posters-background-mobile.webp');
+  }
+}
+
+.App--compact .search-toolbar {
+  margin-top: 54px;
+}
+
+@media (width <= 390px) {
+  .app-header--compact {
+    .app-header__brand {
+      font-size: 14px;
+    }
+
+    .app-header__actions {
+      gap: 4px;
     }
   }
+}
 
-  @media (width <= 480px) {
-    &__inner:has(.detail-search) {
-      padding-inline: 0;
-    }
-
-    &__actions:has(.detail-search) {
-      gap: 0;
-
-      > .detail-search {
-        flex: 0 0 44px;
-        max-width: 44px;
-        width: 44px;
-      }
-    }
-
-    &__inner:has(.detail-search__form--expanded) {
-      position: relative;
-
-      > .app-header__actions {
-        max-width: none;
-        position: absolute;
-        inset-inline: 0;
-        top: 0;
-        width: auto;
-        z-index: 5;
-      }
-
-      .detail-search {
-        flex: 1 1 auto;
-        max-width: none;
-        width: auto;
-      }
-    }
+@media (width <= 360px) {
+  .app-header--compact .app-header__actions {
+    gap: 0;
   }
 }
 

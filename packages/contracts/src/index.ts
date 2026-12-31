@@ -89,3 +89,4 @@ export type {
 
 export type { SeriesGenre, SeriesGenres } from './series';
 export type { ContentLanguage, GuestPreferences } from './localization';
+export type { NewsArticle, NewsMediaType, NewsResponse } from './news';

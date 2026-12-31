@@ -88,6 +88,32 @@ Applied roles:
   background. Its hover and focus use the exception above, and its layout is fixed. Filter
   chip hover text stays white so the trigger keeps its appearance.
 
+## Image loading
+
+- `MovieImage` is the shared TMDB image renderer. It uses native lazy loading by
+  default, asynchronous decoding, a reserved media wrapper, and the existing
+  placeholder and error fallback. Use eager loading only for content visible at
+  the initial route render.
+- Detail hero posters are eager and receive high fetch priority. Their `srcSet`
+  comes from the API's supported TMDB poster and profile variants; the browser
+  selects a candidate from the rendered size and device pixel ratio.
+- The homepage featured carousel assigns image sources only to its active slide
+  and immediate neighbors. Only the active slide receives high fetch priority.
+  This keeps adjacent navigation warm without fetching the complete carousel.
+- Card posters use the API-provided responsive poster candidates where present.
+  The API's standard `w500` URL remains the fallback for lists that do not
+  provide candidates. Search result and person list cards also receive profile
+  candidates at `w185` and `h632`; cast and crew use the same supported variants.
+- Gallery thumbnails are lazy and use the API's thumbnail URL. The lightbox
+  attaches the full-size URL only while the selected photo is open; it does not
+  preload the full gallery.
+- News images are publisher URLs with no reliable alternate candidates. Keep
+  them lazy and preserve the 16:9 image frame; do not construct resized URLs.
+- Provider logos are lazy because they appear in lists and drawers. Local
+  provider artwork remains preferred where the application has a matching logo.
+- The shared header collage is a CSS background image, with a mobile asset at
+  the existing breakpoint. It is decorative and does not need image semantics.
+
 ## Localization
 
 - Supported UI languages are English (`en-US`, default) and Hungarian (`hu-HU`).
@@ -97,6 +123,8 @@ Applied roles:
 - No browser language detection is used. A first visit starts in English.
 - Titles, overviews, and genres come from TMDB in the selected language, where TMDB
   provides them. Some text can therefore remain in English.
+- News follows the selected UI language and uses no cross-language fallback. Its single
+  global enabled setting is stored with the existing preferences in `localStorage`.
 
 ## Routing and metadata
 
@@ -112,6 +140,7 @@ Applied roles:
 | Area              | Implementation                                                                                                     |
 | ----------------- | ------------------------------------------------------------------------------------------------------------------ |
 | Native controls   | Buttons, links, and form controls are used where they fit                                                          |
+| Skip navigation   | A visible-on-focus link targets the route main landmark and moves focus there                                     |
 | Dialogs           | The navigation drawer and the photo and video lightboxes use dialog semantics. The lightboxes close on Escape.     |
 | Focus             | Focus moves into dialogs and panels when they open                                                                 |
 | Live updates      | `aria-live` regions announce loading and result changes in several components                                      |
@@ -122,11 +151,10 @@ Applied roles:
 
 ### Gaps
 
-- There is no skip link to the main content.
-- No automated accessibility checks run in the repository. Checks such as axe are not
-  part of the test suite.
-- Screen reader, physical device, and browser matrix testing are not recorded in the
-  repository. The [roadmap](roadmap.md) lists them as open work.
+- WAVE, NVDA, text-spacing, 200% text resizing, 400% browser zoom, forced colors,
+  and cross-browser acceptance are not recorded. See the [accessibility audit](accessibility.md).
+- Vitest runs a focused axe-core accessible-name check and a skip-link focus regression.
+  The repository still has no browser end-to-end framework or route-wide CI accessibility scan.
 
 ## Performance notes
 
@@ -148,6 +176,61 @@ Applied roles:
   only when its last consumer leaves, so a request another section still awaits keeps running.
 - **Backend caches** are unchanged. Those are the seed lists, title details, discovery feeds,
   and pools described in [recommendations](recommendations.md) and [TMDB integration](tmdb-integration.md).
+- **News** has a five-minute fresh cache per configured source and a 30-minute stale fallback
+  during source failures. Browser responses are shared for one minute by language, page, and
+  limit. Turning News off aborts its last pending browser subscription and prevents new requests.
+
+## News
+
+The API owns a fixed RSS registry in `apps/api/src/news/news-sources.ts`; callers cannot supply
+feed URLs. The current configuration has four distinct publisher names per language (English:
+Variety, Collider, The Hollywood Reporter, and Deadline; Hungarian: Mafab, Filmtekercs,
+Sorozatjunkie, and IGN Hungary). Variety, The Hollywood Reporter, and Deadline each use separate
+film and television feeds where configured. A direct live check on 2026-12-31 returned HTTP 200
+and parsed recent entries from all 11 configured feeds. The aggregate service returned 80 unique
+Hungarian and 62 unique English relevant articles, with all four configured publishers represented
+per language. These observations are time-specific and do not establish publisher syndication or
+image reuse permissions.
+
+| Publisher | Language | Configured feeds |
+| --- | --- | --- |
+| Variety | English | `https://variety.com/v/film/feed/`, `https://variety.com/v/tv/feed/` |
+| Collider | English | `https://collider.com/feed/` |
+| The Hollywood Reporter | English | `https://www.hollywoodreporter.com/movies/movie-news/feed/`, `https://www.hollywoodreporter.com/tv/tv-news/feed/` |
+| Deadline | English | `https://deadline.com/v/film/feed/`, `https://deadline.com/v/tv/feed/` |
+| Mafab | Hungarian | `https://www.mafab.hu/rss.php` |
+| Filmtekercs | Hungarian | `https://www.filmtekercs.hu/feed/` |
+| Sorozatjunkie | Hungarian | `https://www.sorozatjunkie.hu/feed/` |
+| IGN Hungary | Hungarian | `https://hu.ign.com/feed.xml` |
+
+The API accepts RSS and Atom, normalizes dates and HTTPS article links, strips markup from
+summaries, and deduplicates canonical article URLs across feeds. It reads image metadata from
+image enclosures, `media:content`, `media:thumbnail`, Atom image enclosures, and feed descriptions;
+image URLs must use a host allowed by that source. Feed categories and article paths classify
+movies and TV. A source may supply a default type for category-specific feeds. Unrelated categories
+are excluded; relevant uncategorized stories remain in All.
+
+Per-source refreshes run concurrently with shared in-flight requests, an eight-second timeout,
+bounded response size, three same-host redirects, a five-minute fresh cache, and a 30-minute stale
+fallback. One publisher failure does not block the rest. The dedicated News response stays bounded
+to 500 articles. The first 48 recent articles are interleaved by publisher so the initial page can
+show more than the highest-volume sources; each publisher's items retain date order, and later
+articles remain chronological. The homepage applies image eligibility first, then uses the same
+bounded diversity window before its 12-article cap. Publisher placeholders never qualify for the
+homepage.
+
+The News page uses equal-width CSS columns (four at 1024px and up, two from 576px through 1023px,
+and one below 576px). Cards keep natural heights and avoid column breaks. DOM and focus order follow
+the same top-to-bottom column sequence. Image-less stories render text-only unless a trusted source
+configuration supplies a separate `publisherPlaceholderUrl`; the current registry has no approved
+publisher logo asset, so Sorozatjunkie remains text-only. Placeholder images are decorative and
+remain separate from article images. Publisher image usage conditions were not established in this
+change.
+
+The main drawer keeps Watched and News as independent, persisted toggle buttons. Their visible
+labels are Watched / News in English and Megnézett / Hírek in Hungarian; localized accessible names
+describe the setting, and tooltips describe the available action. Turning News off removes its
+navigation entries and homepage section and prevents new News requests.
 
 Measured in the development environment with Strict Mode, against the live API:
 

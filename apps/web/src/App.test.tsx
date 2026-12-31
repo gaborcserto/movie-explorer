@@ -15,6 +15,9 @@ import type {
 } from '@movie-explorer/contracts';
 
 import App from './App';
+import getNews from './features/news/newsApi';
+import usePreferencesStore from './features/preferences/preferencesStore';
+import { defaultPreferences } from './features/preferences/preferencesStorage';
 import {
   getMovie as originalGetMovie,
   getMovies as originalGetMovies,
@@ -26,6 +29,7 @@ import {
 } from './util/apiUtils';
 
 vi.mock('./util/apiUtils');
+vi.mock('./features/news/newsApi', () => ({ default: vi.fn() }));
 vi.mock('./pages/seriesPage', () => ({
   default: () => <h1>Series page</h1>,
 }));
@@ -110,6 +114,11 @@ describe('<App />', () => {
   afterEach(() => vi.restoreAllMocks());
 
   beforeEach(() => {
+    localStorage.clear();
+    usePreferencesStore.setState({
+      preferences: { ...defaultPreferences },
+      persistenceFailed: false,
+    });
     getWatchProviders.mockResolvedValue({ providers: [] });
     vi.clearAllMocks();
     getMovies.mockResolvedValue(moviesResponse);
@@ -121,6 +130,13 @@ describe('<App />', () => {
     getDiscoverySection.mockResolvedValue(emptyDiscoveryResponse);
     getStreamingProviders.mockResolvedValue(streamingProviders);
     getPeople.mockResolvedValue(emptyPeopleResponse);
+    vi.mocked(getNews).mockResolvedValue({
+      articles: [],
+      page: 1,
+      limit: 12,
+      hasMore: false,
+      status: 'empty',
+    });
   });
 
   test('renders the original search homepage before discovery content', async () => {
@@ -141,7 +157,7 @@ describe('<App />', () => {
           .getByRole('navigation', { name: 'Main navigation' })
           .querySelectorAll('a')
       ).map((link) => link.textContent)
-    ).toEqual(['Home', 'Movies', 'Series', 'Library']);
+    ).toEqual(['Home', 'Movies', 'Series', 'News', 'Library']);
     expect(
       await screen.findByRole('heading', { name: 'Movies', level: 2 })
     ).toBeInTheDocument();
@@ -161,6 +177,160 @@ describe('<App />', () => {
     expect(getMovies).not.toHaveBeenCalled();
     // The featured hero and the Trending rows share one request for the same endpoint.
     expect(getDiscoverySection).toHaveBeenCalledTimes(1);
+  });
+
+  test('the skip link moves keyboard focus to the route main landmark', async () => {
+    const user = userEvent.setup();
+    renderApp('/');
+
+    const skipLink = screen.getByRole('link', {
+      name: 'Skip to main content',
+    });
+
+    expect(skipLink).toHaveAttribute('href', '#main-content');
+
+    skipLink.focus();
+    await user.keyboard('{Enter}');
+
+    expect(screen.getByRole('main')).toHaveFocus();
+  });
+
+  test('removes News navigation and the full homepage section immediately when disabled', async () => {
+    const user = userEvent.setup();
+    vi.mocked(getNews).mockImplementation(
+      (_page, _limit, signal) =>
+        new Promise((_resolve, reject) => {
+          signal?.addEventListener('abort', () => reject(new Error('aborted')));
+        })
+    );
+    renderApp('/');
+    const newsLink = await screen.findByRole('link', { name: 'News' });
+
+    expect(newsLink.querySelectorAll('svg')).toHaveLength(1);
+    expect(
+      await screen.findByRole('heading', { name: 'Latest News' })
+    ).toBeVisible();
+    const newsRequestSignal = vi.mocked(getNews).mock.calls[0]?.[2];
+
+    await user.click(screen.getByRole('button', { name: 'Menu' }));
+    await user.click(
+      screen.getByRole('button', {
+        name: 'News: show or hide Latest News',
+      })
+    );
+
+    expect(
+      screen.queryByRole('link', { name: 'News' })
+    ).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole('heading', { name: 'Latest News' })
+    ).not.toBeInTheDocument();
+    expect(screen.queryByRole('region', { name: 'Latest News' })).toBeNull();
+    expect(newsRequestSignal?.aborted).toBe(true);
+    expect(getNews).toHaveBeenCalledTimes(1);
+  });
+
+  test('returns Home immediately when News is disabled on the News page', async () => {
+    const user = userEvent.setup();
+    vi.mocked(getNews).mockImplementation(
+      (_page, _limit, signal) =>
+        new Promise((_resolve, reject) => {
+          signal?.addEventListener('abort', () => reject(new Error('aborted')));
+        })
+    );
+    renderApp('/news');
+
+    expect(
+      await screen.findByRole('heading', { name: 'Movie & Series News' })
+    ).toBeVisible();
+    await user.click(screen.getByRole('button', { name: 'Menu' }));
+    await user.click(
+      screen.getByRole('button', {
+        name: 'News: show or hide Latest News',
+      })
+    );
+
+    expect(await screen.findByLabelText('Current route')).toHaveTextContent(
+      '/'
+    );
+    expect(
+      screen.queryByRole('heading', { name: 'Movie & Series News' })
+    ).not.toBeInTheDocument();
+    expect(vi.mocked(getNews).mock.calls[0]?.[2]?.aborted).toBe(true);
+  });
+
+  test('redirects disabled direct News visits without leaving a browser history loop', async () => {
+    const user = userEvent.setup();
+    usePreferencesStore.getState().updatePreferences({ newsEnabled: false });
+    render(
+      <MemoryRouter initialEntries={['/search', '/news']} initialIndex={1}>
+        <RouteLocation />
+        <App />
+      </MemoryRouter>
+    );
+
+    expect(await screen.findByLabelText('Current route')).toHaveTextContent(
+      '/'
+    );
+    expect(getNews).not.toHaveBeenCalled();
+
+    await user.click(screen.getByRole('button', { name: 'Back' }));
+    expect(screen.getByLabelText('Current route')).toHaveTextContent('/search');
+    await user.click(screen.getByRole('button', { name: 'Forward' }));
+    expect(screen.getByLabelText('Current route')).toHaveTextContent('/');
+    expect(getNews).not.toHaveBeenCalled();
+  });
+
+  test('renders bounded Latest News and keeps the dedicated page in navigation', async () => {
+    vi.mocked(getNews).mockResolvedValue({
+      articles: [
+        {
+          id: 'latest-news-link',
+          title: 'A new film announcement',
+          summary: null,
+          url: 'https://variety.com/a-new-film-announcement',
+          imageUrl: 'https://variety.com/a-new-film-announcement.jpg',
+          sourceId: 'variety',
+          sourceName: 'Variety',
+          publishedAt: null,
+          language: 'en-US',
+          mediaTypes: ['movie'],
+        },
+      ],
+      page: 1,
+      limit: 12,
+      hasMore: false,
+      status: 'available',
+    });
+    const user = userEvent.setup();
+    renderApp('/');
+
+    await waitFor(() =>
+      expect(getNews).toHaveBeenCalledWith(1, 12, expect.any(AbortSignal), true)
+    );
+    const latestNewsHeading = await screen.findByRole('heading', {
+      name: 'Latest News',
+    });
+    expect(latestNewsHeading.closest('section')).toHaveTextContent(
+      'A new film announcement'
+    );
+    expect(
+      screen.queryByRole('link', { name: 'Show more' })
+    ).not.toBeInTheDocument();
+    expect(getNews).toHaveBeenCalledWith(1, 12, expect.any(AbortSignal), true);
+
+    await user.click(
+      within(
+        screen.getByRole('navigation', { name: 'Main navigation' })
+      ).getByRole('link', { name: 'News' })
+    );
+
+    expect(await screen.findByLabelText('Current route')).toHaveTextContent(
+      '/news'
+    );
+    expect(
+      await screen.findByRole('heading', { name: 'Movie & Series News' })
+    ).toBeVisible();
   });
 
   test('hides homepage discovery when a search or browsing tab is active', async () => {
@@ -225,9 +395,7 @@ describe('<App />', () => {
       throw new Error('The application header was not rendered.');
     }
 
-    expect(document.querySelector('.app-header')).toHaveClass(
-      'app-header--search'
-    );
+    expect(document.querySelector('.app-header')).toBeInTheDocument();
     expect(screen.getByTestId('search-component')).toBeVisible();
     expect(
       screen.getByPlaceholderText('What do you want to watch?')
@@ -243,6 +411,36 @@ describe('<App />', () => {
       })
     ).toHaveAttribute('href', '/search');
     expect(await screen.findByText('Sample Movie')).toBeInTheDocument();
+  });
+
+  test('restores the shared search hero on News and searches from that route', async () => {
+    const user = userEvent.setup();
+    renderApp('/news');
+
+    expect(document.querySelector('.app-header')).toBeInTheDocument();
+    expect(screen.getByTestId('search-component')).toBeVisible();
+    expect(
+      screen.getByRole('heading', { name: 'FIND YOUR NEXT STORY' })
+    ).toBeVisible();
+    expect(
+      screen.getByPlaceholderText('What do you want to watch?')
+    ).toBeVisible();
+    expect(screen.getByRole('button', { name: /^search$/i })).toBeVisible();
+    expect(
+      screen
+        .getByRole('navigation', { name: 'Main navigation' })
+        .querySelector('a[aria-current="page"]')
+    ).toHaveTextContent('News');
+
+    await user.type(
+      screen.getByPlaceholderText('What do you want to watch?'),
+      'Inception'
+    );
+    await user.click(screen.getByRole('button', { name: /^search$/i }));
+
+    expect(screen.getByLabelText('Current route')).toHaveTextContent(
+      '/search/Inception'
+    );
   });
 
   test('updates the route when a user searches', async () => {
@@ -273,7 +471,10 @@ describe('<App />', () => {
   test('renders movie details for movie routes', async () => {
     renderApp('/movie/1234');
 
-    expect(document.querySelector('.App')).toHaveClass('App--details');
+    expect(screen.queryByTestId('search-component')).toBeNull();
+    expect(
+      screen.getByRole('button', { name: 'Search movies, series and people' })
+    ).toHaveAttribute('aria-expanded', 'false');
     expect(
       await screen.findByRole('heading', { name: 'Sample Movie' })
     ).toBeInTheDocument();
@@ -283,7 +484,7 @@ describe('<App />', () => {
     expect(screen.getByRole('main')).toContainElement(
       screen.getByRole('heading', { name: movie.title })
     );
-    expect(screen.getByRole('banner').closest('main')).toBeNull();
+    expect(document.querySelector('.app-header')?.closest('main')).toBeNull();
     expect(screen.getAllByRole('contentinfo')).toHaveLength(1);
     expect(screen.getByRole('contentinfo').closest('main')).toBeNull();
   });
@@ -350,6 +551,12 @@ describe('<App />', () => {
       );
 
       try {
+        const appHeader = document.querySelector<HTMLElement>('.app-header');
+
+        if (!appHeader) {
+          throw new Error('The shared application header was not rendered.');
+        }
+
         expect(
           await screen.findByRole('heading', { name: heading })
         ).toBeVisible();
@@ -361,9 +568,7 @@ describe('<App />', () => {
         expect(window.history.length).toBe(initialHistoryLength);
 
         await user.click(
-          within(screen.getByRole('banner')).getByRole('link', {
-            name: 'MovieExplorer',
-          })
+          within(appHeader).getByRole('link', { name: 'MovieExplorer' })
         );
 
         expect(window.location.pathname).toBe('/');
@@ -396,8 +601,9 @@ describe('<App />', () => {
       screen.getByRole('heading', { level: 1, name: 'Page not found' })
     ).toBeInTheDocument();
     expect(screen.getAllByRole('main')).toHaveLength(1);
-    expect(screen.queryByRole('banner')).not.toBeInTheDocument();
-    expect(screen.queryByRole('contentinfo')).not.toBeInTheDocument();
+    expect(document.querySelector('.app-header')).toBeInTheDocument();
+    expect(screen.getByTestId('search-component')).toBeVisible();
+    expect(screen.getByRole('contentinfo')).toBeInTheDocument();
     expect(
       screen.getByRole('link', { name: 'Back to Search' })
     ).toHaveAttribute('href', '/search');

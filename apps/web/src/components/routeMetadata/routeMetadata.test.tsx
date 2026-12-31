@@ -110,6 +110,7 @@ describe('route metadata', () => {
     '/?view=tv&page=2',
     '/?filter=drama',
     '/library',
+    '/news',
     '/missing',
     '/series/8/seasons/1',
   ])('excludes %s from indexing', (path) => {
@@ -118,6 +119,13 @@ describe('route metadata', () => {
     expect(content('meta[name="robots"]')).toBe('noindex, follow');
     expect(document.querySelector('link[rel="canonical"]')).toBeNull();
     expect(document.getElementById('route-structured-data')).toBeNull();
+  });
+
+  it('uses the localized News title without indexing the feed page', () => {
+    renderRoute('/news');
+
+    expect(document.title).toBe('Movie & Series News | Movie Explorer');
+    expect(content('meta[name="robots"]')).toBe('noindex, follow');
   });
 
   it('uses loaded movie data and removes stale metadata on navigation', () => {

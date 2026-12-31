@@ -3,21 +3,43 @@ import { useTranslation } from 'react-i18next';
 import {
   FaClapperboard,
   FaHouse,
+  FaNewspaper,
   FaRegFolderOpen,
   FaTv,
   FaUsers,
 } from 'react-icons/fa6';
 
+import usePreferencesStore from '../../features/preferences/preferencesStore';
 import './primaryNavigation.scss';
 
-type NavigationTarget = 'discover' | 'all' | 'movies' | 'tv' | 'people';
-export type PrimaryNavigationMode = 'home' | 'results' | 'library' | 'drawer';
+type NavigationTarget =
+  | 'discover'
+  | 'all'
+  | 'movies'
+  | 'tv'
+  | 'people'
+  | 'news';
+export type PrimaryNavigationMode = 'site' | 'results' | 'drawer';
 
 export interface PrimaryNavigationProps {
   mode: PrimaryNavigationMode;
-  activeView: string;
+  activeView?: string;
   query?: string;
   onNavigate?: () => void;
+}
+
+function getSiteActiveView(pathname: string, params: URLSearchParams) {
+  if (pathname === '/news') return 'news';
+  if (pathname === '/library') return 'library';
+  if (pathname.startsWith('/movie/')) return 'movies';
+  if (/^\/(series|tv)\//.test(pathname)) return 'tv';
+  if (pathname.startsWith('/person/')) return '';
+
+  const view = params.get('view');
+
+  if (view === 'movies' || view === 'tv') return view;
+
+  return pathname === '/' || pathname.startsWith('/search') ? 'discover' : '';
 }
 
 export default function PrimaryNavigation({
@@ -29,28 +51,39 @@ export default function PrimaryNavigation({
   const { t } = useTranslation();
   const location = useLocation();
   const [params] = useSearchParams();
+  const newsEnabled = usePreferencesStore(
+    (state) => state.preferences.newsEnabled
+  );
+  const selectedView =
+    mode === 'results'
+      ? activeView
+      : getSiteActiveView(location.pathname, params);
+  const navigationLabel = {
+    site: 'navigation.label',
+    results: 'navigation.resultsLabel',
+    drawer: 'navigation.drawerLabel',
+  } as const;
   const targets: readonly NavigationTarget[] =
     mode === 'results'
       ? ['all', 'movies', 'tv', 'people']
-      : ['discover', 'movies', 'tv'];
+      : ['discover', 'movies', 'tv', 'news'];
 
   const targetTo = (target: NavigationTarget) => {
     if (target === 'discover') {
       return '/';
     }
+    if (target === 'news') {
+      return '/news';
+    }
 
-    if (mode === 'library' || mode === 'drawer') {
+    if (mode === 'site' || mode === 'drawer') {
       return `/?view=${target}`;
     }
 
     const next = new URLSearchParams(params);
 
     if (target === 'movies') {
-      if (mode === 'home') {
-        next.set('view', 'movies');
-      } else {
-        next.delete('view');
-      }
+      next.delete('view');
     } else {
       next.set('view', target);
     }
@@ -61,22 +94,26 @@ export default function PrimaryNavigation({
   return (
     <nav
       className={`search-views${mode === 'drawer' ? ' search-views--drawer' : ''}`}
-      aria-label={t(
-        mode === 'drawer' ? 'navigation.drawerLabel' : 'navigation.label'
-      )}
+      aria-label={t(navigationLabel[mode])}
     >
       {targets
-        .filter((target) => mode !== 'results' || query || target !== 'all')
+        .filter(
+          (target) =>
+            (target !== 'news' || newsEnabled) &&
+            (mode !== 'results' || query || target !== 'all')
+        )
         .map((target) => (
           <Link
             key={target}
             to={targetTo(target)}
-            aria-current={activeView === target ? 'page' : undefined}
+            aria-current={selectedView === target ? 'page' : undefined}
             onClick={onNavigate}
           >
             {target === 'discover' && <FaHouse aria-hidden="true" />}
+            {target === 'news' && <FaNewspaper aria-hidden="true" />}
             {target === 'tv' && <FaTv aria-hidden="true" />}
             {target !== 'discover' &&
+              target !== 'news' &&
               target !== 'people' &&
               target !== 'tv' && <FaClapperboard aria-hidden="true" />}
             {target === 'people' && <FaUsers aria-hidden="true" />}
@@ -86,7 +123,7 @@ export default function PrimaryNavigation({
       <Link
         className="search-views__library"
         to="/library"
-        aria-current={activeView === 'library' ? 'page' : undefined}
+        aria-current={selectedView === 'library' ? 'page' : undefined}
         onClick={onNavigate}
       >
         <FaRegFolderOpen aria-hidden="true" />

@@ -4,7 +4,6 @@
 .discover-page {
   min-width: 0;
   overflow-x: clip;
-  padding-inline: 60px;
   padding-bottom: 72px;
 
   &__content {
@@ -13,10 +12,6 @@
     gap: 42px;
     min-width: 0;
     padding-top: 28px;
-  }
-
-  @include media-size(lg-down) {
-    padding-inline: 16px;
   }
 }
 
@@ -294,14 +289,11 @@
     display: flex;
     gap: 8px;
 
-    // The 24px button is the hit target. The visible dot is drawn inside it, and the
-    // negative margins keep the row's 8px dot footprint (the active pill stays 24px).
     button {
       background: transparent;
       border: 0;
       cursor: pointer;
       height: 24px;
-      margin: -8px -8px;
       padding: 0;
       position: relative;
       width: 24px;

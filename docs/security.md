@@ -41,6 +41,11 @@ and per-user storage are planned future work; see the [roadmap](roadmap.md).
 - Provider responses are validated with `validateBody` functions before mapping. An
   unexpected page number or missing field produces a `502`.
 - The web app validates API responses in `apps/web/src/util` before rendering them.
+- News feeds are application-configured HTTPS URLs; request parameters cannot supply a feed URL.
+  Redirects stay on the original HTTPS host, XML responses are capped at 1 MiB and checked
+  before parsing, and DTD/entity declarations are rejected. Article and image links must use
+  HTTPS, image hosts are source-scoped, and summaries are reduced to plain text before React
+  renders them. Article images are loaded from publishers and are not proxied or stored.
 - Browser storage is read with schema checks. Invalid or unrecognized values fall back
   to defaults, and the Library migrates older schemas with backups.
 
@@ -51,6 +56,8 @@ and per-user storage are planned future work; see the [roadmap](roadmap.md).
   server log.
 - Rate-limit responses pass through with `Retry-After`, validated to a safe integer range.
 - Unhandled errors use the Nest default response, which does not include a stack trace.
+- News returns normalized application contracts. Individual source failures are not exposed as
+  provider details; available feeds continue, and a cold total outage returns a generic 502.
 - Swagger is disabled in production unless `SWAGGER_ENABLED=true` is set.
 
 ## Headers and CORS

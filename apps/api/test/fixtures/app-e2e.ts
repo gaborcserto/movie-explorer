@@ -11,6 +11,7 @@ import { RatingsService } from '../../src/ratings/ratings.service';
 import { DISCOVERY_PROVIDER } from '../../src/discovery/discovery.tokens';
 import { configureHttp } from '../../src/configure-http';
 import { getServerConfig } from '../../src/configuration/server.config';
+import { NewsService } from '../../src/news/news.service';
 
 // Production HTTP configuration over mocked movie and discovery providers.
 export const movies = [
@@ -41,6 +42,7 @@ export const discoveryProvider = {
   findStreamingProviders: jest.fn(),
   findStreaming: jest.fn(),
 };
+export const newsService = { find: jest.fn() };
 
 export async function createAppE2e(): Promise<INestApplication> {
   const moduleFixture = await Test.createTestingModule({
@@ -63,6 +65,8 @@ export async function createAppE2e(): Promise<INestApplication> {
         imdb: { status: 'missing' },
       }),
     })
+    .overrideProvider(NewsService)
+    .useValue(newsService)
     .compile();
 
   const app = moduleFixture.createNestApplication();
@@ -75,6 +79,13 @@ export async function createAppE2e(): Promise<INestApplication> {
 /** Clears provider mocks and restores the default movie and person responses. */
 export function resetAppE2eMocks() {
   jest.resetAllMocks();
+  newsService.find.mockResolvedValue({
+    articles: [],
+    page: 1,
+    limit: 20,
+    hasMore: false,
+    status: 'empty',
+  });
   movieProvider.findWatchProviders.mockResolvedValue({ providers: [] });
   movieProvider.findPerson.mockResolvedValue({
     id: 1,

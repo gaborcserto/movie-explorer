@@ -79,7 +79,6 @@ export default function Suggestions({ autocomplete }: Props) {
                     key={item.id}
                     id={`${autocomplete.listId}-${index}`}
                     role="option"
-                    aria-label={`${name}${metadata ? `, ${metadata}` : ''}`}
                     tabIndex={-1}
                     onKeyDown={(event) => {
                       if (event.key === 'Enter') {
@@ -103,7 +102,12 @@ export default function Suggestions({ autocomplete }: Props) {
                     />
                     <span>
                       <strong>{name}</strong>
-                      {metadata && <small>{metadata}</small>}
+                      {metadata && (
+                        <>
+                          {' '}
+                          <small>{metadata}</small>
+                        </>
+                      )}
                     </span>
                   </div>
                 );

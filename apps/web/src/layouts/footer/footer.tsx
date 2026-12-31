@@ -11,7 +11,7 @@ function Footer() {
 
   return (
     <footer className="footer">
-      <div className="footer__content">
+      <div className="footer__content container">
         <Link to="/search" className="footer__title brand">
           <strong>Movie</strong>Explorer
         </Link>

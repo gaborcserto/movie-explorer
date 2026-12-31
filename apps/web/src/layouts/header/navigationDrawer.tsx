@@ -1,7 +1,6 @@
 import { useCallback } from 'react';
-import { useLocation } from 'react-router';
 import { useTranslation } from 'react-i18next';
-import { FaRegEye, FaRegEyeSlash } from 'react-icons/fa6';
+import { FaNewspaper, FaRegEye, FaRegEyeSlash } from 'react-icons/fa6';
 
 import Drawer from '../../components/drawer';
 import PrimaryNavigation from '../../components/navigation';
@@ -13,18 +12,6 @@ import { useStreamingProviderCatalog } from '../../features/streaming/useStreami
 import ServiceChooser from '../../components/serviceChooser';
 import './navigationDrawer.scss';
 
-function activeView(pathname: string, search: string) {
-  if (pathname.startsWith('/library')) return 'library';
-  if (pathname.startsWith('/movie/')) return 'movies';
-  if (/^\/(series|tv)\//.test(pathname)) return 'tv';
-  if (pathname.startsWith('/person/')) return '';
-  const view = new URLSearchParams(search).get('view');
-
-  if (view === 'movies' || view === 'tv') return view;
-
-  return pathname === '/' ? 'discover' : '';
-}
-
 export default function NavigationDrawer({
   open,
   onClose,
@@ -33,7 +20,12 @@ export default function NavigationDrawer({
   onClose: () => void;
 }) {
   const { t } = useTranslation();
-  const location = useLocation();
+  const newsEnabled = usePreferencesStore(
+    (state) => state.preferences.newsEnabled
+  );
+  const updatePreferences = usePreferencesStore(
+    (state) => state.updatePreferences
+  );
   const region = usePreferencesStore((state) => state.preferences.region);
   const {
     hideWatched,
@@ -48,7 +40,6 @@ export default function NavigationDrawer({
     catalogState.status === 'success' ? catalogState.providers : [];
 
   const close = useCallback(() => onClose(), [onClose]);
-  const active = activeView(location.pathname, location.search);
 
   return (
     <Drawer
@@ -58,34 +49,50 @@ export default function NavigationDrawer({
       className="drawer--navigation"
     >
       <div className="navigation-drawer">
-        <PrimaryNavigation
-          mode="drawer"
-          activeView={active}
-          onNavigate={close}
-        />
+        <PrimaryNavigation mode="drawer" onNavigate={close} />
         <section
           className="navigation-drawer__settings"
           aria-labelledby="navigation-settings-heading"
         >
           <h3 id="navigation-settings-heading">{t('settings.title')}</h3>
-          <TooltipButton
-            className="filter-option filter-action navigation-drawer__watched"
-            aria-label={t('ui.hide_watched_titles')}
-            aria-pressed={hideWatched}
-            tooltip={
-              hideWatched
-                ? t('ui.show_watched_titles')
-                : t('ui.hide_watched_titles')
-            }
-            onClick={() => setHideWatched(!hideWatched)}
-          >
-            {hideWatched ? (
-              <FaRegEyeSlash aria-hidden="true" focusable="false" />
-            ) : (
-              <FaRegEye aria-hidden="true" focusable="false" />
-            )}
-            <span>{t('ui.watched')}</span>
-          </TooltipButton>
+          <div className="navigation-drawer__toggles">
+            <TooltipButton
+              className="filter-option filter-action"
+              aria-label={t('settings.watchedToggleLabel', {
+                action: t(
+                  hideWatched
+                    ? 'ui.show_watched_titles'
+                    : 'ui.hide_watched_titles'
+                ),
+              })}
+              aria-pressed={hideWatched}
+              tooltip={
+                hideWatched
+                  ? t('ui.show_watched_titles')
+                  : t('ui.hide_watched_titles')
+              }
+              onClick={() => setHideWatched(!hideWatched)}
+            >
+              {hideWatched ? (
+                <FaRegEyeSlash aria-hidden="true" focusable="false" />
+              ) : (
+                <FaRegEye aria-hidden="true" focusable="false" />
+              )}
+              <span>{t('ui.watched')}</span>
+            </TooltipButton>
+            <TooltipButton
+              className="filter-option filter-action"
+              aria-pressed={newsEnabled}
+              aria-label={t('settings.newsToggleLabel')}
+              tooltip={
+                newsEnabled ? t('settings.hideNews') : t('settings.showNews')
+              }
+              onClick={() => updatePreferences({ newsEnabled: !newsEnabled })}
+            >
+              <FaNewspaper aria-hidden="true" focusable="false" />
+              <span>{t('settings.showNews')}</span>
+            </TooltipButton>
+          </div>
           <h4>{t('settings.myServices')}</h4>
           {catalogState.status === 'loading' && (
             <p role="status">{t('ui.loading_streaming_providers')}</p>
