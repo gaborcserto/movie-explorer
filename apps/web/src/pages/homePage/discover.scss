@@ -140,10 +140,40 @@
   overflow: hidden;
   position: relative;
   border-radius: 1.25rem;
+  touch-action: pan-y;
 
   &:focus-visible {
     outline: 2px solid $red-action;
     outline-offset: -4px;
+  }
+
+  &__viewport {
+    height: 100%;
+    inset: 0;
+    overflow: hidden;
+    position: absolute;
+    width: 100%;
+    z-index: 0;
+  }
+
+  &__track {
+    display: flex;
+    height: 100%;
+    transition-property: none;
+    will-change: transform;
+
+    &--animated {
+      transition-property: transform;
+    }
+  }
+
+  &__slide {
+    background: #171719;
+    flex: 0 0 100%;
+    height: 100%;
+    overflow: hidden;
+    position: relative;
+    width: 100%;
   }
 
   &__visual {
@@ -179,14 +209,18 @@
     inset: 0;
     object-fit: contain;
     object-position: right center;
-    opacity: 0;
     position: absolute;
-    transition: opacity 700ms cubic-bezier(0.22, 1, 0.36, 1);
     width: 100%;
     z-index: 0;
+  }
 
-    &--active {
-      opacity: 1;
+  &__motion-control {
+    font-size: 13px;
+    line-height: 1;
+
+    svg {
+      height: 12px;
+      width: 12px;
     }
   }
 
@@ -201,7 +235,6 @@
     padding-top: 24px;
     position: relative;
     z-index: 2;
-    animation: discover-content-in 400ms cubic-bezier(0.22, 1, 0.36, 1) both;
   }
 
   &__type {
@@ -454,18 +487,6 @@
   }
 }
 
-@keyframes discover-content-in {
-  from {
-    opacity: 0;
-    transform: translateY(10px);
-  }
-
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
 @media (width <= 767.98px) {
   .discover-page {
     padding-bottom: 48px;
@@ -536,9 +557,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .discover-featured__image,
-  .discover-featured__content {
-    animation: none;
+  .discover-featured__track {
     transition: none;
   }
 

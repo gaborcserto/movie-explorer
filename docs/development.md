@@ -30,8 +30,8 @@ npm run dev
 | Service                   | URL                              |
 | ------------------------- | -------------------------------- |
 | Web app (Vite dev server) | <http://localhost:5173>          |
-| API                       | <http://localhost:49100>          |
-| Swagger UI (development)  | <http://localhost:49100/api-docs> |
+| API                       | <http://localhost:5174>          |
+| Swagger UI (development)  | <http://localhost:5174/api-docs> |
 
 To start one workspace, use `npm run start:dev --workspace @movie-explorer/api` or
 `npm run dev --workspace @movie-explorer/web`.
@@ -52,7 +52,7 @@ Template: [`apps/api/.env.example`](../apps/api/.env.example).
 | `TMDB_REQUEST_TIMEOUT_MS` | `8000`                                                    | Per-request TMDB timeout; accepts `1` to `60000`                                                                                     |
 | `OMDB_API_KEY`            | unset                                                     | Enables IMDb ratings through OMDb when set                                                                                           |
 | `OMDB_API_URL`            | `https://www.omdbapi.com/`                                | OMDb endpoint                                                                                                                        |
-| `PORT`                    | `49100` in development, `4000` in production              | Listener port (`1` to `65535`)                                                                                                       |
+| `PORT`                    | `5174` in development, `4000` in production              | Listener port (`1` to `65535`)                                                                                                       |
 | `HOST`                    | unset                                                     | Listener address; use `0.0.0.0` in a container                                                                                       |
 | `NODE_ENV`                | unset                                                     | `production` disables Swagger and cross-origin access by default                                                                     |
 | `CORS_ORIGINS`            | local frontend origins in development; none in production | Comma-separated exact origins with no trailing slash. An empty value suits a same-origin reverse proxy.                              |

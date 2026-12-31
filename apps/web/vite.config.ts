@@ -114,7 +114,7 @@ const cache = {
 export default defineConfig({
   server: {
     proxy: {
-      '/api': `http://localhost:${process.env.PORT ?? '49100'}`,
+      '/api': `http://localhost:${process.env.PORT ?? '5174'}`,
     },
   },
   run: {

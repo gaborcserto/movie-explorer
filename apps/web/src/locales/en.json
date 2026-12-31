@@ -185,6 +185,8 @@
     "previous_featured_title": "Previous featured title",
     "choose_featured_title": "Choose featured title",
     "next_featured_title": "Next featured title",
+    "pause_featured_movement": "Pause automatic movement",
+    "resume_featured_movement": "Resume automatic movement",
     "page_not_found": "Page not found",
     "looks_like_this_scene_is_missing": "Looks like this scene is missing.",
     "back_to_search": "Back to Search",

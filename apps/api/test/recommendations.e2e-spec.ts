@@ -37,7 +37,7 @@ describe('Recommendations API', () => {
       .compile();
     app = module.createNestApplication();
     configureHttp(app, {
-      port: 49100,
+      port: 5174,
       host: undefined,
       origins: ['http://localhost:3000'],
       swaggerEnabled: false,

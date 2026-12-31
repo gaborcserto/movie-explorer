@@ -12,7 +12,7 @@ export function getServerConfig(
 ) {
   const production = env.NODE_ENV === 'production';
 
-  const rawPort = env.PORT ?? (production ? '4000' : '49100');
+  const rawPort = env.PORT ?? (production ? '4000' : '5174');
   const port = Number(rawPort);
 
   if (

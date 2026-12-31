@@ -32,7 +32,7 @@ API; the API is the only component that talks to TMDB and the optional OMDb serv
 ## Request flow
 
 1. The web app builds the request URL from `VITE_API_BASE_URL`. An empty value uses
-   same-origin `/api`; Vite proxies it to the API on port `49100` in development.
+   same-origin `/api`; Vite proxies it to the API on port `5174` in development.
    Requests use a 12-second client timeout. Changing the language or region preference
    aborts requests still in flight.
 2. `configureHttp` (`apps/api/src/configure-http.ts`) runs for every request:

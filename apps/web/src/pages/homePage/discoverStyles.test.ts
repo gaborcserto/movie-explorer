@@ -36,7 +36,7 @@ const searchStylesheet = postcss.parse(
   ).css
 );
 
-test('keeps the featured carousel bounded with contained images and clamped text', () => {
+test('keeps complete featured slides bounded with contained images and clamped text', () => {
   const visualStyles = declarationsForSelector(
     stylesheet,
     '.discover-featured__visual'
@@ -60,18 +60,24 @@ test('keeps the featured carousel bounded with contained images and clamped text
     width: '100%',
   });
   expect(
-    declarationsForSelector(stylesheet, '.discover-featured__image').transition
-  ).toBe('opacity 700ms cubic-bezier(0.22, 1, 0.36, 1)');
+    declarationsForSelector(stylesheet, '.discover-featured__viewport')
+  ).toMatchObject({ height: '100%', overflow: 'hidden', position: 'absolute' });
   expect(
-    declarationsForSelector(stylesheet, '.discover-featured__content').animation
-  ).toBe('discover-content-in 400ms cubic-bezier(0.22, 1, 0.36, 1) both');
-
-  const contentEntrance = stylesheet.nodes?.find(
-    (node) => node.type === 'atrule' && node.params === 'discover-content-in'
-  );
-
-  expect(contentEntrance?.toString()).toContain('translateY(10px)');
-  expect(contentEntrance?.toString()).toContain('translateY(0)');
+    declarationsForSelector(stylesheet, '.discover-featured__slide')
+  ).toMatchObject({ flex: '0 0 100%', height: '100%', width: '100%' });
+  expect(
+    declarationsForSelector(stylesheet, '.discover-featured__track')
+  ).toMatchObject({
+    display: 'flex',
+    height: '100%',
+    'transition-property': 'none',
+    'will-change': 'transform',
+  });
+  expect(
+    declarationsForSelector(stylesheet, '.discover-featured__track--animated')[
+      'transition-property'
+    ]
+  ).toBe('transform');
   expect(
     declarationsForSelector(stylesheet, '.discover-featured__visual')
   ).toMatchObject({
@@ -379,17 +385,10 @@ test('keeps Featured controls above the CTA and shares lightbox control styling'
   expect(
     declarationsForMedia(
       stylesheet,
-      '.discover-featured__image',
+      '.discover-featured__track',
       '(prefers-reduced-motion: reduce)'
     )
-  ).toMatchObject({ animation: 'none', transition: 'none' });
-  expect(
-    declarationsForMedia(
-      stylesheet,
-      '.discover-featured__content',
-      '(prefers-reduced-motion: reduce)'
-    )
-  ).toMatchObject({ animation: 'none', transition: 'none' });
+  ).toMatchObject({ transition: 'none' });
   expect(
     declarationsForMedia(
       stylesheet,

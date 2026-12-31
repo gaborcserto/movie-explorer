@@ -1,5 +1,6 @@
 import { screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { afterEach, beforeEach } from 'vitest';
 
 import {
   emptyResponse,
@@ -17,6 +18,28 @@ vi.mock('./homeRecommendations', () => ({ default: () => null }));
 
 describe('Discover page', () => {
   installDiscoverMocks();
+
+  beforeEach(() => {
+    vi.stubGlobal(
+      'Image',
+      class {
+        complete = true;
+        source = '';
+        onerror: ((this: GlobalEventHandlers, ev: Event) => unknown) | null =
+          null;
+        onload: ((this: GlobalEventHandlers, ev: Event) => unknown) | null =
+          null;
+
+        set src(url: string) {
+          this.source = url;
+        }
+      }
+    );
+  });
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
 
   it('renders featured content and consolidated movie and series categories', async () => {
     const user = userEvent.setup();

@@ -11,7 +11,7 @@ cp apps/api/.env.example apps/api/.env
 npm run start:dev --workspace @movie-explorer/api
 ```
 
-In local development, the API listens on port `49100` by default so the port remains outside the common Windows excluded ranges. `PORT` and `HOST` can override the listener. Swagger UI is available at `http://localhost:49100/api-docs` in development. Production retains the `4000` default. Swagger UI and `/api-docs-json` are disabled by default when `NODE_ENV=production`; `SWAGGER_ENABLED=true` explicitly enables them.
+In local development, the API listens on port `5174` by default. `PORT` and `HOST` can override the listener. Swagger UI is available at `http://localhost:5174/api-docs` in development. Production retains the `4000` default. Swagger UI and `/api-docs-json` are disabled by default when `NODE_ENV=production`; `SWAGGER_ENABLED=true` explicitly enables them.
 
 `CORS_ORIGINS` accepts comma-separated exact frontend origins without trailing
 slashes. Development defaults allow local frontend origins; production defaults

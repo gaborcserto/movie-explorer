@@ -49,7 +49,7 @@ npm ci
 
 Copy `apps/api/.env.example` to `apps/api/.env` and set `TMDB_ACCESS_TOKEN`. `OMDB_API_KEY` is optional and enables IMDb ratings. The frontend uses `VITE_API_BASE_URL` to override its API address; see `apps/web/.env.example` for optional site metadata settings. Do not commit `.env` files.
 
-Start both workspaces with `npm run dev`. The web app is at <http://localhost:5173>, the API at <http://localhost:49100>, and development Swagger UI at <http://localhost:49100/api-docs>. Vite proxies `/api` requests to the API; set `PORT` to use another local API port.
+Start both workspaces with `npm run dev`. The web app is at <http://localhost:5173>, the API at <http://localhost:5174>, and development Swagger UI at <http://localhost:5174/api-docs>. Vite proxies `/api` requests to the API; set `PORT` to use another local API port.
 
 ## Development commands
 

@@ -158,6 +158,8 @@
     "previous_featured_title": "Előző kiemelt tartalom",
     "choose_featured_title": "Kiemelt tartalom kiválasztása",
     "next_featured_title": "Következő kiemelt tartalom",
+    "pause_featured_movement": "Automatikus mozgás szüneteltetése",
+    "resume_featured_movement": "Automatikus mozgás folytatása",
     "page_not_found": "Az oldal nem található",
     "looks_like_this_scene_is_missing": "Úgy tűnik, ez a jelenet hiányzik.",
     "back_to_search": "Vissza a kereséshez",

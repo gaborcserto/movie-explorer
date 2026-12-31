@@ -1,9 +1,9 @@
 import { getServerConfig } from './server.config';
 
 describe('server configuration', () => {
-  it('uses the available local development port by default', () => {
+  it('uses the local development port by default', () => {
     expect(getServerConfig({})).toEqual({
-      port: 49100,
+      port: 5174,
       host: undefined,
       origins: [
         'http://localhost:3000',
