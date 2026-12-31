@@ -88,7 +88,12 @@ describe('unified search', () => {
           overview: 'Overview',
         },
         { id: 1, media_type: 'movie', title: 'Movie' },
-        { id: 1, media_type: 'person', name: 'Person' },
+        {
+          id: 1,
+          media_type: 'person',
+          name: 'Person',
+          profile_path: '/person.jpg',
+        },
         { id: 1, media_type: 'tv', name: 'Duplicate' },
         { id: 2, media_type: 'movie', title: 'Adult', adult: true },
         { id: -1, media_type: 'tv', name: 'Invalid' },
@@ -106,6 +111,8 @@ describe('unified search', () => {
       title: 'Series',
       firstAirDate: '2005-02-21',
       posterUrl: 'https://image.test/w500/series.jpg',
+      posterSrcSet:
+        'https://image.test/w342/series.jpg 1x, https://image.test/w780/series.jpg 2x, https://image.test/original/series.jpg 3x',
       rating: 8,
       popularity: 12,
       description: 'Overview',
@@ -114,6 +121,10 @@ describe('unified search', () => {
       id: 1,
       mediaType: 'movie',
       title: 'Movie',
+    });
+    expect(response.results[2]).toMatchObject({
+      profileSrcSet:
+        'https://image.test/w185/person.jpg 1x, https://image.test/h632/person.jpg 2x, https://image.test/original/person.jpg 3x',
     });
   });
 

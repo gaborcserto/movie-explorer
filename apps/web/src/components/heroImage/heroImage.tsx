@@ -76,6 +76,7 @@ function HeroImageContent({
       previewSrc={previewSrc}
       sizes={sizes}
       loading="eager"
+      fetchPriority="high"
       alt={alt}
       className="hero-image__media"
       onImageLoad={() => setLoaded(true)}

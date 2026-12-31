@@ -112,6 +112,8 @@ describe('search provider and public contracts', () => {
           id: 5,
           name: 'Person',
           profileUrl: 'https://image.tmdb.org/t/p/w500/portrait.jpg',
+          profileSrcSet:
+            'https://image.tmdb.org/t/p/w185/portrait.jpg 1x, https://image.tmdb.org/t/p/h632/portrait.jpg 2x, https://image.tmdb.org/t/p/original/portrait.jpg 3x',
           knownForDepartment: 'Acting',
         },
       ],
@@ -171,6 +173,8 @@ describe('search provider and public contracts', () => {
           id: 2,
           name: 'Two',
           profileUrl: 'https://image.tmdb.org/t/p/w500/two.jpg',
+          profileSrcSet:
+            'https://image.tmdb.org/t/p/w185/two.jpg 1x, https://image.tmdb.org/t/p/h632/two.jpg 2x, https://image.tmdb.org/t/p/original/two.jpg 3x',
           knownForDepartment: 'Directing',
         },
       ],

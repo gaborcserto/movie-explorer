@@ -30,6 +30,14 @@ export class TmdbImageMapper {
     ]);
   }
 
+  toProfileSrcSet(path: string): string {
+    return this.toSrcSet(path, [
+      ['w185', '1x'],
+      ['h632', '2x'],
+      ['original', '3x'],
+    ]);
+  }
+
   public toPersonReference(person: {
     id?: number;
     name: string;
@@ -42,11 +50,7 @@ export class TmdbImageMapper {
       name: person.name.trim(),
       ...(person.profile_path && {
         profileUrl: this.toImageUrl(person.profile_path),
-        profileSrcSet: this.toSrcSet(person.profile_path, [
-          ['w185', '1x'],
-          ['h632', '2x'],
-          ['original', '3x'],
-        ]),
+        profileSrcSet: this.toProfileSrcSet(person.profile_path),
       }),
     };
   }

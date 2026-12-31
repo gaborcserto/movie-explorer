@@ -53,6 +53,7 @@ export default function SearchResultCard({
         id: item.id,
         title: person ? item.name : item.title,
         posterUrl: person ? (item.profileUrl ?? '') : (item.posterUrl ?? ''),
+        posterSrcSet: person ? item.profileSrcSet : item.posterSrcSet,
       }}
       destination={mediaPath(item.mediaType, item.id)}
       displayDate={date}

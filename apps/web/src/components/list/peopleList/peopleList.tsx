@@ -108,6 +108,7 @@ export default function PeopleList({
               id: person.id,
               title: person.name,
               posterUrl: person.profileUrl ?? '',
+              posterSrcSet: person.profileSrcSet,
             }}
             destination={`/person/${person.id}`}
             subtitle={person.knownForDepartment}

@@ -1,14 +1,16 @@
 import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
+import type { ReactNode } from 'react';
 
 import { Skeleton, SkeletonRegion } from '../../components/skeleton';
 
 interface LoadingProps {
   className: string;
   title?: string;
+  children?: ReactNode;
 }
 
-function Loading({ className, title }: LoadingProps) {
+function Loading({ className, title, children }: LoadingProps) {
   const { t } = useTranslation();
 
   useEffect(() => {
@@ -25,7 +27,7 @@ function Loading({ className, title }: LoadingProps) {
   }, [title]);
 
   return (
-    <main className={className} tabIndex={-1}>
+    <main id="main-content" className={className} tabIndex={-1}>
       <div className="header page-hero header--movie-details detail-page__hero">
         <div className="movie-details container">
           <SkeletonRegion
@@ -40,6 +42,7 @@ function Loading({ className, title }: LoadingProps) {
           </SkeletonRegion>
         </div>
       </div>
+      {children}
     </main>
   );
 }

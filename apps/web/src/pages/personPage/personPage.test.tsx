@@ -76,7 +76,7 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-test('direct person navigation loads the complete contract through the API without search', async () => {
+test('direct person navigation loads the complete contract with the shared search', async () => {
   renderPage();
 
   expect(
@@ -85,7 +85,7 @@ test('direct person navigation loads the complete contract through the API witho
   expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1);
   expect(fetchMock).toHaveBeenCalledTimes(1);
   expect(fetchMock).toHaveBeenCalledWith(
-    'http://localhost:4000/api/v1/persons/42?include=combinedFilmography',
+    '/api/v1/persons/42?include=combinedFilmography',
     { signal: expect.any(AbortSignal) }
   );
   expect(screen.getByText('Directing')).toBeVisible();
@@ -138,10 +138,14 @@ test('direct person navigation loads the complete contract through the API witho
     expect(document.title).toBe(`${person.name} | Movie Explorer`)
   );
 
+  const appHeader = document.querySelector<HTMLElement>('.app-header');
+
+  if (!appHeader) {
+    throw new Error('The shared application header was not rendered.');
+  }
+
   expect(
-    within(screen.getByRole('banner')).getByRole('link', {
-      name: /^MovieExplorer/,
-    })
+    within(appHeader).getByRole('link', { name: /^MovieExplorer/ })
   ).toHaveAttribute('href', '/');
   expect(
     within(screen.getByRole('contentinfo')).getByRole('link', {
@@ -153,6 +157,7 @@ test('direct person navigation loads the complete contract through the API witho
       .getByRole('button', { name: 'Search movies, series and people' })
       .closest('main')
   ).toBeNull();
+  expect(screen.queryByRole('search')).toBeNull();
   expect(screen.getByRole('contentinfo')).toBeInTheDocument();
   expect(
     screen.queryByPlaceholderText('What do you want to watch?')
@@ -168,10 +173,9 @@ test('API helper retains filmography and forwards the cancellation signal', asyn
   const controller = new AbortController();
 
   await expect(getPerson(42, controller.signal)).resolves.toEqual(person);
-  expect(fetchMock).toHaveBeenCalledWith(
-    'http://localhost:4000/api/v1/persons/42',
-    { signal: expect.any(AbortSignal) }
-  );
+  expect(fetchMock).toHaveBeenCalledWith('/api/v1/persons/42', {
+    signal: expect.any(AbortSignal),
+  });
 });
 
 test('omits optional metadata and uses the missing portrait and biography placeholders', async () => {
@@ -514,6 +518,13 @@ test('announces loading and cancels requests on unmount', () => {
   ).not.toBeNull();
   expect(screen.queryByRole('img')).toBeNull();
 
+  const filmographyLoading = screen.getByLabelText('Loading filmography');
+
+  expect(filmographyLoading).toHaveAttribute('aria-busy', 'true');
+  expect(
+    filmographyLoading.querySelectorAll('.filmography__list > li')
+  ).toHaveLength(10);
+
   const signal = fetchMock.mock.calls[0][1]?.signal;
 
   expect(signal?.aborted).toBe(false);
@@ -635,8 +646,10 @@ test('Back/Forward navigation loads the correct person and resets biography expa
   fetchMock.mockImplementation(async (url) =>
     response({
       ...person,
-      id: new URL(String(url)).pathname.endsWith('/43') ? 43 : 42,
-      name: new URL(String(url)).pathname.endsWith('/43')
+      id: new URL(String(url), 'http://localhost').pathname.endsWith('/43')
+        ? 43
+        : 42,
+      name: new URL(String(url), 'http://localhost').pathname.endsWith('/43')
         ? 'Second person'
         : person.name,
       biography: 'Long biography. '.repeat(100),

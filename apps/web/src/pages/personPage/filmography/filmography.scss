@@ -142,6 +142,10 @@
     padding: 0;
   }
 
+  &__loading-poster {
+    height: 100%;
+  }
+
   &__list
     > li:has(+ li > .filmography__row:is(:hover, :focus-visible, :focus-within))
     > .filmography__row {

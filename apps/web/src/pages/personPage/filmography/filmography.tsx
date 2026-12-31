@@ -10,6 +10,7 @@ import AnimatedSelect from '../../../components/animatedSelect';
 import MovieImage from '../../../components/utility/customImage';
 import useStablePanelHeight from '../../../hooks/useStablePanelHeight';
 import { getPosterDisplaySrcSet } from '../../../util/imageSizing';
+import { Skeleton, SkeletonRegion } from '../../../components/skeleton';
 import { mediaPath } from '../../../util/seriesRoutes';
 import './filmography.scss';
 import {
@@ -41,6 +42,42 @@ const filmographySortOptions = [
     },
   },
 ];
+
+export function FilmographySkeleton({ label }: { label: string }) {
+  return (
+    <SkeletonRegion className="filmography" label={label}>
+      <h2>
+        <Skeleton width={160} height={34} />
+      </h2>
+      <div className="filmography__media-tabs">
+        <Skeleton width={72} height={48} />
+        <Skeleton width={72} height={48} />
+      </div>
+      <div className="filmography__controls">
+        <Skeleton width={180} height={44} />
+        <Skeleton width={140} height={44} />
+      </div>
+      <ul className="filmography__list">
+        {Array.from({ length: FILMOGRAPHY_BATCH_SIZE }, (_, index) => (
+          <li key={index}>
+            <div className="filmography__row">
+              <div className="filmography__poster">
+                <Skeleton className="filmography__loading-poster" />
+              </div>
+              <div className="filmography__heading">
+                <Skeleton width="55%" height={22} />
+              </div>
+              <div className="filmography__metadata">
+                <Skeleton width={42} height={16} />
+                <Skeleton width={48} height={16} />
+              </div>
+            </div>
+          </li>
+        ))}
+      </ul>
+    </SkeletonRegion>
+  );
+}
 
 function FilmographyResults({
   movies,

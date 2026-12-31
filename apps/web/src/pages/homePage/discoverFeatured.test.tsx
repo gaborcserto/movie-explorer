@@ -7,6 +7,7 @@ import {
   renderDiscover,
 } from '../../testUtils/discoverPageSetup';
 import { getDiscoverySection } from '../../util/apiUtils';
+import FeaturedHero from './featuredHero';
 import DiscoverPage from './discover';
 
 vi.mock('../../util/apiUtils');
@@ -52,6 +53,14 @@ describe('Discover featured carousel', () => {
     expect(
       featured.querySelector('.discover-featured__image--active')
     ).toHaveAttribute('src', '/backdrop.jpg');
+    expect(
+      [...featured.querySelectorAll('.discover-featured__image')].filter(
+        (image) => image.hasAttribute('src')
+      )
+    ).toHaveLength(2);
+    expect(
+      featured.querySelector('.discover-featured__image--active')
+    ).toHaveAttribute('fetchpriority', 'high');
 
     await user.click(
       screen.getByRole('button', { name: 'Next featured title' })
@@ -67,6 +76,14 @@ describe('Discover featured carousel', () => {
     expect(
       featured.querySelector('.discover-featured__image--active')
     ).toHaveAttribute('src', '/series-backdrop.jpg');
+    expect(
+      [...featured.querySelectorAll('.discover-featured__image')].filter(
+        (image) => image.hasAttribute('src')
+      )
+    ).toHaveLength(2);
+    expect(
+      featured.querySelector('.discover-featured__image--active')
+    ).toHaveAttribute('fetchpriority', 'high');
     expect(
       within(featured).getByRole('button', { name: 'Show Featured Series' })
     ).toHaveAttribute('aria-current', 'true');
@@ -159,6 +176,57 @@ describe('Discover featured carousel', () => {
     expect(
       await screen.findByRole('heading', { level: 2, name: 'Featured Series' })
     ).toBeInTheDocument();
+  });
+
+  it('keeps only the active and adjacent backdrops sourced for a five item carousel', async () => {
+    const featuredItems = Array.from({ length: 5 }, (_, index) => ({
+      id: 100 + index,
+      mediaType: 'movie' as const,
+      title: `Featured ${index + 1}`,
+      backdropUrl: `/backdrop-${index + 1}.jpg`,
+    }));
+    const user = userEvent.setup();
+    render(
+      <MemoryRouter>
+        <FeaturedHero
+          data={{
+            state: {
+              status: 'success',
+              results: featuredItems,
+              page: 1,
+              totalPages: 1,
+              visibleCount: featuredItems.length,
+              loadingMore: false,
+              loadMoreError: false,
+            },
+            retry: vi.fn(),
+            loadMore: vi.fn(),
+          }}
+        />
+      </MemoryRouter>
+    );
+
+    await screen.findByRole('heading', { level: 2, name: 'Featured 1' });
+    const images = [...document.querySelectorAll('.discover-featured__image')];
+
+    expect(
+      images
+        .filter((image) => image.hasAttribute('src'))
+        .map((image) => image.getAttribute('src'))
+    ).toEqual(['/backdrop-1.jpg', '/backdrop-2.jpg', '/backdrop-5.jpg']);
+
+    await user.click(
+      screen.getByRole('button', { name: 'Next featured title' })
+    );
+
+    expect(
+      images
+        .filter((image) => image.hasAttribute('src'))
+        .map((image) => image.getAttribute('src'))
+    ).toEqual(['/backdrop-1.jpg', '/backdrop-2.jpg', '/backdrop-3.jpg']);
+    expect(
+      document.querySelector('.discover-featured__image--active')
+    ).toHaveAttribute('fetchpriority', 'high');
   });
 
   it('uses the featured fallback when backdrops are missing', async () => {

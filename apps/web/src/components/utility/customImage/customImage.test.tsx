@@ -193,6 +193,7 @@ describe('<MovieImage />', () => {
         srcSet="/small.jpg 300w, /large.jpg 780w"
         sizes="300px"
         loading="eager"
+        fetchPriority="high"
         alt="Poster"
         className="movie-image"
       />
@@ -202,6 +203,7 @@ describe('<MovieImage />', () => {
     expect(image).toHaveAttribute('loading', 'eager');
     expect(image).toHaveAttribute('srcset', '/small.jpg 300w, /large.jpg 780w');
     expect(image).toHaveAttribute('sizes', '300px');
+    expect(image).toHaveAttribute('fetchpriority', 'high');
   });
 
   it('clears candidates on failure and does not retry a broken fallback', () => {

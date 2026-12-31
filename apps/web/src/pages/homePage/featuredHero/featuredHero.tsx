@@ -35,6 +35,10 @@ export default function FeaturedHero({
           .slice(0, 5)
       : [];
   const selectedIndex = items.length ? activeIndex % items.length : 0;
+  const previousIndex = items.length
+    ? (selectedIndex - 1 + items.length) % items.length
+    : -1;
+  const nextIndex = items.length ? (selectedIndex + 1) % items.length : -1;
   const item = items[selectedIndex];
   const itemKey = item ? `${item.mediaType}:${item.id}` : undefined;
 
@@ -79,15 +83,21 @@ export default function FeaturedHero({
       <div className="discover-featured__visual" aria-hidden="true">
         {items.map((entry, index) => {
           const entryKey = `${entry.mediaType}:${entry.id}`;
+          const isNearSelected =
+            index === selectedIndex ||
+            index === previousIndex ||
+            index === nextIndex;
 
           return failedImageKey !== entryKey ? (
             <img
               key={entryKey}
               className={`discover-featured__image${index === selectedIndex ? ' discover-featured__image--active' : ''}`}
-              src={entry.backdropUrl ?? undefined}
+              src={
+                isNearSelected ? (entry.backdropUrl ?? undefined) : undefined
+              }
               alt=""
               loading="eager"
-              fetchPriority={index === 0 ? 'high' : 'auto'}
+              fetchPriority={index === selectedIndex ? 'high' : 'auto'}
               onError={() => setFailedImageKey(entryKey)}
             />
           ) : null;

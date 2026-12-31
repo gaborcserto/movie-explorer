@@ -7,6 +7,7 @@ import type {
   SearchType,
 } from '@movie-explorer/contracts';
 
+import { TmdbImageMapper } from './tmdb-image.mapper';
 import { seriesDate } from './tmdb-series.validation';
 
 export function searchPage(value: unknown): {
@@ -67,6 +68,7 @@ export function mapPeople(
   imageBaseUrl: string,
 ): PersonListResponse {
   const response = searchPage(value);
+  const images = new TmdbImageMapper(imageBaseUrl);
   const people = new Map<number, PersonSummary>();
 
   for (const item of response.results) {
@@ -85,7 +87,10 @@ export function mapPeople(
     people.set(Number(record.id), {
       id: Number(record.id),
       name,
-      ...(path?.startsWith('/') && { profileUrl: `${imageBaseUrl}${path}` }),
+      ...(path?.startsWith('/') && {
+        profileUrl: `${imageBaseUrl}${path}`,
+        profileSrcSet: images.toProfileSrcSet(path),
+      }),
       ...(searchText(record.known_for_department) && {
         knownForDepartment: searchText(record.known_for_department),
       }),
@@ -106,6 +111,7 @@ export function mapSearch(
   imageBaseUrl: string,
 ): SearchResponse {
   const response = searchPage(value);
+  const images = new TmdbImageMapper(imageBaseUrl);
   const results = new Map<string, SearchResult>();
 
   for (const entry of response.results) {
@@ -147,6 +153,9 @@ export function mapSearch(
         mediaType,
         name: title,
         profileUrl: image,
+        ...(path?.startsWith('/') && {
+          profileSrcSet: images.toProfileSrcSet(path),
+        }),
         knownForDepartment: searchText(item.known_for_department),
         popularity,
       };
@@ -159,6 +168,9 @@ export function mapSearch(
         id,
         title,
         posterUrl: image,
+        ...(path?.startsWith('/') && {
+          posterSrcSet: images.toPosterSrcSet(path),
+        }),
         ...(backdropUrl && { backdropUrl }),
         description: searchText(item.overview),
         popularity,

@@ -5,6 +5,7 @@ export interface PersonSummary {
   id: number;
   name: string;
   profileUrl?: string;
+  profileSrcSet?: string;
   knownForDepartment?: string;
 }
 
@@ -29,6 +30,7 @@ export interface SeriesSearchResult {
   title: string;
   firstAirDate?: string;
   posterUrl?: string;
+  posterSrcSet?: string;
   backdropUrl?: string;
   description?: string;
   popularity?: number;
@@ -39,6 +41,7 @@ export type SearchResult =
   | (MovieSuggestion & {
       mediaType: 'movie';
       releaseDate?: string;
+      posterSrcSet?: string;
       backdropUrl?: string;
       description?: string;
       popularity?: number;

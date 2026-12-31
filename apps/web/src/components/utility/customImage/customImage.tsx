@@ -10,6 +10,7 @@ interface MovieImageProps {
   previewSrc?: string;
   sizes?: string;
   loading?: 'lazy' | 'eager';
+  fetchPriority?: 'high' | 'low' | 'auto';
   alt: string;
   className: string;
   onImageLoad?: () => void;
@@ -22,6 +23,7 @@ function MovieImageContent({
   previewSrc,
   sizes,
   loading = 'lazy',
+  fetchPriority,
   alt,
   className,
   onImageLoad,
@@ -58,6 +60,7 @@ function MovieImageContent({
         alt={alt}
         className={`${className}__img${previewSrc ? ' image-original--progressive' : ''}`}
         loading={loading}
+        fetchPriority={fetchPriority}
         decoding="async"
         style={{ opacity: loaded ? 1 : 0 }}
         onLoad={() => {
@@ -80,6 +83,7 @@ function MovieImage({
   src,
   srcSet,
   sizes,
+  fetchPriority,
   previewSrc,
   onImageLoad,
   onImageError,
@@ -93,6 +97,7 @@ function MovieImage({
       src={src}
       srcSet={srcSet}
       sizes={sizes}
+      fetchPriority={fetchPriority}
       previewSrc={previewSrc}
       onImageLoad={onImageLoad}
       onImageError={onImageError}

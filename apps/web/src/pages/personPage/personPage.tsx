@@ -11,7 +11,6 @@ import {
 } from '../../components/details/recovery';
 import PersonProfile, { PersonProfileLoading } from './personProfile';
 import DetailsPageLayout from '../../components/details/detailsPageLayout';
-import { ResultsSkeleton } from '../../components/skeleton';
 import presentApiError, {
   isCancelledError,
 } from '../../util/errorPresentation';
@@ -22,7 +21,10 @@ import {
   isNotFoundError,
 } from '../../util/apiUtils';
 import './personPage.scss';
-import Filmography, { replaceFilmographyGroup } from './filmography';
+import Filmography, {
+  FilmographySkeleton,
+  replaceFilmographyGroup,
+} from './filmography';
 import parseDetailId from '../../util/detailId';
 import { EntityMetadata } from '../../components/routeMetadata';
 import useRecentlyViewedStore from '../../features/recentlyViewed/recentlyViewedStore';
@@ -192,10 +194,7 @@ function PersonDetailsPage({ id }: { id: string }) {
           <EntityMetadata kind="person" data={state.person} />
         )}
         {validId && state.status === 'loading' && (
-          <ResultsSkeleton
-            className="person-filmography-skeleton"
-            label={i18n.t('ui.loading_filmography')}
-          />
+          <FilmographySkeleton label={i18n.t('ui.loading_filmography')} />
         )}
         {!validId || state.status === 'not-found' ? (
           <DetailError
