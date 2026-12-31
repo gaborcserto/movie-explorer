@@ -1,9 +1,9 @@
 import { getServerConfig } from './server.config';
 
 describe('server configuration', () => {
-  it('preserves local development defaults', () => {
+  it('uses the available local development port by default', () => {
     expect(getServerConfig({})).toEqual({
-      port: 4000,
+      port: 49100,
       host: undefined,
       origins: [
         'http://localhost:3000',
@@ -17,6 +17,7 @@ describe('server configuration', () => {
 
   it('disables Swagger and cross-origin access by default in production', () => {
     expect(getServerConfig({ NODE_ENV: 'production' })).toMatchObject({
+      port: 4000,
       origins: [],
       swaggerEnabled: false,
     });

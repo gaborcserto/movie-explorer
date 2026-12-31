@@ -143,10 +143,9 @@ test('accepts categorized media metadata and targets the poster recovery endpoin
   ).resolves.toEqual({
     posters: [image],
   });
-  expect(fetchMock).toHaveBeenLastCalledWith(
-    'http://localhost:4000/api/v1/movies/1234/posters',
-    { signal: expect.any(AbortSignal) }
-  );
+  expect(fetchMock).toHaveBeenLastCalledWith('/api/v1/movies/1234/posters', {
+    signal: expect.any(AbortSignal),
+  });
 });
 
 test.each([{ width: 'invalid' }, { language: 12 }, { aspectRatio: -1 }])(
@@ -364,10 +363,9 @@ describe('API functions', () => {
     fetchMock.mockResolvedValue(response(mockMovieData));
 
     await expect(getMovie(mockMovieData.id)).resolves.toEqual(mockMovieData);
-    expect(fetchMock).toHaveBeenCalledWith(
-      'http://localhost:4000/api/v1/movies/1234',
-      { signal: expect.any(AbortSignal) }
-    );
+    expect(fetchMock).toHaveBeenCalledWith('/api/v1/movies/1234', {
+      signal: expect.any(AbortSignal),
+    });
   });
 
   it('should get movies with URL parameters', async () => {
@@ -376,7 +374,7 @@ describe('API functions', () => {
 
     await expect(getMovies(params)).resolves.toEqual(mockMoviesData);
     expect(fetchMock).toHaveBeenCalledWith(
-      'http://localhost:4000/api/v1/movies?sort=popularity&sortOrder=desc',
+      '/api/v1/movies?sort=popularity&sortOrder=desc',
       { signal: expect.any(AbortSignal) }
     );
   });
@@ -393,7 +391,7 @@ describe('API functions', () => {
     await getMovies(params);
 
     expect(fetchMock).toHaveBeenCalledWith(
-      'http://localhost:4000/api/v1/movies?search=zodiac&genre=crime',
+      '/api/v1/movies?search=zodiac&genre=crime',
       { signal: expect.any(AbortSignal) }
     );
   });
@@ -412,10 +410,9 @@ describe('API functions', () => {
 
     await getMovies({ sort, sortOrder });
 
-    expect(fetchMock).toHaveBeenCalledWith(
-      `http://localhost:4000/api/v1/movies?${query}`,
-      { signal: expect.any(AbortSignal) }
-    );
+    expect(fetchMock).toHaveBeenCalledWith(`/api/v1/movies?${query}`, {
+      signal: expect.any(AbortSignal),
+    });
   });
 
   it('sends explicit popularity ordering for genre discovery', async () => {
@@ -424,7 +421,7 @@ describe('API functions', () => {
     await getMovies({ genres: 'crime' });
 
     expect(fetchMock).toHaveBeenCalledWith(
-      'http://localhost:4000/api/v1/movies?sort=popularity&sortOrder=desc&genre=crime',
+      '/api/v1/movies?sort=popularity&sortOrder=desc&genre=crime',
       { signal: expect.any(AbortSignal) }
     );
   });
@@ -435,7 +432,7 @@ describe('API functions', () => {
     await getMovies({ genres: ['action', 'drama'] });
 
     expect(fetchMock).toHaveBeenCalledWith(
-      'http://localhost:4000/api/v1/movies?sort=popularity&sortOrder=desc&genre=action&genre=drama',
+      '/api/v1/movies?sort=popularity&sortOrder=desc&genre=action&genre=drama',
       { signal: expect.any(AbortSignal) }
     );
   });
@@ -451,7 +448,7 @@ describe('API functions', () => {
     });
 
     expect(fetchMock).toHaveBeenCalledWith(
-      'http://localhost:4000/api/v1/movies?sort=popularity&sortOrder=desc&genre=science+fiction&releaseYear=2024&minimumRating=7&page=3',
+      '/api/v1/movies?sort=popularity&sortOrder=desc&genre=science+fiction&releaseYear=2024&minimumRating=7&page=3',
       { signal: expect.any(AbortSignal) }
     );
   });
@@ -463,7 +460,7 @@ describe('API functions', () => {
     await getMovieSuggestions('Alien', controller.signal);
 
     expect(fetchMock).toHaveBeenCalledWith(
-      'http://localhost:4000/api/v1/movies/suggestions?query=Alien&limit=6',
+      '/api/v1/movies/suggestions?query=Alien&limit=6',
       { signal: expect.any(AbortSignal) }
     );
   });
@@ -482,7 +479,7 @@ describe('API functions', () => {
       getSearchSuggestions('A&B / test?', controller.signal)
     ).resolves.toEqual(result);
     expect(fetchMock).toHaveBeenCalledWith(
-      'http://localhost:4000/api/v1/search/suggestions?query=A%26B+%2F+test%3F&limit=6&includeSeries=true',
+      '/api/v1/search/suggestions?query=A%26B+%2F+test%3F&limit=6&includeSeries=true',
       { signal: expect.any(AbortSignal) }
     );
   });
@@ -500,7 +497,7 @@ describe('API functions', () => {
       getDiscoverySection('popular-movies', new AbortController().signal, 2)
     ).resolves.toEqual(result);
     expect(fetchMock).toHaveBeenCalledWith(
-      'http://localhost:4000/api/v1/discover/popular-movies?page=2',
+      '/api/v1/discover/popular-movies?page=2',
       { signal: expect.any(AbortSignal) }
     );
   });
@@ -527,10 +524,10 @@ describe('API functions', () => {
       getStreamingProviderSection(8, 'HU', 1, new AbortController().signal)
     ).resolves.toEqual(results);
     expect(fetchMock.mock.calls[0][0]).toBe(
-      'http://localhost:4000/api/v1/discover/providers?region=HU'
+      '/api/v1/discover/providers?region=HU'
     );
     expect(fetchMock.mock.calls[1][0]).toBe(
-      'http://localhost:4000/api/v1/discover/streaming/8?region=HU&page=1'
+      '/api/v1/discover/streaming/8?region=HU&page=1'
     );
   });
 
@@ -548,7 +545,7 @@ describe('API functions', () => {
       result
     );
     expect(fetchMock).toHaveBeenCalledWith(
-      'http://localhost:4000/api/v1/persons?query=A%26B&page=2',
+      '/api/v1/persons?query=A%26B&page=2',
       { signal: expect.any(AbortSignal) }
     );
   });

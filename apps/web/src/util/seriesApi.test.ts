@@ -31,10 +31,10 @@ describe('Series API client', () => {
     await getEpisodeCredits(1, 0, 3);
 
     expect(fetchMock.mock.calls.map(([url]) => String(url))).toEqual([
-      'http://localhost:4000/api/v1/series/1',
-      'http://localhost:4000/api/v1/series/1/seasons/0',
-      'http://localhost:4000/api/v1/series/1/seasons/0/episodes/3',
-      'http://localhost:4000/api/v1/series/1/seasons/0/episodes/3/credits',
+      '/api/v1/series/1',
+      '/api/v1/series/1/seasons/0',
+      '/api/v1/series/1/seasons/0/episodes/3',
+      '/api/v1/series/1/seasons/0/episodes/3/credits',
     ]);
   });
 

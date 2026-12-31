@@ -30,8 +30,8 @@ npm run dev
 | Service                   | URL                              |
 | ------------------------- | -------------------------------- |
 | Web app (Vite dev server) | <http://localhost:5173>          |
-| API                       | <http://localhost:4000>          |
-| Swagger UI (development)  | <http://localhost:4000/api-docs> |
+| API                       | <http://localhost:49100>          |
+| Swagger UI (development)  | <http://localhost:49100/api-docs> |
 
 To start one workspace, use `npm run start:dev --workspace @movie-explorer/api` or
 `npm run dev --workspace @movie-explorer/web`.
@@ -52,7 +52,7 @@ Template: [`apps/api/.env.example`](../apps/api/.env.example).
 | `TMDB_REQUEST_TIMEOUT_MS` | `8000`                                                    | Per-request TMDB timeout; accepts `1` to `60000`                                                                                     |
 | `OMDB_API_KEY`            | unset                                                     | Enables IMDb ratings through OMDb when set                                                                                           |
 | `OMDB_API_URL`            | `https://www.omdbapi.com/`                                | OMDb endpoint                                                                                                                        |
-| `PORT`                    | `4000`                                                    | Listener port (`1` to `65535`)                                                                                                       |
+| `PORT`                    | `49100` in development, `4000` in production              | Listener port (`1` to `65535`)                                                                                                       |
 | `HOST`                    | unset                                                     | Listener address; use `0.0.0.0` in a container                                                                                       |
 | `NODE_ENV`                | unset                                                     | `production` disables Swagger and cross-origin access by default                                                                     |
 | `CORS_ORIGINS`            | local frontend origins in development; none in production | Comma-separated exact origins with no trailing slash. An empty value suits a same-origin reverse proxy.                              |
@@ -71,7 +71,7 @@ Template: [`apps/web/.env.example`](../apps/web/.env.example). Vite reads these 
 
 | Variable                | Default                                                           | Purpose                                                                                     |
 | ----------------------- | ----------------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
-| `VITE_API_BASE_URL`     | `http://localhost:4000` in development; same-origin in production | API origin without a path. Empty in production means same-origin `/api`.                    |
+| `VITE_API_BASE_URL`     | empty | API origin without a path. Empty uses the Vite `/api` proxy in development and same-origin `/api` in production. |
 | `VITE_SITE_URL`         | empty                                                             | Public origin for canonical URLs and the sitemap. Empty produces a `noindex` preview build. |
 | `VITE_SOCIAL_IMAGE_URL` | empty                                                             | Absolute URL of a publicly accessible social-sharing image                                  |
 

@@ -25,7 +25,7 @@ Install dependencies from the repository root with `npm ci`. Run the full app wi
 npm run dev --workspace @movie-explorer/web
 ```
 
-Vite serves the frontend at `http://localhost:5173`. The API base URL defaults to `http://localhost:4000` in development and same-origin requests in production; set `VITE_API_BASE_URL` in `apps/web/.env` to use another address. See [.env.example](.env.example).
+Vite serves the frontend at `http://localhost:5173` and proxies `/api` requests to the local API on port `49100` by default. Set `PORT` for a different local API port or `VITE_API_BASE_URL` in `apps/web/.env` to target another API directly. See [.env.example](.env.example).
 
 Set `VITE_SITE_URL` before a production build to enable public canonical URLs and
 the homepage sitemap. Leave it empty for noindex preview builds. Optional

@@ -41,7 +41,7 @@ describe.each(['movies', 'series'] as const)(
 
       expect(fetchMock).toHaveBeenCalledTimes(1);
       expect(fetchMock).toHaveBeenCalledWith(
-        `http://localhost:4000/api/v1/${kind}/603/watch-providers`,
+        `/api/v1/${kind}/603/watch-providers`,
         { signal: expect.any(AbortSignal) }
       );
     });

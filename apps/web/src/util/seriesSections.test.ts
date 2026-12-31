@@ -38,9 +38,9 @@ it('uses canonical independent recovery URLs and preserves successful empty coll
   await expect(getSeriesVideos(1)).resolves.toEqual(videos);
 
   expect(fetchMock.mock.calls.map(([url]) => String(url))).toEqual([
-    'http://localhost:4000/api/v1/series/1/credits',
-    'http://localhost:4000/api/v1/series/1/images',
-    'http://localhost:4000/api/v1/series/1/videos',
+    '/api/v1/series/1/credits',
+    '/api/v1/series/1/images',
+    '/api/v1/series/1/videos',
   ]);
 });
 
@@ -123,7 +123,7 @@ it('validates scoped filmography groups and accepts unknown role metadata withou
     getCombinedFilmography(42, 'tv', new AbortController().signal)
   ).resolves.toEqual(body);
   expect(String(fetchMock.mock.calls[0][0])).toBe(
-    'http://localhost:4000/api/v1/persons/42/combined-filmography?mediaType=tv'
+    '/api/v1/persons/42/combined-filmography?mediaType=tv'
   );
   expect(combinedFilmography(body, 'all')).toBe(false);
   expect(

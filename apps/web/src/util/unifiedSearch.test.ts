@@ -30,7 +30,7 @@ test('requests canonical unified search with exact Series year and caller cancel
     getSearchResults('Story & title', 'tv', 1, controller.signal, '2005')
   ).resolves.toEqual(envelope);
   expect(fetchMock).toHaveBeenCalledWith(
-    'http://localhost:4000/api/v1/search?query=Story+%26+title&type=tv&page=1&year=2005',
+    '/api/v1/search?query=Story+%26+title&type=tv&page=1&year=2005',
     expect.objectContaining({ signal: expect.any(AbortSignal) })
   );
 });
@@ -96,7 +96,7 @@ test('opts into Series suggestions with optional metadata and validates the grou
   await expect(getSearchSuggestions('Story')).resolves.toEqual(body);
 
   expect(fetchMock).toHaveBeenCalledWith(
-    'http://localhost:4000/api/v1/search/suggestions?query=Story&limit=6&includeSeries=true',
+    '/api/v1/search/suggestions?query=Story&limit=6&includeSeries=true',
     expect.any(Object)
   );
   await expect(getSearchSuggestions('Story')).rejects.toBeInstanceOf(
@@ -126,7 +126,7 @@ test('forwards episode runtime bounds on the Series browse request', async () =>
   await getPopularSeries(1, { runtimeMin: '30', runtimeMax: '60' });
 
   expect(fetchMock).toHaveBeenCalledWith(
-    'http://localhost:4000/api/v1/series?page=1&runtimeMin=30&runtimeMax=60',
+    '/api/v1/series?page=1&runtimeMin=30&runtimeMax=60',
     expect.anything()
   );
 });
@@ -151,7 +151,7 @@ test('forwards an encoded Series genre alongside browse filters and cancellation
   ).resolves.toEqual(envelope);
 
   expect(fetchMock).toHaveBeenCalledWith(
-    'http://localhost:4000/api/v1/series?page=1&genre=sci-fi+%26+fantasy&releaseYearFrom=2005&releaseYearTo=2005&minimumRating=8&sort=firstAirDate&order=asc',
+    '/api/v1/series?page=1&genre=sci-fi+%26+fantasy&releaseYearFrom=2005&releaseYearTo=2005&minimumRating=8&sort=firstAirDate&order=asc',
     expect.objectContaining({ signal: expect.any(AbortSignal) })
   );
 });

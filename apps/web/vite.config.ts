@@ -112,6 +112,11 @@ const cache = {
 };
 
 export default defineConfig({
+  server: {
+    proxy: {
+      '/api': `http://localhost:${process.env.PORT ?? '49100'}`,
+    },
+  },
   run: {
     tasks: {
       'task:dev': { command: 'npm run dev', cache: false },

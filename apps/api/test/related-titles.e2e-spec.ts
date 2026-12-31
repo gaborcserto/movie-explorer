@@ -36,7 +36,7 @@ describe('Related titles HTTP routes', () => {
     }).compile();
     app = module.createNestApplication();
     configureHttp(app, {
-      port: 4000,
+      port: 49100,
       host: undefined,
       origins: ['http://localhost:3000'],
       swaggerEnabled: false,

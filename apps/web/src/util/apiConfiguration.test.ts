@@ -9,7 +9,7 @@ describe('API URL configuration', () => {
 
   it.each([
     [true, undefined, '/api/v1/movies/42'],
-    [false, undefined, 'http://localhost:4000/api/v1/movies/42'],
+    [false, undefined, '/api/v1/movies/42'],
     [true, '', '/api/v1/movies/42'],
     [true, 'https://api.example/', 'https://api.example/api/v1/movies/42'],
   ])(

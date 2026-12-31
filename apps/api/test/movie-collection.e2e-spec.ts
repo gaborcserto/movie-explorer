@@ -30,7 +30,7 @@ describe('Movie collection HTTP contract', () => {
     }).compile();
     app = module.createNestApplication();
     configureHttp(app, {
-      port: 4000,
+      port: 49100,
       host: undefined,
       origins: [],
       swaggerEnabled: false,

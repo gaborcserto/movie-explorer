@@ -75,7 +75,7 @@ export function installSeriesPageMocks() {
     fetchMock.mockReset();
     vi.stubGlobal('fetch', fetchMock);
     fetchMock.mockImplementation(async (input) => {
-      const path = new URL(String(input)).pathname;
+      const path = new URL(String(input), 'http://localhost').pathname;
 
       if (path.endsWith('/credits')) {
         return Response.json(credits);
