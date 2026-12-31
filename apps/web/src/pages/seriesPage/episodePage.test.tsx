@@ -1,6 +1,6 @@
 import { act, fireEvent, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it } from 'vitest';
 
 import {
   credits,
@@ -13,10 +13,6 @@ import {
   installSeriesPageMocks,
   setup,
 } from '../../testUtils/seriesPageSetup';
-
-vi.mock('../../components/search/headerSearch', () => ({
-  default: () => null,
-}));
 
 installSeriesPageMocks();
 
@@ -56,7 +52,7 @@ describe('Episode page', () => {
       level: 1,
       name: 'Arrival',
     });
-    const episodeDetails = screen.getByLabelText('Episode details');
+    const episodeDetails = screen.getByText(/1\/2\/2026/);
     const overview = screen.getByRole('heading', { name: 'Overview' });
 
     expect(episodeTitle.compareDocumentPosition(breadcrumb)).toBe(
@@ -75,10 +71,10 @@ describe('Episode page', () => {
       'page'
     );
     expect(
-      screen.getByRole('link', { name: /^Previous: 1\. Beginning/ })
+      screen.getByRole('link', { name: /^Previous Episode 1\. Beginning/ })
     ).toHaveAttribute('href', '/series/1/seasons/0/episodes/1');
     expect(
-      screen.getByRole('link', { name: /^Next: 8\. Departure/ })
+      screen.getByRole('link', { name: /^Next Episode 8\. Departure/ })
     ).toHaveAttribute('href', '/series/1/seasons/0/episodes/8');
     expect(
       screen.getByRole('navigation', { name: 'Episode navigation' })
@@ -102,17 +98,17 @@ describe('Episode page', () => {
     expect(fetchMock).toHaveBeenCalledTimes(4);
 
     await user.click(
-      screen.getByRole('link', { name: /^Next: 8\. Departure/ })
+      screen.getByRole('link', { name: /^Next Episode 8\. Departure/ })
     );
 
     expect(
       await screen.findByRole('heading', { level: 1, name: 'Departure' })
     ).toBeInTheDocument();
     expect(
-      screen.queryByRole('link', { name: /^Next:/ })
+      screen.queryByRole('link', { name: /^Next Episode/ })
     ).not.toBeInTheDocument();
     expect(
-      screen.getByRole('link', { name: /^Previous: 3\. Arrival/ })
+      screen.getByRole('link', { name: /^Previous Episode 3\. Arrival/ })
     ).toBeInTheDocument();
     expect(fetchMock).toHaveBeenCalledTimes(5);
   });
@@ -124,9 +120,9 @@ describe('Episode page', () => {
       await screen.findByRole('heading', { name: 'Arrival', level: 1 })
     ).toBeInTheDocument();
     expect(
-      await screen.findByRole('link', { name: /^Next: 8\. Departure/ })
+      await screen.findByRole('link', { name: /^Next Episode 8\. Departure/ })
     ).toBeInTheDocument();
-    expect(screen.getByLabelText('Episode details')).toHaveTextContent(
+    expect(screen.getByText(/1\/2\/2026/)).toHaveTextContent(
       '1/2/2026 · 24 min'
     );
     expect(screen.queryByText('0 votes')).not.toBeInTheDocument();
@@ -158,7 +154,7 @@ describe('Episode page', () => {
     fireEvent.click(retry);
 
     expect(
-      await screen.findByRole('link', { name: /^Next: 8\. Departure/ })
+      await screen.findByRole('link', { name: /^Next Episode 8\. Departure/ })
     ).toBeInTheDocument();
   });
 

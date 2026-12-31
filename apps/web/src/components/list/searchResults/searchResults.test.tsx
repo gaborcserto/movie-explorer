@@ -90,28 +90,19 @@ function inDrawerSection(heading: string) {
   return within(element);
 }
 
-test('homepage navigation reuses the Home, Movies, Series and Library links', () => {
+test('homepage results leave primary navigation to the shared application layout', () => {
   setup('/');
 
-  const navigation = screen.getByRole('navigation', {
-    name: 'Main navigation',
-  });
-
   expect(
-    within(navigation)
-      .getAllByRole('link')
-      .map((link) => link.textContent?.trim())
-  ).toEqual(['Home', 'Movies', 'Series', 'Library']);
-  expect(
-    within(navigation).getByRole('link', { name: 'Home' })
-  ).toHaveAttribute('aria-current', 'page');
+    screen.queryByRole('navigation', { name: 'Main navigation' })
+  ).toBeNull();
 });
 
 test('defaults to Movies, scopes filters, lazily loads People and retains independent results across URL history', async () => {
   const router = setup();
   await screen.findByRole('link', { name: 'Movie result' });
   const navigation = screen.getByRole('navigation', {
-    name: 'Main navigation',
+    name: 'Search result categories',
   });
 
   expect(
@@ -799,7 +790,7 @@ test('uses the TV icon for Series while preserving Movie and Person icons', asyn
   setup();
   await screen.findByRole('link', { name: 'Movie result' });
   const nav = within(
-    screen.getByRole('navigation', { name: 'Main navigation' })
+    screen.getByRole('navigation', { name: 'Search result categories' })
   );
   (
     [

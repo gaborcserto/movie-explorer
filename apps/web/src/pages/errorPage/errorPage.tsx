@@ -14,6 +14,7 @@ function ErrorPage() {
 
   return (
     <main
+      id="main-content"
       className="main error-page"
       ref={mainRef}
       tabIndex={-1}

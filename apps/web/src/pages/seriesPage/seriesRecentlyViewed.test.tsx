@@ -4,10 +4,6 @@ import useRecentlyViewedStore from '../../features/recentlyViewed/recentlyViewed
 import { series } from '../../testUtils/seriesFixtures';
 import { installSeriesPageMocks, setup } from '../../testUtils/seriesPageSetup';
 
-vi.mock('../../components/search/headerSearch', () => ({
-  default: () => null,
-}));
-
 installSeriesPageMocks();
 
 describe('Series page recently viewed entries', () => {

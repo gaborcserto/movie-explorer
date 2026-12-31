@@ -66,7 +66,7 @@ const searchParamsOf = (router: ReturnType<typeof setup>) =>
 beforeEach(() => {
   localStorage.clear();
   usePreferencesStore.setState({
-    preferences: { language: 'en-US', region: 'US' },
+    preferences: { language: 'en-US', region: 'US', newsEnabled: true },
   });
   useBrowsingPreferences.setState({
     hideWatched: false,

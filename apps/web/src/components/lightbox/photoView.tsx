@@ -64,7 +64,8 @@ export default function PhotoView({
         </button>
         <button
           type="button"
-          aria-label={i18n.t('ui.reset_zoom_to_fit')}
+          className="lightbox__zoom__reset"
+          aria-label={`${Math.round(view.scale * 100)}% ${i18n.t('ui.reset_zoom_to_fit')}`}
           disabled={status !== 'loaded'}
           onClick={() => update(1)}
         >

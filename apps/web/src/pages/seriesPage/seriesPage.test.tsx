@@ -16,10 +16,6 @@ import {
   setup,
 } from '../../testUtils/seriesPageSetup';
 
-vi.mock('../../components/search/headerSearch', () => ({
-  default: () => null,
-}));
-
 installSeriesPageMocks();
 
 describe('Series page', () => {
@@ -107,7 +103,7 @@ describe('Series page', () => {
       ],
     };
     fetchMock.mockImplementation(async (input) => {
-      const path = new URL(String(input)).pathname;
+      const path = new URL(String(input), 'http://localhost').pathname;
 
       if (path.includes('/seasons/')) {
         const pathParts = path.split('/');
@@ -210,7 +206,7 @@ describe('Series page', () => {
         });
 
         expect(fetchMock).toHaveBeenCalledWith(
-          'http://localhost:4000/api/v1/series/1/watch-providers',
+          '/api/v1/series/1/watch-providers',
           { signal: expect.any(AbortSignal) }
         );
         expect(

@@ -27,7 +27,7 @@ export default function DetailsPageLayout({
 
   return (
     <div className={className ?? 'detail-page'}>
-      <main ref={mainRef} tabIndex={-1} aria-label={title}>
+      <main id="main-content" ref={mainRef} tabIndex={-1} aria-label={title}>
         <div
           className={`header page-hero header--movie-details detail-page__hero${heroClassName ? ` ${heroClassName}` : ''}`}
           data-testid="details-component"

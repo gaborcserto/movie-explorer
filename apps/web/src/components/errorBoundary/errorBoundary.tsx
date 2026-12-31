@@ -14,6 +14,7 @@ function FatalErrorFallback() {
 
   return (
     <main
+      id="main-content"
       className="fatal-error"
       ref={mainRef}
       tabIndex={-1}
@@ -41,6 +42,10 @@ function FatalErrorFallback() {
       />
     </main>
   );
+}
+
+function focusMainContent() {
+  document.getElementById('main-content')?.focus({ preventScroll: true });
 }
 
 export interface ErrorBoundaryProps {
@@ -73,11 +78,18 @@ class ErrorBoundary extends React.Component<
     const { hasError } = this.state;
     const { children } = this.props;
 
-    if (hasError) {
-      return <FatalErrorFallback />;
-    }
-
-    return children;
+    return (
+      <>
+        <a
+          className="skip-link"
+          href="#main-content"
+          onClick={focusMainContent}
+        >
+          {i18n.t('ui.skip_to_main_content')}
+        </a>
+        {hasError ? <FatalErrorFallback /> : children}
+      </>
+    );
   }
 }
 

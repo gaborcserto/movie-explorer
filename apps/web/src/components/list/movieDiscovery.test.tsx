@@ -37,7 +37,7 @@ function renderMovies(initialEntry: string) {
 beforeEach(() => {
   localStorage.clear();
   usePreferencesStore.setState({
-    preferences: { language: 'en-US', region: 'HU' },
+    preferences: { language: 'en-US', region: 'HU', newsEnabled: true },
   });
   useBrowsingPreferences.setState({
     hideWatched: false,

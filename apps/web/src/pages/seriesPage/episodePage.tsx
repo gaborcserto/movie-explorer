@@ -172,10 +172,7 @@ function EpisodeDetails({
                 </SeriesBreadcrumbs>
               )}
               {(episode.airDate || episode.runtimeMinutes !== null) && (
-                <p
-                  className="series-detail__metadata"
-                  aria-label={i18n.t('ui.episode_details')}
-                >
+                <p className="series-detail__metadata">
                   {episode.airDate ? formatDate(episode.airDate) : null}
                   {episode.airDate && episode.runtimeMinutes !== null && ' · '}
                   {episode.runtimeMinutes !== null &&
@@ -211,15 +208,11 @@ function EpisodeDetails({
                 className="series-neighbors__previous"
                 to={seriesPath(id, seasonNumber, previous.episodeNumber)}
                 state={{ season, series }}
-                aria-label={i18n.t('messages.previousEpisode', {
-                  number: previous.episodeNumber,
-                  title: previous.title,
-                })}
               >
                 <span>
                   <FaChevronLeft aria-hidden="true" />
                   {i18n.t('ui.previous_episode')}
-                </span>
+                </span>{' '}
                 <strong>
                   {previous.episodeNumber}. {previous.title}
                 </strong>
@@ -230,15 +223,11 @@ function EpisodeDetails({
                 className="series-neighbors__next"
                 to={seriesPath(id, seasonNumber, next.episodeNumber)}
                 state={{ season, series }}
-                aria-label={i18n.t('messages.nextEpisode', {
-                  number: next.episodeNumber,
-                  title: next.title,
-                })}
               >
                 <span>
                   {i18n.t('ui.next_episode')}
                   <FaChevronRight aria-hidden="true" />
-                </span>
+                </span>{' '}
                 <strong>
                   {next.episodeNumber}. {next.title}
                 </strong>

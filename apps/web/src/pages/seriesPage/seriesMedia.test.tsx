@@ -1,6 +1,6 @@
 import { act, fireEvent, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it } from 'vitest';
 
 import { episode, season, series } from '../../testUtils/seriesFixtures';
 import {
@@ -8,10 +8,6 @@ import {
   installSeriesPageMocks,
   setup,
 } from '../../testUtils/seriesPageSetup';
-
-vi.mock('../../components/search/headerSearch', () => ({
-  default: () => null,
-}));
 
 installSeriesPageMocks();
 
@@ -380,13 +376,11 @@ describe('Season and Episode shared hero images', () => {
       screen.getByRole('link', { name: /^Guest Actor/ }).closest('li')
     ).toHaveClass('cast-member');
     expect(screen.getByRole('link', { name: /^Episode Writer/ })).toBeVisible();
-    expect(screen.getByRole('link', { name: /Next: 8/ })).toHaveAttribute(
-      'href',
-      '/series/1/seasons/0/episodes/8'
-    );
-    expect(screen.getByRole('link', { name: /Previous: 1/ })).toHaveAttribute(
-      'href',
-      '/series/1/seasons/0/episodes/1'
-    );
+    expect(
+      screen.getByRole('link', { name: /Next Episode 8/ })
+    ).toHaveAttribute('href', '/series/1/seasons/0/episodes/8');
+    expect(
+      screen.getByRole('link', { name: /Previous Episode 1/ })
+    ).toHaveAttribute('href', '/series/1/seasons/0/episodes/1');
   });
 });

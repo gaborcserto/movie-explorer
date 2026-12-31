@@ -14,8 +14,10 @@ export function searchResult(value: unknown): value is SearchResult {
   if (
     !optionalText(value, [
       'posterUrl',
+      'posterSrcSet',
       'backdropUrl',
       'profileUrl',
+      'profileSrcSet',
       'knownForDepartment',
       'description',
       'releaseDate',

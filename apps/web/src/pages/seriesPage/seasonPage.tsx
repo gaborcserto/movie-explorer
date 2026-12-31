@@ -86,10 +86,7 @@ function SeasonDetails({
                   </li>
                 </SeriesBreadcrumbs>
               )}
-              <p
-                className="series-detail__metadata"
-                aria-label={i18n.t('ui.season_information')}
-              >
+              <p className="series-detail__metadata">
                 {season.airDate && (
                   <span>
                     {/^(\d{4})/.exec(season.airDate)?.[1] ?? season.airDate}

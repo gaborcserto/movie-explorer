@@ -2,9 +2,11 @@ import { RouterProvider } from 'react-router/dom';
 import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { createMemoryRouter, MemoryRouter } from 'react-router';
+import axe from 'axe-core';
 import { vi } from 'vitest';
 import type { MovieDetails } from '@movie-explorer/contracts';
 
+import { i18n } from '../../../i18n';
 import DetailsContent, { DetailsLowerContent } from '../detailsContent';
 import CastPreview from './castPreview';
 
@@ -116,6 +118,28 @@ test('exposes Cast as a labeled list and keeps its person links keyboard accessi
   await user.keyboard('{Tab}');
 
   expect(within(list).getByRole('link', { name: /^Actor 2/ })).toHaveFocus();
+});
+
+test('keeps the translated cast expansion name aligned with its visible label', async () => {
+  await i18n.changeLanguage('hu-HU');
+
+  try {
+    const { container } = setup();
+    const more = screen.getByRole('button', {
+      name: 'Továbbiak: szereplők',
+    });
+    const results = await axe.run(container, {
+      runOnly: {
+        type: 'rule',
+        values: ['button-name', 'label-content-name-mismatch'],
+      },
+    });
+
+    expect(more).toHaveTextContent('Továbbiak');
+    expect(results.violations).toEqual([]);
+  } finally {
+    await i18n.changeLanguage('en-US');
+  }
 });
 
 test('uses measured Series Cast widths for complete preview rows and preserves expansion', async () => {

@@ -1,5 +1,23 @@
 @use '../../assets/scss' as *;
 
+.skip-link {
+  background: $red-action;
+  border-radius: 4px;
+  color: $white;
+  left: 16px;
+  padding: 12px 16px;
+  position: fixed;
+  top: 8px;
+  transform: translateY(calc(-100% - 8px));
+  z-index: 2000;
+
+  &:focus {
+    outline: 2px solid $white;
+    outline-offset: 2px;
+    transform: translateY(0);
+  }
+}
+
 .fatal-error {
   background: $grey-3;
   color: $white;

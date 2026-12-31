@@ -4,7 +4,7 @@
   &__container {
     overflow-wrap: anywhere;
     color: $white;
-    padding: 28px 60px 48px;
+    padding-block: 28px 48px;
   }
 
   &__summary {
@@ -113,10 +113,6 @@
   }
 
   @include media-size(lg-down) {
-    &__container {
-      padding: 1rem;
-    }
-
     &__items {
       grid-gap: 20px 20px;
     }

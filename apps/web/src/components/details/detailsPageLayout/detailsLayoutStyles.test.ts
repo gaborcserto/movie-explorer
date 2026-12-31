@@ -32,8 +32,8 @@ function declarations(selector: string, media?: string) {
 test('retains the Movie hero dimensions, grid gap and title typography for every page', () => {
   expect(declarations('.movie-details')).toMatchObject({
     'padding-block': '0',
-    'padding-inline': '60px',
   });
+  expect(declarations('.movie-details')).not.toHaveProperty('padding-inline');
   expect(declarations('.movie-details__image')).toMatchObject({
     width: '320px',
     flex: '0 0 320px',
@@ -111,12 +111,12 @@ test('removes top borders and padding from detail sections at every breakpoint',
 });
 
 test('shares tablet and mobile behavior while retaining the episode still aspect ratio', () => {
-  expect(declarations('.movie-details', '(max-width: 991.98px)')).toMatchObject(
-    { 'padding-inline': '20px' }
-  );
-  expect(declarations('.movie-details', '(max-width: 767.98px)')).toMatchObject(
-    { 'padding-inline': '10px' }
-  );
+  expect(
+    declarations('.movie-details', '(max-width: 991.98px)')
+  ).not.toHaveProperty('padding-inline');
+  expect(
+    declarations('.movie-details', '(max-width: 767.98px)')
+  ).not.toHaveProperty('padding-inline');
   expect(
     declarations('.movie-details__image', '(max-width: 991.98px)')
   ).toMatchObject({ width: '260px', 'flex-basis': '260px' });

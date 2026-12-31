@@ -192,6 +192,7 @@ it('adds recommendations after existing Streaming in the real homepage compositi
     'Series',
     'Streaming',
     'Recommendations',
+    'Latest News',
   ]);
   expect(
     Array.from(container.querySelectorAll('.recommendation-row h3')).map(

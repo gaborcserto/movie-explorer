@@ -21,7 +21,7 @@ describe('Recently Viewed localization', () => {
   beforeEach(() => {
     vi.mocked(getMovie).mockReset();
     usePreferencesStore.setState({
-      preferences: { language: 'en-US', region: 'US' },
+      preferences: { language: 'en-US', region: 'US', newsEnabled: true },
     });
   });
 

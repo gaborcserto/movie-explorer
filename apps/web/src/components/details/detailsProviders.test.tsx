@@ -68,7 +68,7 @@ describe('<Details /> providers and ratings', () => {
 
         expect(fetchMock).toHaveBeenCalledTimes(1);
         expect(fetchMock).toHaveBeenCalledWith(
-          'http://localhost:4000/api/v1/movies/1234/watch-providers',
+          '/api/v1/movies/1234/watch-providers',
           { signal: expect.any(AbortSignal) }
         );
         expect(

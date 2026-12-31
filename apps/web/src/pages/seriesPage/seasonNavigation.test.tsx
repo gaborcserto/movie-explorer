@@ -18,10 +18,6 @@ import {
   stubSeasonTabWidths,
 } from '../../testUtils/seriesPageSetup';
 
-vi.mock('../../components/search/headerSearch', () => ({
-  default: () => null,
-}));
-
 installSeriesPageMocks();
 
 describe('Season navigation', () => {
@@ -169,7 +165,7 @@ describe('Season navigation', () => {
   it('opens the season selector accessibly and navigates without duplicate requests', async () => {
     const user = userEvent.setup();
     fetchMock.mockImplementation(async (input) => {
-      const path = new URL(String(input)).pathname;
+      const path = new URL(String(input), 'http://localhost').pathname;
 
       return Response.json(
         path.includes('/seasons/')
@@ -268,7 +264,7 @@ describe('Season navigation', () => {
       fetchMock.mock.calls
         .map(([url]) => String(url))
         .filter((url) => url.includes('/seasons/'))
-    ).toEqual(['http://localhost:4000/api/v1/series/1/seasons/0']);
+    ).toEqual(['/api/v1/series/1/seasons/0']);
   });
 
   it('shows the Season title with compact year and episode-count facts', async () => {
@@ -296,10 +292,14 @@ describe('Season navigation', () => {
       await screen.findByRole('heading', { level: 1, name: 'Season 1' })
     ).toBeVisible();
 
-    const facts = screen.getByLabelText('Season information');
+    const facts = screen.getByText('2021').closest('p');
 
-    expect(within(facts).getByText('2021')).toBeVisible();
-    expect(within(facts).getByText('8 Episodes')).toBeVisible();
+    if (!facts) {
+      throw new Error('Expected season facts to be inside a paragraph.');
+    }
+
+    expect(facts).toHaveTextContent('2021');
+    expect(facts).toHaveTextContent('8 Episodes');
 
     const breadcrumb = screen.getByRole('navigation', { name: 'Breadcrumb' });
     const title = screen.getByRole('heading', { level: 1, name: 'Season 1' });
@@ -342,7 +342,7 @@ describe('Season navigation', () => {
 
   it('updates the complete episode list when switching seasons', async () => {
     fetchMock.mockImplementation(async (input) => {
-      const path = new URL(String(input)).pathname;
+      const path = new URL(String(input), 'http://localhost').pathname;
 
       if (path.includes('/seasons/')) {
         const seasonNumber = Number(path.split('/').at(-1));
@@ -407,7 +407,7 @@ describe('Season navigation', () => {
     const pendingSeasons = new Map<number, (response: Response) => void>();
     let firstSeasonSignal: AbortSignal | undefined;
     fetchMock.mockImplementation((input, init) => {
-      const path = new URL(String(input)).pathname;
+      const path = new URL(String(input), 'http://localhost').pathname;
 
       if (path.includes('/seasons/')) {
         const seasonNumber = Number(path.split('/').at(-1));
@@ -481,7 +481,7 @@ describe('Season navigation', () => {
 
   it('shows selected-season empty and error states', async () => {
     fetchMock.mockImplementation(async (input) => {
-      const path = new URL(String(input)).pathname;
+      const path = new URL(String(input), 'http://localhost').pathname;
 
       if (path.includes('/seasons/')) {
         return Response.json({ ...season, episodeCount: 0, episodes: [] });

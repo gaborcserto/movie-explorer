@@ -44,6 +44,7 @@ function ResultViews({
   const people = view === 'people';
   const history = useSearchHistory();
   const isHomepage = location.pathname === '/' && !query;
+  const hasFilters = view === 'movies' || view === 'tv';
 
   const [visited, setVisited] = useState(() => ({
     movies:
@@ -66,20 +67,24 @@ function ResultViews({
 
   return (
     <>
-      <div className="search-toolbar list__container container">
-        <div className="search-toolbar__content">
-          <PrimaryNavigation
-            mode={isHomepage ? 'home' : 'results'}
-            activeView={view}
-            query={query}
-          />
+      {(!isHomepage || hasFilters) && (
+        <div className="search-toolbar list__container container">
+          {!isHomepage && (
+            <div className="search-toolbar__content">
+              <PrimaryNavigation
+                mode="results"
+                activeView={view}
+                query={query}
+              />
+            </div>
+          )}
+          {hasFilters && (
+            <div className="search-toolbar__filters">
+              <Filter />
+            </div>
+          )}
         </div>
-        {(view === 'movies' || view === 'tv') && (
-          <div className="search-toolbar__filters">
-            <Filter />
-          </div>
-        )}
-      </div>
+      )}
       {children}
       <div hidden={view !== 'movies'}>
         {visited.movies && (view === 'movies' || people) && (

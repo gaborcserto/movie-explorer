@@ -103,9 +103,6 @@
   position: relative;
   z-index: 100;
   padding-block: 0;
-
-  @include container-inline-padding;
-
   color: $white;
 
   &__top {

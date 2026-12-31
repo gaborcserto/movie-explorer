@@ -259,7 +259,7 @@ describe('photo lightbox', () => {
     });
 
     expect(
-      within(dialog).getByRole('button', { name: 'Reset zoom to fit' })
+      within(dialog).getByRole('button', { name: /Reset zoom to fit/ })
     ).toHaveTextContent('100%');
   });
 
@@ -297,7 +297,7 @@ describe('photo lightbox', () => {
       await user.click(thumbnail);
 
       expect(
-        screen.getByRole('button', { name: 'Reset zoom to fit' })
+        screen.getByRole('button', { name: /Reset zoom to fit/ })
       ).toHaveTextContent('100%');
 
       await user.click(
@@ -318,7 +318,7 @@ describe('photo lightbox', () => {
     await user.click(screen.getByRole('button', { name: 'Zoom in' }));
 
     expect(
-      screen.getByRole('button', { name: 'Reset zoom to fit' })
+      screen.getByRole('button', { name: /Reset zoom to fit/ })
     ).toHaveTextContent('150%');
 
     pointer(viewport, 'pointerdown', 1, 100, 100);
@@ -336,7 +336,7 @@ describe('photo lightbox', () => {
 
     expect(image.style.transform).toContain('scale(2)');
 
-    await user.click(screen.getByRole('button', { name: 'Reset zoom to fit' }));
+    await user.click(screen.getByRole('button', { name: /Reset zoom to fit/ }));
 
     expect(image.style.transform).toBe('translate(0px, 0px) scale(1)');
 
@@ -350,7 +350,7 @@ describe('photo lightbox', () => {
       within(screen.getByRole('dialog')).getByRole('img', { hidden: true })
     ).toHaveAttribute('src', '/original2.jpg');
     expect(
-      screen.getByRole('button', { name: 'Reset zoom to fit' })
+      screen.getByRole('button', { name: /Reset zoom to fit/ })
     ).toHaveTextContent('100%');
 
     load(within(screen.getByRole('dialog')).getByRole('img', { hidden: true }));
@@ -358,7 +358,7 @@ describe('photo lightbox', () => {
     await user.click(screen.getByRole('button', { name: 'Next photo' }));
 
     expect(
-      screen.getByRole('button', { name: 'Reset zoom to fit' })
+      screen.getByRole('button', { name: /Reset zoom to fit/ })
     ).toHaveTextContent('100%');
 
     await user.keyboard('{ArrowLeft}');
@@ -417,7 +417,7 @@ describe('photo lightbox', () => {
     expect(image.style.transform).toBe('translate(500px, 0px) scale(1.5)');
     expect(right).toBeDisabled();
 
-    await user.click(screen.getByRole('button', { name: 'Reset zoom to fit' }));
+    await user.click(screen.getByRole('button', { name: /Reset zoom to fit/ }));
 
     expect(image.style.transform).toBe('translate(0px, 0px) scale(1)');
     expect(left).toBeDisabled();
@@ -465,7 +465,7 @@ describe('photo lightbox', () => {
 
     expect(second).toHaveAttribute('src', '/original2.jpg');
 
-    fireEvent.click(screen.getByRole('button', { name: 'Reset zoom to fit' }));
+    fireEvent.click(screen.getByRole('button', { name: /Reset zoom to fit/ }));
     pointer(viewport, 'pointerdown', 1, 300, 100);
     pointer(viewport, 'pointercancel', 1, 100, 100);
 

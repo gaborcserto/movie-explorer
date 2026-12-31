@@ -9,10 +9,6 @@ import {
   setup,
 } from '../../testUtils/seriesPageSetup';
 
-vi.mock('../../components/search/headerSearch', () => ({
-  default: () => null,
-}));
-
 installSeriesPageMocks();
 
 describe('Series credits', () => {
