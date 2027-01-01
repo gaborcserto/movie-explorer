@@ -3,6 +3,8 @@ import { fileURLToPath } from 'node:url';
 import { compile } from 'sass';
 import postcss from 'postcss';
 
+import { normalizedDeclarationValue } from '../../../testUtils/stylesheetDeclarations';
+
 const stylesheet = postcss.parse(
   compile(fileURLToPath(new URL('./filmography.scss', import.meta.url))).css
 );
@@ -28,7 +30,7 @@ function declarations(selector: string, within?: postcss.AtRule) {
 
     rule.nodes?.forEach((node) => {
       if (node.type === 'decl') {
-        values[node.prop] = node.value;
+        values[node.prop] = normalizedDeclarationValue(node.prop, node.value);
       }
     });
   });

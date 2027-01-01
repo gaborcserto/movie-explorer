@@ -10,6 +10,10 @@ const workflowText = fs.readFileSync(
   'utf8',
 );
 const workflow = YAML.parse(workflowText);
+const awsBuildConfig = fs.readFileSync(
+  path.resolve(__dirname, '../vite.config.mjs'),
+  'utf8',
+);
 const bootstrap = JSON.parse(
   fs.readFileSync(path.resolve(__dirname, '../bootstrap.cfn.json')),
 );
@@ -35,12 +39,19 @@ test('deployment is manual, main-only, disabled by default, and follows quality 
     'npm run coverage',
     'npm run build',
     'npm run test:e2e',
-    'npm run aws:package',
     'npm run aws:test',
     'npm run aws:synth',
   ]) {
     assert.ok(quality.includes(command), command);
   }
+  assert.equal(
+    quality.filter((command) => command === 'npm run aws:test').length,
+    1,
+  );
+  assert.match(
+    awsBuildConfig,
+    /'task:package-test'[\s\S]*?dependsOn: \['task:package'\]/,
+  );
 
   assert.equal(
     /aws-access-key-id|aws-secret-access-key/.test(workflowText),

@@ -4,7 +4,7 @@ import type {
   SearchResponse,
   StreamingProviderInfo,
 } from '@movie-explorer/contracts';
-import { beforeEach, vi } from 'vitest';
+import { beforeEach, vi } from 'vite-plus/test';
 
 import DiscoverPage from '../pages/homePage/discover';
 import useBrowsingPreferences from '../features/preferences/browsingPreferences';

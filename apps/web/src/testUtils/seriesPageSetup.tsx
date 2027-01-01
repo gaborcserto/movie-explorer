@@ -7,7 +7,7 @@ import {
   useLocation,
   useNavigate,
 } from 'react-router';
-import { afterEach, beforeEach, vi } from 'vitest';
+import { afterEach, beforeEach, vi } from 'vite-plus/test';
 
 import { useLibraryStore } from '../features/library/libraryStore';
 import { credits, episode, season, series } from './seriesFixtures';

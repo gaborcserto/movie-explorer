@@ -68,6 +68,17 @@ test('returns available articles when a source fails and labels the response par
   expect(response.articles).toHaveLength(6);
 });
 
+test('returns a safe upstream error when every configured source fails', async () => {
+  const { service, retrieve } = setup();
+  retrieve.mockRejectedValue(new Error('private upstream response body'));
+
+  await expect(service.find('en-US', 1, 20)).rejects.toMatchObject({
+    status: 502,
+    message: 'News sources are temporarily unavailable',
+  });
+  expect(retrieve).toHaveBeenCalledTimes(7);
+});
+
 test('merges duplicate feed classifications and applies image eligibility before pagination', async () => {
   const { service, retrieve } = setup();
   const shared = {

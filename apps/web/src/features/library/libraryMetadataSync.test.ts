@@ -1,7 +1,7 @@
 import { act, renderHook } from '@testing-library/react';
 import type { MovieDetails } from '@movie-explorer/contracts';
 import { StrictMode } from 'react';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vite-plus/test';
 
 import { mockData } from '../../testUtils/movieDetailsSetup';
 import { ApiRequestError } from '../../util/apiErrors';

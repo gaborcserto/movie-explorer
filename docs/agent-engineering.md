@@ -35,8 +35,9 @@ Run `npm run check:all` for final cross-workspace, dependency, CI or shared-tool
 changes, unless check:changed already passed the full plan for the same inputs.
 Do not run equivalent full gates twice. Pure documentation/skill edits need agent
 validation and diff review; executable tooling changes require full gates.
-Full verification includes production audit, lint, typecheck, coverage, build and API
-e2e. Failures stop execution; report subsequent checks as unrun. Cache restoration
+Full verification includes production audit, lint, typecheck, coverage, build, API
+e2e, Lambda package smoke, and deterministic Bruno contract and regression checks.
+Failures stop execution; report subsequent checks as unrun. Cache restoration
 is valid evidence only for its declared inputs; report it. Do not weaken gates.
 
 Readability combines formatter/linter enforcement with contextual review of

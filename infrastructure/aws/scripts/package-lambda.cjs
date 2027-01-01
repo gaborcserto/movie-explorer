@@ -13,14 +13,31 @@ if (output !== path.resolve(root, 'infrastructure/aws/.artifacts/lambda')) {
 fs.rmSync(output, { recursive: true, force: true });
 fs.mkdirSync(output, { recursive: true });
 
-// Explicit allowlist: no source environment files, source tests or credentials.
+const rootManifest = JSON.parse(
+  fs.readFileSync(path.join(root, 'package.json'), 'utf8'),
+);
+
+// npm's selected-workspace install still materializes root development tools.
+const packageManifest = {
+  name: rootManifest.name,
+  version: rootManifest.version,
+  private: rootManifest.private,
+  packageManager: rootManifest.packageManager,
+  engines: rootManifest.engines,
+  workspaces: ['apps/api', 'packages/contracts'],
+  overrides: rootManifest.overrides,
+};
+
+fs.writeFileSync(
+  path.join(output, 'package.json'),
+  `${JSON.stringify(packageManifest, null, 2)}\n`,
+);
+
+// Copy only runtime workspace manifests; npm resolves the matching lockfile.
 for (const file of [
-  'package.json',
   'package-lock.json',
   'apps/api/package.json',
-  'apps/web/package.json',
   'packages/contracts/package.json',
-  'infrastructure/aws/package.json',
 ]) {
   const destination = path.join(output, file);
   fs.mkdirSync(path.dirname(destination), { recursive: true });

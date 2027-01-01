@@ -10,7 +10,41 @@ const { once } = require('node:events');
 const { setTimeout: delay } = require('node:timers/promises');
 
 const artifact = path.resolve(__dirname, '../.artifacts/lambda');
+const startupTimeoutMs = 30000;
 let isolatedArtifact;
+
+const developmentPackages = [
+  '@nestjs/cli',
+  '@nestjs/schematics',
+  '@nestjs/testing',
+  '@testing-library/react',
+  '@usebruno/cli',
+  'aws-cdk',
+  'aws-cdk-lib',
+  'eslint',
+  'jest',
+  'playwright',
+  'prettier',
+  'stylelint',
+  'ts-jest',
+  'ts-node',
+  'typescript',
+  'vite',
+  'vite-plus',
+  'vitest',
+];
+
+function startupDiagnostics(child, output, startedAt, port) {
+  return [
+    `elapsedMs=${Date.now() - startedAt}`,
+    `exitCode=${child.exitCode}`,
+    `signalCode=${child.signalCode}`,
+    `cwd=${isolatedArtifact}`,
+    `entrypoint=${path.join(isolatedArtifact, 'apps/api/dist/main.js')}`,
+    `port=${port}`,
+    `output=${output.replaceAll('offline-smoke-placeholder', '[redacted]')}`,
+  ].join('; ');
+}
 
 // Fetch blocks some valid ephemeral ports (for example SIP ports on Windows).
 // Native HTTP tests the listener without browser-specific blocked-port rules.
@@ -87,17 +121,32 @@ test('ZIP has executable Linux launcher and excludes local credentials and tooli
 
   assert.equal(entries.get('run.sh') & 0o777, 0o755);
   assert.ok(entries.has('apps/api/dist/main.js'));
+  assert.ok(entries.has('node_modules/@nestjs/core/package.json'));
+  assert.ok(entries.has('packages/contracts/dist/index.d.ts'));
   assert.equal(
     [...entries.keys()].some((name) =>
-      /(^|\/)\.env(?:\.|$)|node_modules\/(typescript|jest)\//.test(name),
+      /(^|\/)\.env(?:\.|$)|node_modules\/@movie-explorer\/(web|aws)\//.test(
+        name,
+      ),
     ),
     false,
   );
+  for (const packageName of developmentPackages) {
+    assert.equal(
+      [...entries.keys()].some(
+        (name) =>
+          name.startsWith(`node_modules/${packageName}/`) ||
+          name.includes(`/node_modules/${packageName}/`),
+      ),
+      false,
+      `${packageName} must not be present in the production artifact`,
+    );
+  }
 });
 
 test(
   'production artifact starts in isolation and preserves HTTP behavior',
-  { timeout: 30000 },
+  { timeout: 60000 },
   async () => {
     const listener = net.createServer();
     listener.listen(0, '127.0.0.1');
@@ -118,6 +167,7 @@ test(
       },
       stdio: ['ignore', 'pipe', 'pipe'],
     });
+    const startedAt = Date.now();
     let output = '';
     child.stdout.on('data', (data) => {
       output += data;
@@ -129,21 +179,26 @@ test(
 
     try {
       let ready = false;
+      const deadline = startedAt + startupTimeoutMs;
 
-      for (let attempt = 0; attempt < 100; attempt += 1) {
+      while (Date.now() < deadline) {
         const response = await get(`${base}/health`).catch(() => undefined);
 
         if (response?.ok) {
           ready = true;
           break;
         }
-        if (child.exitCode !== null) {
+        if (child.exitCode !== null || child.signalCode !== null) {
           break;
         }
-        await delay(100);
+        await delay(Math.min(100, deadline - Date.now()));
       }
 
-      assert.equal(ready, true, output);
+      assert.equal(
+        ready,
+        true,
+        startupDiagnostics(child, output, startedAt, port),
+      );
 
       for (const route of ['/health', '/api/health']) {
         const response = await get(base + route);
@@ -223,9 +278,11 @@ test(
         false,
       );
     } finally {
-      const stopped = once(child, 'exit');
-      child.kill();
-      await stopped;
+      if (child.exitCode === null && child.signalCode === null) {
+        const stopped = once(child, 'exit');
+        child.kill();
+        await stopped;
+      }
     }
   },
 );

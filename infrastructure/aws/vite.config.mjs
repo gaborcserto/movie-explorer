@@ -38,7 +38,7 @@ export default defineConfig({
       },
       'task:package-test': {
         command: 'npm run test:package',
-        dependsOn: ['task:test'],
+        dependsOn: ['task:package'],
         cache: false,
       },
       'task:synth': {

@@ -1,6 +1,6 @@
 import { renderHook, waitFor } from '@testing-library/react';
 import type { MovieDetails } from '@movie-explorer/contracts';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vite-plus/test';
 
 import { getMovie } from '../../util/movieApi';
 import usePreferencesStore from '../preferences/preferencesStore';

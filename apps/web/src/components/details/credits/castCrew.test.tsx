@@ -3,7 +3,7 @@ import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { createMemoryRouter, MemoryRouter } from 'react-router';
 import axe from 'axe-core';
-import { vi } from 'vitest';
+import { vi } from 'vite-plus/test';
 import type { MovieDetails } from '@movie-explorer/contracts';
 
 import { i18n } from '../../../i18n';

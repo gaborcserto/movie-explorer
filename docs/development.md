@@ -93,7 +93,7 @@ Run these from the repository root.
 | `npm run validate:agents`                        | Validate agent skills, local Markdown references, and root script references      |
 | `npm run check:changed`                          | Verify workspaces selected from changed files                                     |
 | `npm run check:all`                              | Run the full verification plan                                                    |
-| `npm run aws:package` / `aws:synth` / `aws:test` | Package the Lambda backend, synthesize the CDK stack, or run infrastructure tests |
+| `npm run aws:package` / `aws:synth` / `aws:test` | Package the Lambda backend, synthesize the CDK stack, or build and smoke-test the production package |
 
 `check:changed` accepts `-- --base <ref>` to include committed branch changes and
 `-- --dry-run` to print the plan without running it.

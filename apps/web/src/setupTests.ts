@@ -1,5 +1,5 @@
 import { TextDecoder, TextEncoder } from 'node:util';
-import { afterEach } from 'vitest';
+import { afterEach } from 'vite-plus/test';
 import '@testing-library/jest-dom/vitest';
 
 import './i18n';

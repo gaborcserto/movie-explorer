@@ -50,7 +50,7 @@ npm run test:api:contracts
 
 The root `test:e2e` command targets `@movie-explorer/api`; it builds required
 workspaces and runs the mocked-provider NestJS e2e suite. The CI quality gate
-runs lint, typecheck, coverage, build, and e2e checks.
+runs lint, typecheck, coverage, build, e2e, and Lambda package smoke checks.
 Task dependencies in workspace `vite.config.*` files are part of that ordering.
 
 Useful narrower commands are:

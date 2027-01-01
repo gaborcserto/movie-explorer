@@ -1,5 +1,9 @@
 import { ok } from 'node:assert/strict';
-import { HttpException, INestApplication } from '@nestjs/common';
+import {
+  BadGatewayException,
+  HttpException,
+  INestApplication,
+} from '@nestjs/common';
 import request from 'supertest';
 
 import { createApiDocument } from '../src/api-document';
@@ -104,6 +108,22 @@ describe('AppController (e2e)', () => {
       .expect(200);
 
     expect(newsService.find).toHaveBeenLastCalledWith('en-US', 1, 500, true);
+  });
+
+  it('returns a safe gateway error when every News source fails', async () => {
+    newsService.find.mockRejectedValueOnce(
+      new BadGatewayException('News sources are temporarily unavailable'),
+    );
+
+    const response = await request(app.getHttpServer())
+      .get('/api/v1/news')
+      .expect(502);
+
+    expect(response.body.statusCode).toBe(502);
+    expect(response.body.message).toBe(
+      'News sources are temporarily unavailable',
+    );
+    expect(JSON.stringify(response.body)).not.toMatch(/stack|token|password/iu);
   });
 
   it('serves the CloudFront health alias without invoking upstream providers', async () => {

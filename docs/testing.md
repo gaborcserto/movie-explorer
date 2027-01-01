@@ -13,11 +13,16 @@ checks fit together. For task-level check selection, see
 | API e2e        | Jest with Supertest                           | `apps/api/test/*.e2e-spec.ts` (12 files)   | HTTP behavior through Nest with a mocked TMDB provider; no network or credentials |
 | Web            | Vitest 5 with React Testing Library and jsdom | `apps/web/src/**/*.test.ts(x)` (131 files) | Components, pages, stores, API client, validation, routing                        |
 | Infrastructure | Node test runner                              | `infrastructure/aws/test/*.test.cjs`       | Stack, edge functions, package layout                                             |
+| Lambda package | Node test runner                              | `infrastructure/aws/test/package.smoke.cjs` | ZIP contents, isolated production startup, HTTP behavior and missing credentials |
 | Contracts      | Type-checking and lint only                   | `packages/contracts`                       | No runtime tests                                                                  |
 
 API test files follow the `*.spec.ts` naming. Web test files use `*.test.ts` or
 `*.test.tsx`. The web and API test suites are the source of behavioral coverage;
 the e2e suite exercises the API without TMDB.
+
+`npm run aws:test` builds the production Lambda artifact and runs its three
+offline smoke tests. `check:all`, relevant `check:changed` selections, and the
+main CI build lane run this command without AWS credentials.
 
 The repository has no browser end-to-end framework or route-wide accessibility
 scanner. Focused axe-core checks run in the web Vitest suite; see
@@ -46,7 +51,7 @@ lanes, and the aggregate `Quality Gates` job requires all of them to succeed.
 | ----------------- | ----------------------------------------------------------- |
 | `static-security` | `npm audit --omit=dev`, `npm run lint`, `npm run typecheck` |
 | `coverage`        | `npm run coverage`                                          |
-| `build-e2e`       | `npm run build`, `npm run test:e2e`                         |
+| `build-e2e`       | `npm run build`, `npm run test:e2e`, `npm run aws:test`     |
 
 The workflow ignores changes that touch only `README.md`, the app READMEs, or
 `docs/**`. A documentation-only change therefore does not start CI. Run

@@ -3,6 +3,8 @@ import { fileURLToPath } from 'node:url';
 import { compile } from 'sass';
 import postcss from 'postcss';
 
+import { normalizedDeclarationValue } from '../../../testUtils/stylesheetDeclarations';
+
 const stylesheet = postcss.parse(
   compile(fileURLToPath(new URL('../details.scss', import.meta.url))).css
 );
@@ -21,7 +23,7 @@ function declarations(selector: string, media?: string) {
 
     if (matches && rule.selectors.includes(selector)) {
       rule.walkDecls((decl) => {
-        values[decl.prop] = decl.value;
+        values[decl.prop] = normalizedDeclarationValue(decl.prop, decl.value);
       });
     }
   });

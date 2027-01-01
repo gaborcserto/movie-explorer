@@ -22,6 +22,9 @@ function select(files) {
 
     if (!directory || file.endsWith('/package.json')) return directories;
     selected.add(directory);
+    if (file.startsWith('apps/api/src/')) selected.add('infrastructure/aws');
+    if (file.startsWith('packages/contracts/'))
+      selected.add('infrastructure/aws');
   }
   // Propagate public workspace dependencies, including future consumers.
   let expanded = true;
@@ -105,6 +108,7 @@ function commands(workspaces, full) {
         'coverage',
         'build',
         'test:e2e',
+        'aws:test',
         'test:api:contracts',
         'test:api:regression',
       ].map((task) => ['run', task]),
@@ -126,6 +130,8 @@ function commands(workspaces, full) {
     checks.push(['run', 'test:api:contracts']);
     checks.push(['run', 'test:api:regression']);
   }
+  if (workspaces.includes('infrastructure/aws'))
+    checks.push(['run', 'aws:test']);
 
   return checks;
 }

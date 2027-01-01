@@ -1,5 +1,5 @@
 import type { MovieDetails } from '@movie-explorer/contracts';
-import { beforeEach, vi } from 'vitest';
+import { beforeEach, vi } from 'vite-plus/test';
 
 import { useLibraryStore } from '../features/library/libraryStore';
 import {

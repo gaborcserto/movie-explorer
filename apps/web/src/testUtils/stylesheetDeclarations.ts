@@ -1,5 +1,17 @@
 import type postcss from 'postcss';
 
+export function normalizedDeclarationValue(property: string, value: string) {
+  if (
+    property === 'aspect-ratio' ||
+    property === 'grid-column' ||
+    property === 'grid-row'
+  ) {
+    return value.replace(/\s*\/\s*/gu, '/');
+  }
+
+  return value;
+}
+
 export function declarationsForSelector(
   stylesheet: postcss.Root,
   selector: string
@@ -12,7 +24,10 @@ export function declarationsForSelector(
     }
 
     rule.walkDecls((declaration) => {
-      values[declaration.prop] = declaration.value;
+      values[declaration.prop] = normalizedDeclarationValue(
+        declaration.prop,
+        declaration.value
+      );
     });
   });
 
@@ -41,7 +56,10 @@ export function declarationsForMedia(
       }
 
       rule.walkDecls((declaration) => {
-        values[declaration.prop] = declaration.value;
+        values[declaration.prop] = normalizedDeclarationValue(
+          declaration.prop,
+          declaration.value
+        );
       });
     });
   });

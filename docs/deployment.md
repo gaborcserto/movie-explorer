@@ -19,6 +19,17 @@ separately authorized environment check is recorded in the [roadmap](roadmap.md)
 
 Run `npm run build` from the root to build all workspaces in dependency order.
 
+`npm run aws:test` packages the API from the production API and contracts
+workspaces, then runs the three offline Lambda package smoke tests. The package
+install omits development dependencies and the ZIP includes only compiled API
+files and production dependencies. Run this command before AWS synthesis or
+deployment; it needs no provider credentials or AWS access.
+
+The CDK stack stages `Code.fromAsset` through an S3 asset, so Lambda's 50 MB
+direct-upload ZIP limit does not apply. The extracted ZIP is 49,736,000 bytes;
+the ZIP and Lambda Web Adapter layer together must stay within Lambda's 250 MiB
+uncompressed package limit.
+
 The API starts from compiled output with `node dist/main` (`start:prod`). Set
 `NODE_ENV=production` and the other production variables before starting it.
 

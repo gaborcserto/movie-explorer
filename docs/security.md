@@ -103,6 +103,59 @@ Search and library pages send `noindex, follow` through an edge function.
 - Dependency updates are handled through Dependabot and the
   [dependency-update workflow](../.agents/workflows/dependency-update.md).
 
+The production dependency graph is clean. Against the 2027-01-01 npm registry
+snapshot, the full audit reports 36 affected package entries across 21 unique
+advisories: 12 high and 24 moderate, with zero critical, low, or production
+findings. The prior baseline was 36 entries across 24 unique advisories (13
+high, 23 moderate). Most high entries are repeated paths through the Bruno CLI
+parser stack, not separate advisories.
+
+Bruno CLI 4.4.0 is the latest compatible CLI release in the registry snapshot.
+Its dependency declarations still select vulnerable Faker, CSV, HTML parser,
+and UUID lines. The audit fix suggestion changes the CLI to an incompatible
+major. Moving to Faker 10 also changes the package to ESM-only; the current API
+Jest suite is CommonJS. CSV-parse 7 and the parse5 8 line are major parser
+updates, and the current Bruno CLI has not declared those ranges. These paths
+remain development-only until Bruno publishes compatible dependency updates.
+Do not force parser major versions through overrides.
+
+AWS CDK and its CLI are now aligned at `aws-cdk-lib` 2.280.1 and `aws-cdk`
+2.1153.0. This clears the earlier CDK advisory range, but npm still reports a
+minimatch advisory in the CDK package's bundled minimatch 11.0.22. The vendored
+copy cannot be changed by npm overrides; remove this remaining path when a
+compatible CDK release bundles a patched minimatch. Other minimatch findings
+remain under glob 9 and 10 consumers whose declared ranges do not accept the
+patched 11.x line.
+
+Vite+ is updated to 1.12.0 with its bundled Vite 8.4.5 and Vitest 5.1.2. The
+workspace pins Node 24.22.3 and npm 11.21.2. The migration switched
+web test imports to `vite-plus/test`, removed the redundant direct Vitest
+dependency, and upgraded `@testing-library/jest-dom` to 8.0.0 for Vitest 5
+matcher types. A clean install was completed in a temporary workspace because
+the checkout's existing Vite task cache file was locked by a running process.
+
+ESLint 10 was evaluated and reverted: the latest `eslint-plugin-react` 7.37.5
+fails while loading `react/display-name` under ESLint 10. The compatible ESLint
+9 line remains in use until that plugin supports ESLint 10.
+
+jsdom 31 was evaluated and reverted after the existing photo lightbox gesture
+test raised an unhandled pointer-capture `NotFoundError`. jsdom 29.1.1 remains
+the latest compatible major until the interaction and its test teardown work
+with the newer environment.
+
+| Override | Previous | Final action | Removal or update condition |
+| --- | --- | --- | --- |
+| `vite` | `vite-plus` 1.6.0 core alias | Keep `$vite`; root and web pin the 1.12.0 bundled core 8.4.5000. | Remove when all tools and imports use the Vite+ package without a `vite` package reference. |
+| `vitest` | `vitest` 5.1.0 alignment override | Removed with the direct Vitest dependencies after migrating imports to `vite-plus/test`. | Re-add only if a package retains a Vitest package reference and needs explicit alignment. |
+| `multer` | `2.5.0` | Keep; it pins the patched compatible 2.x version used by Nest's Express adapter. | Remove when all parent ranges resolve a patched compatible 2.x release. |
+| `js-yaml@>=5.0.0 <5.5.0` | `5.5.0` | Removed; the current graph has no parent requesting this 5.x range. | Re-add only if a parent reintroduces an affected 5.x range before upstream publishes a compatible fix. |
+| `axios` | `1.23.0` | Keep; Bruno's dependency pins an earlier exact version. | Remove when Bruno and all other parents declare a patched compatible release. |
+| `ws` | `8.23.4` | Keep; aligns exact Bruno and Vitest consumers to the current compatible 8.x release. | Remove when parent packages resolve 8.23.4 or newer compatible releases. |
+| `@usebruno/cli` → `js-yaml` | `4.3.3` | Keep; Bruno CLI 4.4.0 pins 4.3.2. | Remove when a compatible Bruno release declares 4.3.3 or newer. |
+| `cross-spawn` | `7.1.1` | Keep; patches Windows command handling within the consumers' 7.x ranges. | Remove when all consumers resolve 7.1.1 or newer without the override. |
+| `terser` | `5.51.3` | Update to `5.51.4`, the latest compatible 5.x release. | Remove when all consumers resolve 5.51.4 or a later compatible fix. |
+| `aws-cdk-lib` → `minimatch` | Trial override to `11.0.33` | Removed; CDK bundles minimatch 11.0.22, so npm cannot override the bundled copy. | No override is useful; update CDK when it bundles a fixed release. |
+
 ## Known gaps
 
 These are recorded as findings. They are not fixed in this documentation work.

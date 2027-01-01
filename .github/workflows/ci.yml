@@ -80,6 +80,9 @@ jobs:
         if: matrix.lane == 'build-e2e'
         run: npm run test:api:regression
 
+      - name: Lambda production package smoke tests
+        if: matrix.lane == 'build-e2e'
+        run: npm run aws:test
 
   quality:
     name: Quality Gates
