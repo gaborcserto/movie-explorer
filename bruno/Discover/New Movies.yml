@@ -1,0 +1,21 @@
+info:
+  name: New Movies
+  description: Exercise the New Movies API operation and check its response contract.
+  type: http
+  seq: 43
+
+settings:
+  timeout: 30000
+
+http:
+  method: GET
+  url: "{{baseUrl}}/api/v1/discover/new-movies?page={{page}}&language={{language}}"
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("returns a discovery response", function() {
+          expect(res.status).to.equal(200);
+          expect(res.body.results).to.be.an("array");
+        });

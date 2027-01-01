@@ -1,0 +1,27 @@
+info:
+  name: Personalized Recommendations
+  description: Exercise the Personalized Recommendations API operation and check its response contract.
+  type: http
+  seq: 36
+  tags:
+    - unsafe-live
+
+settings:
+  timeout: 30000
+
+http:
+  method: POST
+  url: "{{baseUrl}}/api/v1/recommendations/personalized?language={{language}}&watchRegion={{region}}"
+  body:
+    type: json
+    data: |-
+      {"favorites":[],"watched":[]}
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("returns the expected success status and JSON", function() {
+          expect(res.status).to.equal(200);
+          expect(res.headers["content-type"]).to.contain("application/json");
+        });

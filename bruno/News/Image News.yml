@@ -1,0 +1,22 @@
+info:
+  name: News with Images
+  description: Exercise the News with Images API operation and check its response contract.
+  type: http
+  seq: 54
+
+settings:
+  timeout: 30000
+
+http:
+  method: GET
+  url: "{{baseUrl}}/api/v1/news?language={{language}}&page={{page}}&limit=20&imageOnly=true"
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("returns paginated news with the requested filter", function() {
+          expect(res.status).to.equal(200);
+          expect(res.body.articles).to.be.an("array");
+          expect(res.body.page).to.equal(1);
+        });

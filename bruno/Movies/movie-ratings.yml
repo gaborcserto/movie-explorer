@@ -1,0 +1,21 @@
+info:
+  name: Movie ratings
+  description: Exercise the Movie ratings API operation and check its response contract.
+  type: http
+  seq: 9
+
+settings:
+  timeout: 30000
+
+http:
+  method: GET
+  url: "{{baseUrl}}/api/v1/movies/{{movieId}}/ratings?language={{language}}&watchRegion={{region}}"
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("returns the expected success status and JSON", function() {
+          expect(res.status).to.equal(200);
+          expect(res.headers["content-type"]).to.contain("application/json");
+        });

@@ -1,0 +1,29 @@
+﻿info:
+  name: Hungarian Accented Search
+  description: Exercise the Hungarian Accented Search API operation and check its response contract.
+  type: http
+  seq: 53
+  tags:
+    - regression
+    - fixture-only
+
+settings:
+  timeout: 30000
+
+http:
+  method: GET
+  url: "{{baseUrl}}/api/v1/search?query=%C3%81rv%C3%ADzt%C5%B1r%C5%91%20t%C3%BCk%C3%B6rf%C3%BAr%C3%B3g%C3%A9p&type=all&page={{page}}&language=hu-HU"
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("accepts URL-encoded Hungarian text", function() {
+          expect(res.status).to.equal(200);
+          expect(res.body.results).to.deep.equal([{
+            mediaType: "movie",
+            id: 269149,
+            title: "Zootopia Fixture"
+          }]);
+          expect(res.body.page).to.equal(1);
+        });

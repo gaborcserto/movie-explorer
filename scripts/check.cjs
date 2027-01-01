@@ -14,6 +14,10 @@ function select(files) {
   const selected = new Set();
 
   for (const file of files) {
+    if (file.startsWith('bruno/') || file === 'scripts/bruno-contracts.cjs') {
+      selected.add('apps/api');
+      continue;
+    }
     const directory = directories.find((entry) => file.startsWith(`${entry}/`));
 
     if (!directory || file.endsWith('/package.json')) return directories;
@@ -95,10 +99,15 @@ function commands(workspaces, full) {
   if (full)
     return [
       ['audit', '--omit=dev'],
-      ...['lint', 'typecheck', 'coverage', 'build', 'test:e2e'].map((task) => [
-        'run',
-        task,
-      ]),
+      ...[
+        'lint',
+        'typecheck',
+        'coverage',
+        'build',
+        'test:e2e',
+        'test:api:contracts',
+        'test:api:regression',
+      ].map((task) => ['run', task]),
     ];
   const checks = [];
 
@@ -112,7 +121,11 @@ function commands(workspaces, full) {
         checks.push(['run', task, '--workspace', manifest.name]);
     }
   }
-  if (workspaces.includes('apps/api')) checks.push(['run', 'test:e2e']);
+  if (workspaces.includes('apps/api')) {
+    checks.push(['run', 'test:e2e']);
+    checks.push(['run', 'test:api:contracts']);
+    checks.push(['run', 'test:api:regression']);
+  }
 
   return checks;
 }

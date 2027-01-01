@@ -1,0 +1,26 @@
+name: Local
+variables:
+  - name: baseUrl
+    value: http://localhost:5174
+  - name: language
+    value: en-US
+  - name: region
+    value: US
+  - name: page
+    value: '1'
+  - name: movieId
+    value: '269149'
+  - name: tvId
+    value: '1396'
+  - name: seasonNumber
+    value: '1'
+  - name: episodeNumber
+    value: '1'
+  - name: personId
+    value: '1245'
+  - name: providerId
+    value: '8'
+  - name: section
+    value: trending
+  - name: searchQuery
+    value: Alien

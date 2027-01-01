@@ -41,12 +41,17 @@ npm test
 npm run coverage
 npm run build
 npm run test:e2e
+npm run test:api:smoke
+npm run test:api:regression
+npm run test:api:live
+npm run test:api:live:full
+npm run test:api:contracts
 ```
 
 The root `test:e2e` command targets `@movie-explorer/api`; it builds required
 workspaces and runs the mocked-provider NestJS e2e suite. The CI quality gate
-runs lint, typecheck, coverage, build, and e2e checks. Task dependencies in
-workspace `vite.config.*` files are part of that ordering.
+runs lint, typecheck, coverage, build, and e2e checks.
+Task dependencies in workspace `vite.config.*` files are part of that ordering.
 
 Useful narrower commands are:
 
@@ -143,6 +148,11 @@ the TMDB integration.
   do not chase arbitrary 100% coverage.
 - Do not delete, disable, weaken, or bypass a failing test merely to make the
   suite pass. Report checks that could not be verified.
+- New public API operations require Bruno requests. Update requests and
+  assertions for contract changes and remove requests for removed operations.
+  Keep Swagger and Bruno consistent, run deterministic API regressions after
+  backend contract changes, and keep live checks explicitly opt-in. Never
+  commit credentials or remove existing unit and integration test coverage.
 - Run the narrowest relevant check first. For broader changes, also run the
   relevant lint, typecheck, tests, coverage, build, and e2e checks.
 

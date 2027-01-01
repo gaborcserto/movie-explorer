@@ -63,10 +63,15 @@ Run from the repository root:
 | `npm test` / `npm run coverage` | Run tests / coverage tasks |
 | `npm run build` | Build workspaces |
 | `npm run test:e2e` | Run mocked-provider API end-to-end tests |
+| `npm run test:api:smoke` | Run tagged Bruno requests against a local API |
+| `npm run test:api:regression` | Run isolated, credential-free Bruno API regression tests |
+| `npm run test:api:live` | Run a small representative Bruno set against a local API and real integrations |
+| `npm run test:api:live:full` | Run all live-compatible Bruno requests against a local API with a delay |
+| `npm run test:api:contracts` | Check Bruno operations against the API inventory |
 | `npm run check:changed` | Verify workspaces selected from changed files |
 | `npm run check:all` | Run full verification |
 
-These workspace tasks are orchestrated by Vite Task. The API e2e suite uses a mocked provider and does not require TMDB credentials.
+These workspace tasks are orchestrated by Vite Task. The API e2e and Bruno regression suites use mocked providers and do not require TMDB credentials. Smoke requires a running local API; live commands require a local API with configured upstream integrations.
 
 ## Quality assurance and CI
 
@@ -76,6 +81,7 @@ GitHub Actions runs quality gates for static checks and security, coverage, buil
 
 - [Documentation index](docs/README.md): architecture, development, TMDB integration, features, deployment, security, and roadmap
 - [Web app](apps/web/README.md) and [API](apps/api/README.md)
+- [Bruno API collection](bruno/README.md): local requests and API test commands
 - [Agent engineering](docs/agent-engineering.md): [AGENTS.md](AGENTS.md), skills, workflows, changed-file verification, and full verification
 
 ## Credits and attribution

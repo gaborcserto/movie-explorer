@@ -1,0 +1,27 @@
+info:
+  name: Movie Recommendations
+  description: Exercise the Movie Recommendations API operation and check its response contract.
+  type: http
+  seq: 35
+  tags:
+    - regression
+    - live
+
+settings:
+  timeout: 30000
+
+http:
+  method: GET
+  url: "{{baseUrl}}/api/v1/recommendations/popular-movies?language={{language}}&watchRegion={{region}}"
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("returns the expected success status and JSON", function() {
+          expect(res.status).to.equal(200);
+          expect(res.headers["content-type"]).to.contain("application/json");
+          expect(res.body.category).to.equal("popular-movies");
+          expect(res.body.results).to.be.an("array");
+          expect(res.body.candidateCount).to.be.a("number");
+        });

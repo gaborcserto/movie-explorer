@@ -17,6 +17,8 @@ test('selects complete workspace suites and propagates contracts conservatively'
   assert.deepEqual(select([]), []);
   assert.deepEqual(select(['apps/web/src/a.ts']), ['apps/web']);
   assert.deepEqual(select(['apps/api/src/a.ts']), ['apps/api']);
+  assert.deepEqual(select(['bruno/Movies/movie-details.yml']), ['apps/api']);
+  assert.deepEqual(select(['scripts/bruno-contracts.cjs']), ['apps/api']);
   assert.deepEqual(select(['apps/web/deleted.ts', 'apps/api/new.ts']), [
     'apps/web',
     'apps/api',
@@ -35,7 +37,26 @@ test('selects complete workspace suites and propagates contracts conservatively'
     assert.equal(select([file]).length, 4);
   }
   assert.ok(
+    commands(['apps/api'], false).some((args) =>
+      args.includes('test:api:regression'),
+    ),
+  );
+  assert.ok(
     commands(['apps/api'], false).some((args) => args.includes('test:e2e')),
+  );
+  assert.deepEqual(
+    commands([], true).filter((args) => args.includes('test:e2e')).length,
+    1,
+  );
+  assert.deepEqual(
+    commands([], true).filter((args) => args.includes('test:api:regression'))
+      .length,
+    1,
+  );
+  assert.equal(
+    commands([], true).filter((args) => args.includes('test:api:contracts'))
+      .length,
+    1,
   );
   assert.deepEqual(commands([], false), []);
 });
@@ -53,7 +74,7 @@ test('an unavailable comparison base plans all quality gates', () => {
   );
   assert.match(output, /Full verification or conservative fallback/);
   assert.match(output, /audit/);
-  assert.match(output, /test:e2e/);
+  assert.match(output, /test:api:regression/);
 });
 
 test('detects staged, unstaged, untracked, renamed, deleted and committed paths', () => {

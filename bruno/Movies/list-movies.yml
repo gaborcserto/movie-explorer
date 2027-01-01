@@ -1,0 +1,28 @@
+info:
+  name: List Movies
+  description: Exercise the List Movies API operation and check its response contract.
+  type: http
+  seq: 2
+  tags:
+    - smoke
+    - regression
+    - live
+
+settings:
+  timeout: 30000
+
+http:
+  method: GET
+  url: "{{baseUrl}}/api/v1/movies?page={{page}}&language={{language}}&watchRegion={{region}}"
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("returns the expected success status and JSON", function() {
+          expect(res.status).to.equal(200);
+          expect(res.headers["content-type"]).to.contain("application/json");
+          expect(res.body.movies).to.be.an("array");
+          expect(res.body.page).to.be.a("number");
+          expect(res.body.totalPages).to.be.a("number");
+        });

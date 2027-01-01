@@ -1,0 +1,5 @@
+info:
+  name: Movie Explorer API
+  description: Requests and contract checks for the Movie Explorer NestJS API.
+  type: collection
+  version: 1.0.0

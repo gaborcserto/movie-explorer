@@ -60,6 +60,10 @@ jobs:
         if: matrix.lane == 'static-security'
         run: npm run typecheck
 
+      - name: Check Bruno API operation coverage
+        if: matrix.lane == 'static-security'
+        run: npm run test:api:contracts
+
       - name: Tests and coverage
         if: matrix.lane == 'coverage'
         run: npm run coverage
@@ -68,9 +72,14 @@ jobs:
         if: matrix.lane == 'build-e2e'
         run: npm run build
 
-      - name: E2E tests
+      - name: Backend API end-to-end tests
         if: matrix.lane == 'build-e2e'
         run: npm run test:e2e
+
+      - name: Deterministic Bruno API regression tests
+        if: matrix.lane == 'build-e2e'
+        run: npm run test:api:regression
+
 
   quality:
     name: Quality Gates

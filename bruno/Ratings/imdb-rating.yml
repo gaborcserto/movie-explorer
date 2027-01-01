@@ -1,0 +1,26 @@
+info:
+  name: IMDb Rating
+  description: Exercise the IMDb Rating API operation and check its response contract.
+  type: http
+  seq: 37
+  tags:
+    - regression
+    - live
+
+settings:
+  timeout: 30000
+
+http:
+  method: GET
+  url: "{{baseUrl}}/api/v1/ratings/movie/{{movieId}}/imdb?language={{language}}"
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("returns the expected success status and JSON", function() {
+          expect(res.status).to.equal(200);
+          expect(res.headers["content-type"]).to.contain("application/json");
+          expect(res.body).to.have.property("imdb");
+          expect(res.body.imdb === null || typeof res.body.imdb === "object").to.equal(true);
+        });

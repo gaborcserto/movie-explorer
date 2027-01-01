@@ -1,0 +1,21 @@
+info:
+  name: Search People
+  description: Exercise the Search People API operation and check its response contract.
+  type: http
+  seq: 52
+
+settings:
+  timeout: 30000
+
+http:
+  method: GET
+  url: "{{baseUrl}}/api/v1/search?query=Scarlett%20Johansson&type=person&page={{page}}&language={{language}}"
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("returns person search results", function() {
+          expect(res.status).to.equal(200);
+          expect(res.body.results).to.be.an("array");
+        });

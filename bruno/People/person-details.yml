@@ -1,0 +1,27 @@
+info:
+  name: Person Details
+  description: Exercise the Person Details API operation and check its response contract.
+  type: http
+  seq: 27
+  tags:
+    - smoke
+    - regression
+    - live
+
+settings:
+  timeout: 30000
+
+http:
+  method: GET
+  url: "{{baseUrl}}/api/v1/persons/{{personId}}?language={{language}}"
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("returns the expected success status and JSON", function() {
+          expect(res.status).to.equal(200);
+          expect(res.headers["content-type"]).to.contain("application/json");
+          expect(res.body.id).to.be.a("number");
+          expect(res.body.name).to.be.a("string");
+        });

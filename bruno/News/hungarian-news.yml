@@ -1,0 +1,30 @@
+info:
+  name: Hungarian News
+  description: Exercise the Hungarian News API operation and check its response contract.
+  type: http
+  seq: 39
+  tags:
+    - regression
+    - live
+
+settings:
+  timeout: 30000
+
+http:
+  method: GET
+  url: "{{baseUrl}}/api/v1/news?language=hu-HU&page=1&limit=20"
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("returns the expected success status and JSON", function() {
+          expect(res.status).to.equal(200);
+          expect(res.headers["content-type"]).to.contain("application/json");
+          expect(res.body.page).to.equal(1);
+          expect(res.body.limit).to.equal(20);
+          expect(res.body.articles).to.be.an("array");
+          res.body.articles.forEach(function(article) {
+            expect(article.language).to.equal("hu-HU");
+          });
+        });
