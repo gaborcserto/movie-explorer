@@ -27,6 +27,13 @@ Start both workspaces from the repository root:
 npm run dev
 ```
 
+The root command uses Vite+ to start the API first. It polls the API's
+`/health` endpoint until it returns `{"status":"ok"}`, then starts Vite, so
+the frontend proxy is available when the browser first loads. Readiness is
+bounded to 60 seconds by default; set `API_READY_TIMEOUT_MS` to another
+positive millisecond value when needed. A startup failure or either process
+exiting stops the other process. Press Ctrl+C to stop both.
+
 | Service                   | URL                              |
 | ------------------------- | -------------------------------- |
 | Web app (Vite dev server) | <http://localhost:5173>          |
@@ -35,6 +42,41 @@ npm run dev
 
 To start one workspace, use `npm run start:dev --workspace @movie-explorer/api` or
 `npm run dev --workspace @movie-explorer/web`.
+
+The API watch process uses Nest's TypeScript compiler and keeps TypeScript
+diagnostics enabled. Production builds and Lambda packaging continue to use the
+existing Nest compiler configuration. The dev watcher compiles API source only;
+tests, `dist`, and the separately consumed contracts source are outside that
+watch scope. `packages/contracts` exposes TypeScript source directly, so the
+dev startup does not build it first. Vite HMR remains enabled for frontend
+source and styles.
+
+`PORT` sets the API port and is shared with the Vite proxy. Its default is
+`5174`; the root startup reads the API `.env` value when the shell does not
+override it. `VITE_API_BASE_URL` can still point the frontend at a separate API
+origin. If startup reports an occupied port, stop the process using that port
+or choose an available `PORT` value.
+
+The initial profiling run on Windows found that the existing default ports
+were already occupied by development processes, preventing a complete root
+startup sample without interrupting those processes. The original API script
+(`start:dev`) was launched once in isolation on port `5176`: compilation began
+immediately, reported zero errors about four seconds later, and Nest logged
+application readiness in that same second. After removing the extra npm script
+hop, three isolated API process launches on port `5176` reached `/health` in
+7.35, 7.23, and 6.76 seconds (median 7.23 seconds). Each reported zero
+TypeScript errors and reached Nest readiness. These are warm process launches;
+filesystem cache state was not measured. In one run of the new root
+orchestrator after port `5174` became available, the API reached Nest readiness
+about five seconds after compilation began, then the frontend failed to bind
+because the pre-existing Vite process held port `5173`. The orchestrator
+stopped its API child and released port `5174`. The three isolated API samples
+show the API is in the 5–10 second target range, but there is no comparable
+before/after root startup median and no successful new frontend startup from
+this environment. Vite HMR and incremental rebuilds were not measured. SWC
+was not adopted because it was not installed, the initial compiler sample was
+about four seconds, and an end-to-end comparison could not be collected safely
+while the default Vite port was occupied.
 
 ## Environment variables
 

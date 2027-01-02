@@ -119,7 +119,7 @@ export default defineConfig({
   },
   run: {
     tasks: {
-      'task:dev': { command: 'npm run dev', cache: false },
+      'task:dev': { command: 'node ../../scripts/dev.cjs', cache: false },
       'task:build': {
         command: 'npm run build',
         dependsOn: ['@movie-explorer/contracts#task:build'],

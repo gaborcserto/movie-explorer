@@ -13,7 +13,7 @@
     "infrastructure/aws"
   ],
   "scripts": {
-    "dev": "vp run -r --parallel --log labeled task:dev",
+    "dev": "vp run @movie-explorer/web#task:dev",
     "build": "vp run -r task:build",
     "test": "vp run -r task:test",
     "coverage": "vp run -r task:coverage",
